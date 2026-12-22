@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cérémonie de récompense et passation des charges</title>
+<meta name="claude:search" content="Page mobile au format stories, comme sur Instagram, pour une cérémonie de récompense et de passation des charges d'une organisation universitaire de jeunes leaders, ouverte en scannant un QR code dans la salle. On avance écran par écran en touchant ou en glissant : naissance de l'organisation, chaque mandat avec son président et sa devise, leadership, palmarès, projets, passage de relais, puis une grande galerie photo filtrable par activité. Bleu nuit, accents dorés, grande typographie, photos plein écran.">
+<meta name="theme-color" content="#0B0920">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#0B0920;--night:#130F2D;--navy:#1F4789;--blue:#0097D7;--sky:#3DB5EA;--teal:#57BCBC;--gold:#EFC40F;--line:rgba(255,255,255,.16)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#06051a;color:#fff;font:17px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none}
+img{display:block;max-width:100%}
+h1,h2{margin:0;font-weight:800;letter-spacing:-.025em;line-height:1.08}
+p,q,blockquote,figure,ol,ul{margin:0}
+button{font:inherit;color:inherit}
+.app{position:fixed;inset:0;margin:0 auto;max-width:520px;background:var(--ink);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+@media (min-width:600px){.app{inset:16px auto;left:0;right:0;border-radius:26px;box-shadow:0 30px 80px rgba(0,0,0,.6)}}
+/* progression */
+.prog{position:absolute;z-index:20;top:0;left:0;right:0;display:flex;gap:3px;padding:10px 10px 0}
+.prog i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden;position:relative}
+.prog b{position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left}
+.paused-tag{position:absolute;z-index:21;top:58px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(11,9,32,.6);opacity:0;transition:opacity .2s}
+.app.hold .paused-tag{opacity:1}
+.topbar{position:absolute;z-index:20;top:20px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center}
+.topbar img{width:86px;height:auto}
+.pill{min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(11,9,32,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-weight:700;font-size:14px;cursor:pointer}
+/* écrans */
+.stage{position:absolute;inset:0}
+.s{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s .5s;overflow:hidden;background:var(--ink)}
+.s.on{opacity:1;visibility:visible;transition:opacity .5s ease}
+.s .in{position:absolute;inset:0;padding:86px 24px 40px;display:flex;flex-direction:column;justify-content:center;gap:12px;z-index:2}
+.s .in.bottom{justify-content:flex-end;padding-bottom:48px}
+.a{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:0s}
+.s.on .a{opacity:1;transform:none;transition-delay:calc(var(--d,0s) + .15s)}
+.eyebrow{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.txt{font-size:17px;line-height:1.55;color:#dfe6f3;max-width:34ch}
+.txt.sm{font-size:15px;color:#c3cde0}
+.src{font-size:12px;color:#97a3bd}
+h2{font-size:26px}
+h2.xl{font-size:clamp(32px,9vw,44px)}
+/* accueil */
+.s-hero{background:radial-gradient(80% 50% at 70% 62%,rgba(61,181,234,.35),transparent 70%),linear-gradient(180deg,#0B0920,#13104a 60%,#0B0920)}
+.rings{position:absolute;width:150%;max-width:none;left:-25%;top:30%;opacity:.16;pointer-events:none;animation:spin 90s linear infinite}
+.rings.big{width:190%;left:-45%;top:20%;opacity:.13}
+@keyframes spin{to{transform:rotate(360deg)}}
+.s-hero h1{font-size:clamp(34px,10vw,48px)}
+.s-hero h1 span{color:var(--gold)}
+.duohero{flex:1 1 auto;min-height:0;display:flex;justify-content:center}
+.duohero img{height:100%;max-height:46vh;max-height:46dvh;width:auto;object-fit:contain;filter:drop-shadow(0 20px 40px rgba(0,0,0,.5))}
+.hint{font-size:14px;font-weight:600;color:#cdd6ea}
+.hint span{display:inline-block;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(6px)}}
+/* écrans photo */
+.s-photo .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.08);transition:transform 6s ease-out}
+.s-photo.on .bg{transform:scale(1)}
+.s-photo::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(11,9,32,.55) 0%,rgba(11,9,32,.05) 28%,rgba(11,9,32,.35) 48%,rgba(11,9,32,.92) 72%,#0B0920 100%)}
+.date{font-size:clamp(40px,12vw,58px);font-weight:800;letter-spacing:-.03em;line-height:1}
+.date small{display:block;font-size:15px;font-weight:700;letter-spacing:.02em;color:var(--sky);margin-bottom:8px}
+blockquote{font-size:clamp(26px,7.4vw,34px);font-weight:800;line-height:1.18;letter-spacing:-.02em}
+.ok{align-self:flex-start;font-weight:800;font-size:15px;color:var(--ink);background:var(--gold);border-radius:999px;padding:8px 16px}
+.ok::before{content:"✓ "}
+.big{font-size:clamp(64px,20vw,96px);font-weight:800;line-height:.95;letter-spacing:-.04em;color:var(--sky)}
+.big.gold{color:var(--gold);font-size:clamp(54px,16vw,80px)}
+/* mandats */
+.s-mandat{background:radial-gradient(90% 55% at 50% 30%,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%),var(--ink)}
+.s-mandat .in{justify-content:flex-end}
+.portrait{position:relative;flex:1 1 auto;min-height:0;display:flex;justify-content:center;align-items:flex-end}
+.portrait img{height:100%;max-height:44vh;max-height:44dvh;width:auto;aspect-ratio:3/4;object-fit:cover;border-radius:22px;box-shadow:0 0 0 2px var(--c),0 24px 60px rgba(0,0,0,.5)}
+.portrait span{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);background:var(--c);color:var(--ink);font-weight:800;font-size:15px;padding:5px 14px;border-radius:999px;white-space:nowrap}
+.slogan{display:block;margin-top:14px;font-size:clamp(24px,7vw,32px);font-weight:800;line-height:1.15;letter-spacing:-.02em;color:var(--c);quotes:none}
+.role{font-size:14px;font-weight:700;color:#aab6cf;margin-top:-6px}
+/* leadership */
+.s-leader{background:linear-gradient(180deg,#0B0920,#132a5c)}
+.pillars{list-style:none;padding:0;display:grid;gap:12px;counter-reset:p}
+.pillars li{counter-increment:p;font-size:clamp(26px,7.6vw,34px);font-weight:800;line-height:1.1;letter-spacing:-.02em;padding-left:52px;position:relative}
+.pillars li::before{content:counter(p);position:absolute;left:0;top:2px;width:38px;height:38px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-items:center;font-size:18px}
+/* projets */
+.s-proj{background:radial-gradient(90% 60% at 80% 20%,color-mix(in srgb,var(--c) 35%,transparent),transparent 70%),var(--ink)}
+.tags{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.tags li{font-size:14px;font-weight:600;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.1)}
+.fig{font-size:18px;font-weight:600;color:#dfe6f3}
+.fig b{font-size:42px;color:var(--gold);margin-right:6px}
+/* passation */
+.s-pass{background:radial-gradient(70% 45% at 30% 45%,rgba(61,181,234,.28),transparent 70%),radial-gradient(70% 45% at 75% 50%,rgba(239,196,15,.2),transparent 70%),var(--ink)}
+.duo{display:flex;align-items:center;gap:10px;margin:10px 0}
+.duo figure{flex:1;position:relative}
+.duo img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:18px;box-shadow:0 0 0 2px var(--c)}
+.duo figcaption{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);background:var(--c);color:var(--ink);font-weight:800;font-size:14px;padding:4px 12px;border-radius:999px}
+.arrow{font-size:28px;font-weight:800;color:var(--gold)}
+/* intro galerie */
+.s-galintro .mosaic{position:absolute;inset:-4%;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;opacity:.55;transform:rotate(-4deg) scale(1.08)}
+.s-galintro .mosaic img{width:100%;height:100%;object-fit:cover;aspect-ratio:3/4}
+.s-galintro::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(11,9,32,.6),rgba(11,9,32,.3) 30%,rgba(11,9,32,.95) 66%,#0B0920)}
+.cta{align-self:flex-start;min-height:52px;padding:12px 24px;border:0;border-radius:999px;background:var(--gold);color:var(--ink);font-weight:800;font-size:17px;cursor:pointer;margin-top:6px}
+.slogan-end{font-size:14px;font-weight:700;color:var(--sky);margin-top:6px}
+/* navigation invisible */
+.navbtn{position:absolute;z-index:10;top:70px;bottom:0;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.navbtn.prev{left:0;width:30%}
+.navbtn.next{right:0;width:70%}
+.navbtn:focus-visible,.pill:focus-visible,.cta:focus-visible,.chip:focus-visible,.shot:focus-visible,.lb button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.s .in{pointer-events:none}
+.s .in button{pointer-events:auto}
+.s-galintro .in{z-index:11}
+/* galerie */
+.gal{position:fixed;inset:0;z-index:50;background:var(--ink);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.gal[hidden]{display:none}
+.galbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(11,9,32,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-weight:700;font-size:14px;color:#cfd7ea}
+.galin{max-width:1100px;margin:0 auto;padding:14px 12px 40px}
+.galin h2{font-size:26px;margin:6px 4px 4px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px -12px 14px;padding:0 12px 4px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:42px;padding:8px 15px;border-radius:999px;border:1px solid rgba(255,255,255,.24);background:transparent;font-weight:600;font-size:14px;cursor:pointer}
+.chip span{opacity:.6;margin-left:4px}
+.chip.on{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.masonry{columns:2;column-gap:6px}
+@media (min-width:700px){.masonry{columns:3}}
+@media (min-width:1000px){.masonry{columns:4}}
+.shot{display:block;width:100%;break-inside:avoid;margin:0 0 6px;border:0;padding:0;border-radius:12px;overflow:hidden;background:#151335;cursor:zoom-in}
+.shot img{width:100%;height:auto}
+.lb{position:fixed;inset:0;z-index:80;background:rgba(7,6,26,.97);display:none;flex-direction:column}
+.lb.open{display:flex}
+.lb .track{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.lb .track::-webkit-scrollbar{display:none}
+.lb figure{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:66px 10px 92px;gap:12px}
+.lb figure img{max-height:calc(100vh - 190px);max-height:calc(100dvh - 190px);max-width:100%;width:auto;height:auto;object-fit:contain;border-radius:10px}
+.lb figcaption{font-size:14px;font-weight:700;color:var(--gold)}
+.lb .bar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:10px 12px}
+.lb .bar span{font-weight:700;font-size:14px;opacity:.8}
+.lb button{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.12);font-size:24px;cursor:pointer;display:grid;place-items:center}
+.lb .nav{position:absolute;bottom:20px;left:0;right:0;display:flex;justify-content:center;gap:16px}
+@media (max-height:640px){.s .in{padding-top:74px;gap:9px}.txt{font-size:15px}.portrait img,.duohero img{max-height:36vh;max-height:36dvh}}
+@media (prefers-reduced-motion:reduce){.a,.s,.s.on .a{transition:none;transform:none}.rings,.hint span{animation:none}.s-photo .bg{transition:none;transform:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="prog" id="prog" aria-hidden="true"></div>
+  <div class="paused-tag" aria-hidden="true">En pause</div>
+  <div class="topbar">
+    <img src="img/logo_blanc.png" alt="JCI Universitaire Kabala" width="520" height="304">
+    <button class="pill" id="toGal" type="button">Galerie</button>
+  </div>
+
+  <div class="stage" id="stage" aria-live="polite">
+
+    <section class="s s-hero">
+      <img class="rings" src="img/cercles.webp" alt="" width="700" height="700">
+      <div class="in">
+        <p class="eyebrow a">Bienvenue à toutes et à tous</p>
+        <h1 class="a" style="--d:.1s">Cérémonie de récompense<br><span>&amp; passation des charges</span></h1>
+        <figure class="duohero a" style="--d:.2s"><img src="img/presidents.webp" alt="Le président 2026, avec le collier JCI, serre la main du président 2027" width="750" height="1050"></figure>
+        <p class="hint a" style="--d:.35s">Touchez l'écran pour découvrir notre histoire <span aria-hidden="true">→</span></p>
+      </div>
+    </section>
+
+    <section class="s s-photo" data-bg="g/shooting/005.webp">
+      <div class="in bottom">
+        <p class="eyebrow a">Notre histoire</p>
+        <p class="date a" style="--d:.08s"><small>La naissance</small>4 mai 2024</p>
+        <p class="txt a" style="--d:.16s">Des étudiants du campus de Kabala veulent donner à la jeunesse universitaire sa place dans le mouvement JCI. Le Conseil national de la JCI Mali valide l'affiliation de l'organisation.</p>
+      </div>
+    </section>
+
+    <section class="s s-photo" data-bg="g/convention/009.webp">
+      <div class="in bottom">
+        <p class="eyebrow a">Notre histoire</p>
+        <p class="date a" style="--d:.08s"><small>L'intronisation</small>12 juillet 2024</p>
+        <p class="txt a" style="--d:.16s">L'organisation est officiellement intronisée au campus universitaire de Kabala. Notre OLM marraine, la JCI Kalaban, nous accompagne depuis nos premiers pas.</p>
+      </div>
+    </section>
+
+    <section class="s s-mandat" style="--c:var(--teal)">
+      <div class="in">
+        <p class="eyebrow a">Mandat 2024</p>
+        <figure class="portrait a" style="--d:.06s"><img src="img/p_2024.webp" alt="Mme Sita DIARRA" width="720" height="960"><span>2024</span></figure>
+        <q class="slogan a" style="--d:.14s">Kabala brillera !</q>
+        <h2 class="a" style="--d:.2s">Mme Sita DIARRA</h2>
+        <p class="role a" style="--d:.24s">1re présidente</p>
+        <p class="txt sm a" style="--d:.28s">Elle s'est battue, avec d'autres, pour que l'organisation voie le jour.</p>
+      </div>
+    </section>
+
+    <section class="s s-mandat" style="--c:var(--blue)">
+      <div class="in">
+        <p class="eyebrow a">Mandat 2025</p>
+        <figure class="portrait a" style="--d:.06s"><img src="img/p_2025.webp" alt="M. Dianégué Bakary DEMBÉLÉ" width="720" height="960"><span>2025</span></figure>
+        <q class="slogan a" style="--d:.14s">À Kabala, l'excellence est notre objectif !</q>
+        <h2 class="a" style="--d:.2s">M. Dianégué Bakary DEMBÉLÉ</h2>
+        <p class="role a" style="--d:.24s">2e président</p>
+        <p class="txt sm a" style="--d:.28s">Il a pris le relais en 2025 et accompagne l'organisation comme Immédiat Past-Président.</p>
+      </div>
+    </section>
+
+    <section class="s s-mandat" style="--c:var(--sky)">
+      <div class="in">
+        <p class="eyebrow a">Mandat 2026</p>
+        <figure class="portrait a" style="--d:.06s"><img src="img/p_2026.webp" alt="M. Alassane DIALLO" width="720" height="960"><span>2026</span></figure>
+        <q class="slogan a" style="--d:.14s">U Kabala au sommet de l'excellence !</q>
+        <h2 class="a" style="--d:.2s">M. Alassane DIALLO</h2>
+        <p class="role a" style="--d:.24s">Président 2026</p>
+        <p class="txt sm a" style="--d:.28s">Il a conduit U Kabala parmi les trois meilleures organisations de la JCI Mali.</p>
+      </div>
+    </section>
+
+    <section class="s s-leader">
+      <img class="rings big" src="img/cercles.webp" alt="" width="700" height="700">
+      <div class="in">
+        <p class="eyebrow a">Le leadership</p>
+        <ol class="pillars">
+          <li class="a" style="--d:.08s">Apprendre<br>en faisant</li>
+          <li class="a" style="--d:.18s">Grandir<br>en partageant</li>
+          <li class="a" style="--d:.28s">Diriger<br>en agissant</li>
+        </ol>
+        <p class="txt a" style="--d:.38s">C'est ainsi que la JCI forme des leaders. Ses cercles représentent l'impact d'un membre, qui se propage de sa communauté jusqu'à la scène mondiale.</p>
+        <p class="src a" style="--d:.42s">D'après le récit de marque officiel de la JCI.</p>
+      </div>
+    </section>
+
+    <section class="s s-photo" data-bg="g/ag2/004.webp">
+      <div class="in bottom">
+        <p class="eyebrow a">L'engagement du mandat 2026</p>
+        <blockquote class="a" style="--d:.08s">Faire de U Kabala une référence et un modèle d'efficacité au sein de la JCI Mali.</blockquote>
+        <p class="ok a" style="--d:.2s">Engagement tenu</p>
+        <p class="txt a" style="--d:.28s">Il l'a dit. Nous l'avons fait.</p>
+      </div>
+    </section>
+
+    <section class="s s-proj" style="--c:var(--sky)">
+      <div class="in">
+        <p class="eyebrow a">Mandat 2026 · Ensemble</p>
+        <h2 class="xl a" style="--d:.08s">Un plan d'action construit avec les membres</h2>
+        <p class="txt a" style="--d:.16s">Le 17 janvier, le Forum des Membres a finalisé le plan d'action avec les avis de chacun. L'Assemblée générale introductive l'a validé, et le Comité directeur a prêté serment.</p>
+        <ul class="tags a" style="--d:.24s"><li>Tribunes des Membres</li><li>Grin Parties</li><li>Écho de U Kabala</li><li>4 Assemblées générales</li></ul>
+      </div>
+    </section>
+
+    <section class="s s-proj" style="--c:var(--gold)">
+      <div class="in">
+        <p class="eyebrow a">Mandat 2026 · Se former</p>
+        <h2 class="xl a" style="--d:.08s">Kabala, campus hôte de la 11e Académie Doni Blon</h2>
+        <p class="txt a" style="--d:.16s">Du 12 au 14 juin, cinq organisations universitaires de la Zone 1 se sont formées chez nous sur le thème « Éveiller le leader qui sommeille en chacun de nous ». Le Président national, M. Mamadou SIDIBÉ, est venu le 13 juin.</p>
+        <ul class="tags a" style="--d:.24s"><li>Gouvernance</li><li>Finances</li><li>Art oratoire</li><li>Débat</li><li>Intelligence artificielle</li><li>Gestion des crises</li></ul>
+      </div>
+    </section>
+
+    <section class="s s-proj" style="--c:var(--teal)">
+      <div class="in">
+        <p class="eyebrow a">Mandat 2026 · Rayonner</p>
+        <h2 class="xl a" style="--d:.08s">De Koutiala à Abidjan et Niamey</h2>
+        <p class="txt a" style="--d:.16s">Au 29e Conseil national à Koutiala, deux de nos membres ont été vice-champions du concours Spotlight avec l'équipe de la Zone 1. En mai, notre président était à la 28e Académie du Leadership de la JCI Afrique et Moyen-Orient à Abidjan. Notre délégation a aussi pris part à la RIO 2026 à Niamey.</p>
+      </div>
+    </section>
+
+    <section class="s s-proj" style="--c:var(--blue)">
+      <div class="in">
+        <p class="eyebrow a">Mandat 2026 · Entreprendre</p>
+        <h2 class="xl a" style="--d:.08s">Au cœur des entreprises</h2>
+        <p class="txt a" style="--d:.16s">Avec notre marraine, la JCI Kalaban, nous avons visité ADM Rénovation, qui fabrique des sacs, le 31 janvier. Le 18 juin, nous étions chez Farafina Industry, qui fabrique des machines industrielles.</p>
+      </div>
+    </section>
+
+    <section class="s s-proj" style="--c:var(--sky)">
+      <div class="in">
+        <p class="eyebrow a">Mandat 2026 · Coopérer</p>
+        <h2 class="xl a" style="--d:.08s">Partout où le leadership s'écrit, Kabala répond présent !</h2>
+        <p class="txt a" style="--d:.16s">En février, nous avons pris part à neuf événements des organisations sœurs en deux semaines. Le 22 août, notre 3e Assemblée générale a reçu M. Mamadou M. BAH, président de la JCI Universitaire Conakry Leaders, venu de Guinée.</p>
+      </div>
+    </section>
+
+    <section class="s s-photo" data-bg="g/ag4/047.webp">
+      <div class="in bottom">
+        <p class="eyebrow a">Palmarès 2026</p>
+        <p class="big a" style="--d:.08s">Top 3</p>
+        <h2 class="a" style="--d:.14s">des organisations de la JCI Mali</h2>
+        <p class="txt a" style="--d:.22s">Née en 2024, l'organisation n'en est qu'à son troisième mandat. Sa jeunesse est sa force.</p>
+      </div>
+    </section>
+
+    <section class="s s-photo" data-bg="g/ag4/039.webp">
+      <div class="in bottom">
+        <p class="eyebrow a">Palmarès 2026</p>
+        <p class="big gold a" style="--d:.08s">Trophée</p>
+        <h2 class="a" style="--d:.14s">de la meilleure nouvelle structure locale</h2>
+        <p class="txt a" style="--d:.22s">Une distinction remportée par la JCI Universitaire Kabala en 2026.</p>
+      </div>
+    </section>
+
+    <section class="s s-mandat" style="--c:var(--gold)">
+      <div class="in">
+        <p class="eyebrow a">Palmarès 2026</p>
+        <figure class="portrait a" style="--d:.06s"><img src="img/p_2026.webp" alt="M. Alassane DIALLO" width="720" height="960"><span>Top 3</span></figure>
+        <h2 class="xl a" style="--d:.14s">Top 3 des présidents de la JCI Mali</h2>
+        <p class="txt sm a" style="--d:.22s">M. Alassane DIALLO compte parmi les trois meilleurs présidents du pays.</p>
+      </div>
+    </section>
+
+    <section class="s s-proj" style="--c:var(--teal)">
+      <div class="in">
+        <p class="eyebrow a">Nos projets · Solidarité</p>
+        <h2 class="xl a" style="--d:.08s">Un sourire, un espoir</h2>
+        <p class="txt a" style="--d:.16s">Nous avons lancé un appel aux dons pour les étudiants restés loin de leur famille. Le jour de l'Aïd el-Fitr, nous avons partagé avec eux un petit-déjeuner puis un déjeuner festif à la cantine du campus.</p>
+      </div>
+    </section>
+
+    <section class="s s-proj" style="--c:var(--blue)">
+      <div class="in">
+        <p class="eyebrow a">Nos projets · Sécurité routière</p>
+        <h2 class="xl a" style="--d:.08s">Safe Plus</h2>
+        <p class="txt a" style="--d:.14s">Un projet pour prévenir les accidents et savoir réagir quand ils arrivent.</p>
+        <ul class="tags a" style="--d:.2s"><li>Sensibilisation</li><li>Premiers gestes de secours</li><li>Position latérale de sécurité</li><li>Extincteurs</li><li>Campagne digitale</li></ul>
+        <p class="fig a" style="--d:.26s"><b>≈ 30</b> étudiants formés</p>
+      </div>
+    </section>
+
+    <section class="s s-pass">
+      <div class="in">
+        <p class="eyebrow a">Ce soir</p>
+        <h2 class="xl a" style="--d:.06s">Le passage de relais</h2>
+        <div class="duo">
+          <figure class="a" style="--d:.14s;--c:var(--sky)"><img src="img/p_2026.webp" alt="M. Alassane DIALLO" width="720" height="960"><figcaption>2026</figcaption></figure>
+          <span class="arrow a" style="--d:.3s" aria-hidden="true">→</span>
+          <figure class="a" style="--d:.4s;--c:var(--gold)"><img src="img/p_2027.webp" alt="M. Abdoulaye Mohamed Assalia MAÏGA" width="720" height="960"><figcaption>2027</figcaption></figure>
+        </div>
+        <p class="txt a" style="--d:.5s">Le 19 décembre, la Formation des Leaders Locaux a préparé l'équipe 2027. Ce soir, l'étoile montante prend le relais du sommet de l'excellence.</p>
+      </div>
+    </section>
+
+    <section class="s s-mandat" style="--c:var(--gold)">
+      <div class="in">
+        <p class="eyebrow a">Mandat 2027 · Nouveau mandat</p>
+        <figure class="portrait a" style="--d:.06s"><img src="img/p_2027.webp" alt="M. Abdoulaye Mohamed Assalia MAÏGA" width="720" height="960"><span>2027</span></figure>
+        <q class="slogan a" style="--d:.14s">JCI U Kabala, l'étoile montante !</q>
+        <h2 class="a" style="--d:.2s">M. Abdoulaye Mohamed Assalia MAÏGA</h2>
+        <p class="role a" style="--d:.24s">Président 2027</p>
+        <p class="txt sm a" style="--d:.28s">Il reçoit ce soir les charges du mandat 2027.</p>
+      </div>
+    </section>
+
+    <section class="s s-galintro">
+      <div class="mosaic" id="mosaic" aria-hidden="true"></div>
+      <div class="in bottom">
+        <p class="eyebrow a">En images</p>
+        <h2 class="xl a" style="--d:.06s">Revivez les beaux moments du mandat 2026 de la JCI Universitaire Kabala</h2>
+        <button class="cta a" style="--d:.16s" id="openGal" type="button">Voir les <span id="nbPhotos"></span> photos</button>
+        <p class="slogan-end a" style="--d:.24s">U Kabala au sommet de l'excellence !</p>
+      </div>
+    </section>
+  </div>
+
+  <button class="navbtn prev" id="prev" type="button" aria-label="Écran précédent"></button>
+  <button class="navbtn next" id="next" type="button" aria-label="Écran suivant"></button>
+</div>
+
+<div class="gal" id="gal" role="dialog" aria-modal="true" aria-label="Galerie photo" hidden>
+  <div class="galbar">
+    <button class="pill" id="closeGal" type="button">← Retour</button>
+    <span>Mandat 2026 en images</span>
+  </div>
+  <div class="galin">
+    <h2>Revivez les beaux moments du mandat 2026.</h2>
+    <div class="chips" id="chips" role="group" aria-label="Filtrer par activité"></div>
+    <div class="masonry" id="grid"></div>
+  </div>
+</div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photos en grand">
+  <div class="track" id="track"></div>
+  <div class="bar"><span id="lbCount"></span><button id="lbClose" aria-label="Fermer">&times;</button></div>
+  <div class="nav"><button id="lbPrev" aria-label="Photo précédente">&#8249;</button><button id="lbNext" aria-label="Photo suivante">&#8250;</button></div>
+</div>
+
+<script>
+/* [n, largeur, hauteur] des grandes photos, par activité */
+const GALERIE = {"shooting":[[1,933,1400],[2,933,1400],[3,933,1400],[4,933,1400],[5,1400,933],[6,1400,933],[7,933,1400],[9,933,1400],[12,933,1400],[13,933,1400],[14,933,1400],[15,933,1400],[16,933,1400],[17,933,1400],[18,933,1400],[19,933,1400],[20,933,1400],[21,933,1400],[22,933,1400],[23,933,1400],[24,933,1400],[25,933,1400],[26,933,1400],[27,1400,1082],[28,1400,933],[29,933,1400],[30,933,1400],[31,933,1400],[32,933,1400],[33,933,1400],[34,933,1400],[35,933,1400],[36,933,1400],[37,933,1400],[38,1400,1400],[39,933,1400],[40,1400,1082],[41,933,1400],[42,933,1400],[43,1400,1082],[44,933,1400],[45,933,1400],[46,933,1400]],"ag4":[[1,1175,1400],[2,1230,1400],[3,1175,1400],[4,1400,933],[5,1400,933],[6,1400,933],[7,1018,1400],[8,1085,1400],[9,1112,1224],[10,1400,933],[11,1155,1314],[12,953,1400],[13,1400,933],[14,933,1400],[15,1400,933],[16,933,1400],[17,1400,933],[18,1400,933],[19,1263,1400],[20,933,1400],[23,1400,933],[24,1400,933],[25,1038,1400],[26,1400,933],[27,933,1400],[28,1400,933],[31,933,1400],[34,1400,933],[38,1400,1161],[39,1141,1172],[40,1400,933],[41,1400,965],[42,1400,933],[43,1400,933],[44,1400,933],[45,1400,933],[46,1400,933],[47,1400,933],[48,1107,1125],[49,1400,851],[50,1088,1400]],"convention":[[1,1080,720],[2,720,1080],[3,1080,720],[4,1080,720],[5,1080,720],[6,720,1080],[7,1080,720],[8,720,1080],[9,1080,720],[10,720,1080],[11,720,1080],[12,1080,720],[13,720,1080],[14,1080,720],[15,1080,720],[16,720,1080],[17,720,1080],[18,720,1080],[19,720,1080],[20,1080,720],[21,720,1080],[22,719,1080],[23,720,1080],[24,1080,720],[25,720,1080],[26,1080,720],[27,1080,720],[28,1080,720],[29,1080,720],[30,1080,720],[31,1080,720],[32,1080,720],[33,1080,720],[34,1080,720],[35,1080,720],[36,1080,720],[37,1080,720],[38,1080,720],[39,720,1080],[40,1080,720],[41,1080,720],[42,720,1080],[43,720,1080],[44,1080,720],[45,720,1080],[46,1080,720],[47,1080,720],[48,720,1080],[49,1080,720],[50,1080,720],[51,720,1080],[52,720,1080],[53,1080,720],[54,720,1080]],"ag2":[[1,1400,933],[2,1400,933],[3,1400,933],[4,1400,933],[5,1400,933],[6,1400,933],[7,1400,933],[8,1400,933],[9,1400,933],[10,1400,933],[11,1400,933],[12,1400,933],[13,1400,933],[14,1400,933],[15,1400,933],[16,1400,933],[17,1400,933],[18,1400,933],[19,1400,933],[20,1400,933],[21,1400,933],[22,1400,933],[23,1400,933],[24,1400,933],[25,1400,933],[26,1400,933],[27,1400,933],[28,1400,933],[29,1400,933],[30,1400,933],[31,1400,933],[32,1400,933],[33,1400,933],[34,1400,933],[35,1400,933],[36,1400,933],[37,1400,933],[38,1400,933],[39,1400,933]]};
+const ACTIVITES = [
+  { id: 'shooting', nom: 'Shooting officiel 2026' },
+  { id: 'ag4', nom: '4e Assemblée générale' },
+  { id: 'convention', nom: 'Convention locale couplée' },
+  { id: 'ag2', nom: '2e Assemblée générale' }
+];
+const PHOTOS = ACTIVITES.flatMap(a => (GALERIE[a.id] || []).map(([n, w, h], k) => {
+  const f = String(n).padStart(3, '0');
+  return { act: a.id, w, h, full: `g/${a.id}/${f}.webp`, mini: `g/${a.id}/m/${f}.webp`, legende: `${a.nom}, photo ${k + 1}` };
+}));
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Stories */
+const screens = [...document.querySelectorAll('.s')];
+const prog = $('prog');
+prog.innerHTML = screens.map(() => '<i><b></b></i>').join('');
+const bars = [...prog.children];
+let cur = 0;
+function loadBg(i) {
+  const s = screens[i];
+  if (!s || !s.dataset.bg || s.querySelector('.bg')) return;
+  const img = new Image();
+  img.className = 'bg'; img.alt = ''; img.decoding = 'async'; img.src = s.dataset.bg;
+  s.prepend(img);
+}
+function show(i) {
+  i = Math.max(0, Math.min(screens.length - 1, i));
+  screens[cur].classList.remove('on');
+  cur = i;
+  screens[cur].classList.add('on');
+  bars.forEach((b, k) => { b.firstChild.style.transform = `scaleX(${k < cur ? 1 : 0})`; });
+  elapsed = 0;
+  [cur, cur + 1, cur + 2, cur - 1].forEach(loadBg);
+  $('prev').hidden = cur === 0;
+  $('next').hidden = cur === screens.length - 1;
+}
+let swallow = false;
+$('next').addEventListener('click', () => { if (swallow) { swallow = false; return; } show(cur + 1); });
+$('prev').addEventListener('click', () => { if (swallow) { swallow = false; return; } show(cur - 1); });
+let sx = 0, sy = 0, st = 0;
+$('app').addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; st = Date.now(); });
+$('app').addEventListener('pointerup', e => {
+  const dx = e.clientX - sx, dy = e.clientY - sy;
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) && Date.now() - st < 800) {
+    swallow = true; setTimeout(() => { swallow = false; }, 400);
+    show(cur + (dx < 0 ? 1 : -1));
+  }
+});
+document.addEventListener('keydown', e => {
+  if (lb.classList.contains('open') || !$('gal').hidden) return;
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); show(cur + 1); }
+  if (e.key === 'ArrowLeft') show(cur - 1);
+});
+
+
+/* Défilement automatique : durée selon la quantité de texte, pause quand on garde le doigt appuyé */
+const DUREES = screens.map(s => s.classList.contains('s-galintro') ? 0 : Math.min(12000, Math.max(6500, 4500 + s.textContent.replace(/\s+/g, ' ').length * 28)));
+let elapsed = 0, last = performance.now(), holding = false;
+function frame(t) {
+  const dt = Math.min(100, t - last); last = t;
+  const d = DUREES[cur];
+  const stop = holding || document.hidden || !$('gal').hidden || $('lb').classList.contains('open') || !d;
+  if (!stop) {
+    elapsed += dt;
+    if (elapsed >= d) { if (cur < screens.length - 1) show(cur + 1); }
+  }
+  const b = bars[cur] && bars[cur].firstChild;
+  if (b) b.style.transform = `scaleX(${d ? Math.min(1, elapsed / d) : 1})`;
+  requestAnimationFrame(frame);
+}
+let holdTimer = 0;
+$('app').addEventListener('pointerdown', () => { holdTimer = setTimeout(() => { holding = true; $('app').classList.add('hold'); }, 220); });
+const release = () => { clearTimeout(holdTimer); if (holding) { holding = false; $('app').classList.remove('hold'); swallow = true; setTimeout(() => { swallow = false; }, 300); } };
+$('app').addEventListener('pointerup', release);
+$('app').addEventListener('pointercancel', release);
+$('app').addEventListener('pointerleave', release);
+
+/* Mosaïque de l'écran galerie : 3 photos verticales par activité */
+const verticales = ACTIVITES.flatMap(a => PHOTOS.filter(p => p.act === a.id).slice(2, 5));
+$('mosaic').innerHTML = verticales.slice(0, 12).map(p => `<img src="${esc(p.mini)}" alt="" loading="lazy" decoding="async">`).join('');
+$('nbPhotos').textContent = PHOTOS.length;
+
+/* Galerie */
+const gal = $('gal');
+let lastFocus = null;
+function openGal() {
+  lastFocus = document.activeElement;
+  gal.hidden = false; gal.scrollTop = 0;
+  if (location.hash !== '#galerie') history.pushState(null, '', '#galerie');
+  $('closeGal').focus();
+}
+function closeGal(fromHistory) {
+  gal.hidden = true;
+  if (!fromHistory && location.hash === '#galerie') history.back();
+  lastFocus?.focus?.();
+}
+$('toGal').addEventListener('click', openGal);
+$('openGal').addEventListener('click', e => { e.stopPropagation(); openGal(); });
+$('closeGal').addEventListener('click', () => closeGal(false));
+addEventListener('popstate', () => { if (location.hash !== '#galerie' && !gal.hidden) closeGal(true); });
+
+let filtre = 'tout', vues = PHOTOS;
+const nomAct = id => ACTIVITES.find(a => a.id === id)?.nom || '';
+function drawChips() {
+  const chips = [{ id: 'tout', nom: 'Tout', n: PHOTOS.length }, ...ACTIVITES.map(a => ({ ...a, n: PHOTOS.filter(p => p.act === a.id).length }))].filter(c => c.n);
+  $('chips').innerHTML = chips.map(c => `<button class="chip${c.id === filtre ? ' on' : ''}" data-f="${esc(c.id)}" aria-pressed="${c.id === filtre}">${esc(c.nom)} <span>${c.n}</span></button>`).join('');
+}
+function drawGrid() {
+  vues = filtre === 'tout' ? PHOTOS : PHOTOS.filter(p => p.act === filtre);
+  $('grid').innerHTML = vues.map((p, i) => `<button class="shot" data-i="${i}" aria-label="Agrandir : ${esc(p.legende)}"><img src="${esc(p.mini)}" alt="${esc(p.legende)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async"></button>`).join('');
+  $('track').innerHTML = vues.map(p => `<figure><img src="${esc(p.full)}" alt="${esc(p.legende)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async"><figcaption>${esc(nomAct(p.act))}</figcaption></figure>`).join('');
+}
+$('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; filtre = b.dataset.f; drawChips(); drawGrid(); });
+drawChips(); drawGrid();
+
+const lb = $('lb'), track = $('track');
+let lbFocus = null;
+const idx = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+const count = () => { $('lbCount').textContent = `${idx() + 1} / ${vues.length}`; };
+const go = i => { i = (i + vues.length) % vues.length; track.scrollTo({ left: i * track.clientWidth, behavior: reduce ? 'auto' : 'smooth' }); };
+function openLb(i) { lbFocus = document.activeElement; lb.classList.add('open'); track.scrollLeft = i * track.clientWidth; count(); $('lbClose').focus(); }
+function closeLb() { lb.classList.remove('open'); lbFocus?.focus(); }
+$('grid').addEventListener('click', e => { const b = e.target.closest('.shot'); if (b) openLb(+b.dataset.i); });
+$('lbClose').addEventListener('click', closeLb);
+$('lbPrev').addEventListener('click', () => go(idx() - 1));
+$('lbNext').addEventListener('click', () => go(idx() + 1));
+track.addEventListener('scroll', count, { passive: true });
+document.addEventListener('keydown', e => {
+  if (lb.classList.contains('open')) {
+    if (e.key === 'Escape') closeLb();
+    if (e.key === 'ArrowRight') go(idx() + 1);
+    if (e.key === 'ArrowLeft') go(idx() - 1);
+  } else if (!gal.hidden && e.key === 'Escape') closeGal(false);
+});
+
+show(0);
+requestAnimationFrame(frame);
+if (location.hash === '#galerie') { gal.hidden = false; }
+</script>
+</body>
+</html>
