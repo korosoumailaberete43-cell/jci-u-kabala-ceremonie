@@ -2,11 +2,11 @@
 //   node rendu.js images <film.html> <dossier> 1.5 12 40.2      → images fixes de contrôle
 //   node rendu.js film   <film.html> <sortie.mp4> <musique.wav> <dossier des morceaux> [« 30-34,150-156 » : secondes à refaire]
 // Le film est rendu par morceaux de 4 s, gardés d'une fois sur l'autre : après une retouche, on ne refait que les secondes touchées.
-// Flou de mouvement : 1 à 8 sous-images par image selon la vitesse à l'écran (obturateur ouvert une demi-image).
+// Flou de mouvement : 1 à 16 sous-images par image selon la vitesse à l'écran (obturateur ouvert une demi-image).
 const { chromium } = require('playwright');
 const { spawn, execFileSync } = require('child_process');
 const fs = require('fs'), path = require('path');
-const IPS = 30, TOTAL = Math.floor(268 * .8925 * IPS), OUVRIERS = 4, SOUS = 8, PAS = 120;
+const IPS = 30, TOTAL = Math.floor(268 * .8925 * IPS), OUVRIERS = 4, PAS = 120;
 
 async function page(html) {
   const nav = await chromium.launch({ args: ['--allow-file-access-from-files'] });
@@ -20,7 +20,7 @@ const cliche = async (p, t) => {
   await p.evaluate(x => new Promise(r => { aller(x); requestAnimationFrame(() => r()); }), t);
   return p.screenshot({ type: 'jpeg', quality: 95 });
 };
-const encode = f => spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', IPS * SOUS, '-c:v', 'mjpeg', '-i', '-',
+const encode = (f, SOUS) => spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', IPS * SOUS, '-c:v', 'mjpeg', '-i', '-',
   '-vf', `tmix=frames=${SOUS},select='eq(mod(n\\,${SOUS})\\,${SOUS - 1})',setpts=N/${IPS}/TB,scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int+bicubic,noise=c0s=2:c0f=t+u`, '-r', IPS,
   '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-maxrate', '28M', '-bufsize', '56M', '-pix_fmt', 'yuv420p', '-g', '60', '-threads', '2',
   '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', f], { stdio: ['pipe', 'inherit', 'inherit'] });
@@ -43,7 +43,7 @@ const encode = f => spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pi
     const p = await page(html);
     for (let m; (m = file.shift());) {
       const ks = await p.evaluate(([a, b, ips]) => { const r = []; for (let i = a; i < b; i++) r.push(sousImages(i / ips, .5 / ips)); return r; }, [m.a, m.b, IPS]);
-      const tmp = m.f.replace('.mp4', '.tmp.mp4'), ff = encode(tmp);
+      const tmp = m.f.replace('.mp4', '.tmp.mp4'), SOUS = Math.max(8, ...ks), ff = encode(tmp, SOUS);
       for (let i = m.a; i < m.b; i++) for (let j = 0, k = ks[i - m.a]; j < k; j++) {
         const im = await cliche(p, (i + .5 * j / k) / IPS); clich++;
         for (let q = 0; q < SOUS / k; q++) if (!ff.stdin.write(im)) await new Promise(r => ff.stdin.once('drain', r));
