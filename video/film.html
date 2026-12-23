@@ -274,11 +274,11 @@ const ic={
    <div class="a h j" id="c4b" style="left:980px;width:800px;top:210px;text-align:center;font-size:210px">0</div><div class="a p" id="l4b" style="left:980px;width:800px;top:452px;text-align:center;font-size:52px">vies perdues</div></div>
   <div class="a k j" id="t4c" style="left:0;width:1920px;top:110px;text-align:center">Nous avons choisi d’agir</div>
   ${act.map((a,i)=>`<div class="pil" id="a4${i}" style="${i%2?'left:990px':'left:180px'};top:${220+(i>>1)*150}px;width:750px;background:${a[2]};color:${N}">${ic[a[0]]}${a[1]}</div>`).join('')}
-  ${img('f_secours',box(90,120,808,838),'50% 0%','c','p4a')}
-  <div class="a" id="p4b" style="${box(936,96,888,300)}border-radius:28px;background:${M};overflow:hidden"><svg class="a" viewBox="0 0 888 300" style="left:0;top:0;width:888px;height:300px"><path id="ecg" d="M0 160H150l22-46 26 92 34-160 38 220 28-106h70l20-34 22 34H520l22-46 26 92 34-160 38 220 28-106h220" fill="none" stroke="${J}" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/></svg></div>
-  <div class="a k te" id="t4f" style="left:942px;top:458px;font-size:42px">28 novembre 2026</div>
-  <div class="a h j" id="t4d" style="left:928px;top:528px;font-size:340px">27</div>
-  <div class="a h" id="t4e" style="left:1368px;top:566px;width:480px;font-size:68px;line-height:1.12">participants formés aux gestes qui sauvent</div>`,{tr:'volets'});
+  ${img('f_secours_photo',box(88,84,735,912),'50% 50%','c','p4a')}
+  <div class="a" id="p4b" style="${box(892,84,940,350)}border-radius:28px;background:${M};overflow:hidden"><svg class="a" viewBox="0 0 888 300" preserveAspectRatio="none" style="left:0;top:0;width:940px;height:350px"><path id="ecg" d="M0 160H150l22-46 26 92 34-160 38 220 28-106h70l20-34 22 34H520l22-46 26 92 34-160 38 220 28-106h220" fill="none" stroke="${J}" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/></svg></div>
+  <div class="a k te" id="t4f" style="left:898px;top:506px;font-size:42px">28 novembre 2026</div>
+  <div class="a h j" id="t4d" style="left:884px;top:580px;font-size:340px">27</div>
+  <div class="a h" id="t4e" style="left:1330px;top:618px;width:480px;font-size:68px;line-height:1.12">participants formés aux gestes qui sauvent</div>`,{tr:'volets'});
  // marquage au sol qui défile
  const tr=$('#tr');const ds=Array.from({length:9},()=>{const p=document.createElementNS(NS,'polygon');p.setAttribute('fill',J);tr.append(p);return p});
  borne(39,55,t=>{ds.forEach((p,i)=>{const z0=((i-t*2.4)%9+9)%9+1,z1=z0+.5,y=z=>585+495/z,w=z=>17/z;
@@ -291,7 +291,7 @@ const ic={
  tl.to('#n4',{autoAlpha:0,y:-80,duration:.4,ease:'power3.in'},46.6);
  entre('#t4c',47);act.forEach((a,i)=>tl.fromTo('#a4'+i,{x:i%2?1100:-1100},{x:0,duration:.9,ease:'expo.out'},47.2+i*.25));
  act.forEach((a,i)=>tl.to('#a4'+i,{x:i%2?1200:-1200,duration:.5,ease:'expo.in'},49.7));sort('#t4c',49.7);
- tl.to('#rt',{opacity:0,duration:.5},49.8);carte('#p4a',49.95,'bas',4.4,1.14);vif(50.2,51.2);tl.fromTo('#p4b',{clipPath:BORD.gauche},{clipPath:'inset(0% 0% 0% 0% round 28px)',duration:.9,ease:'expo.inOut'},50.2);
+ tl.to('#rt',{opacity:0,duration:.5},49.8);carte('#p4a',49.95,'bas',4.4,1.08);vif(50.2,51.2);tl.fromTo('#p4b',{clipPath:BORD.gauche},{clipPath:'inset(0% 0% 0% 0% round 28px)',duration:.9,ease:'expo.inOut'},50.2);
  borne(50,55,t=>{const u=(t-50.7)/1.1;$('#ecg').setAttribute('stroke-dashoffset',u<0?1:1-u%2)});
  entre('#t4f',50.6);entre('#t4d',50.7,{l:1});entre('#t4e',51);
 }
