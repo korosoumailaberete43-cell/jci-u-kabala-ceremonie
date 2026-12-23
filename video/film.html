@@ -274,11 +274,12 @@ const ic={
    <div class="a h j" id="c4b" style="left:980px;width:800px;top:210px;text-align:center;font-size:210px">0</div><div class="a p" id="l4b" style="left:980px;width:800px;top:452px;text-align:center;font-size:52px">vies perdues</div></div>
   <div class="a k j" id="t4c" style="left:0;width:1920px;top:110px;text-align:center">Nous avons choisi d’agir</div>
   ${act.map((a,i)=>`<div class="pil" id="a4${i}" style="${i%2?'left:990px':'left:180px'};top:${220+(i>>1)*150}px;width:750px;background:${a[2]};color:${N}">${ic[a[0]]}${a[1]}</div>`).join('')}
-  ${img('f_secours_photo',box(88,84,735,912),'50% 50%','c','p4a')}
-  <div class="a" id="p4b" style="${box(892,84,940,350)}border-radius:28px;background:${M};overflow:hidden"><svg class="a" viewBox="0 0 888 300" preserveAspectRatio="none" style="left:0;top:0;width:940px;height:350px"><path id="ecg" d="M0 160H150l22-46 26 92 34-160 38 220 28-106h70l20-34 22 34H520l22-46 26 92 34-160 38 220 28-106h220" fill="none" stroke="${J}" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/></svg></div>
-  <div class="a k te" id="t4f" style="left:898px;top:506px;font-size:42px">28 novembre 2026</div>
-  <div class="a h j" id="t4d" style="left:884px;top:580px;font-size:340px">27</div>
-  <div class="a h" id="t4e" style="left:1330px;top:618px;width:480px;font-size:68px;line-height:1.12">participants formés aux gestes qui sauvent</div>`,{tr:'volets'});
+  ${img('f_secours_photo',box(88,84,752,912)+'border:8px solid #fff;','50% 50%','c','p4a')}
+  ${img('f_secours_groupe',box(880,84,520,410)+'border:8px solid #fff;','50% 42%','c','p4c')}${img('f_secours_ext',box(1420,84,412,410)+'border:8px solid #fff;','50% 0%','c','p4d')}
+  <div class="a k te" id="t4f" style="left:886px;top:521px;font-size:42px">28 novembre 2026</div>
+  <div class="a h j" id="t4d" style="left:874px;top:568px;font-size:290px">27</div>
+  <div class="a h" id="t4e" style="left:1262px;top:598px;width:570px;font-size:66px;line-height:1.12">participants formés aux gestes qui sauvent</div>
+  <div class="a" id="p4b" style="${box(880,880,952,116)}border-radius:28px;background:${M};overflow:hidden"><svg class="a" viewBox="0 0 952 116" style="left:0;top:0;width:952px;height:116px"><path id="ecg" d="M0 62H150l14-16 16 32 22-58 24 78 18-36h92l16-12 16 12H520l14-16 16 32 22-58 24 78 18-36h92l16-12 16 12H952" fill="none" stroke="${J}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/></svg></div>`,{tr:'volets'});
  // marquage au sol qui défile
  const tr=$('#tr');const ds=Array.from({length:9},()=>{const p=document.createElementNS(NS,'polygon');p.setAttribute('fill',J);tr.append(p);return p});
  borne(39,55,t=>{ds.forEach((p,i)=>{const z0=((i-t*2.4)%9+9)%9+1,z1=z0+.5,y=z=>585+495/z,w=z=>17/z;
@@ -291,9 +292,9 @@ const ic={
  tl.to('#n4',{autoAlpha:0,y:-80,duration:.4,ease:'power3.in'},46.6);
  entre('#t4c',47);act.forEach((a,i)=>tl.fromTo('#a4'+i,{x:i%2?1100:-1100},{x:0,duration:.9,ease:'expo.out'},47.2+i*.25));
  act.forEach((a,i)=>tl.to('#a4'+i,{x:i%2?1200:-1200,duration:.5,ease:'expo.in'},49.7));sort('#t4c',49.7);
- tl.to('#rt',{opacity:0,duration:.5},49.8);carte('#p4a',49.95,'bas',4.4,1.08);vif(50.2,51.2);tl.fromTo('#p4b',{clipPath:BORD.gauche},{clipPath:'inset(0% 0% 0% 0% round 28px)',duration:.9,ease:'expo.inOut'},50.2);
+ tl.to('#rt',{opacity:0,duration:.5},49.8);carte('#p4a',49.95,'bas',4.4,1.08);carte('#p4c',50.05,'droite',4.3,1.06);carte('#p4d',50.2,'haut',4.2,1.06);vif(50.2,51.4);tl.fromTo('#p4b',{clipPath:BORD.gauche},{clipPath:'inset(0% 0% 0% 0% round 28px)',duration:.9,ease:'expo.inOut'},50.3);
  borne(50,55,t=>{const u=(t-50.7)/1.1;$('#ecg').setAttribute('stroke-dashoffset',u<0?1:1-u%2)});
- entre('#t4f',50.6);entre('#t4d',50.7,{l:1});entre('#t4e',51);
+ entre('#t4f',50.25);entre('#t4d',50.3,{l:1});entre('#t4e',50.45);
 }
 /* =====================================================  5 · LE SOCLE : 18 FORMATIONS, 18 BLOCS  (68–71) */
 O=0;
@@ -364,7 +365,7 @@ const ILL={
  // 19 juillet
  `${date(5,92,84,'19 juillet')}${titre(5,86,180,800,108,'Les 3 modules de base')}
   ${['Connaissance du mouvement','Procédure parlementaire','Planification et gestion de projet'].map((m,i)=>`<div class="a" id="fo5m${i}" style="left:90px;top:${442+i*116}px;width:812px;height:98px;border-radius:49px;background:${[J,T,B][i]};color:${N};font-weight:800;font-size:42px;letter-spacing:-.02em;line-height:94px;padding-left:122px;white-space:nowrap"><i class="a" style="left:10px;top:10px;width:78px;height:78px;border-radius:50%;background:${N};color:#fff;font-style:normal;text-align:center;line-height:75px;font-size:46px">${i+1}</i>${m}</div>`).join('')}
-  <div class="a h" id="fo5f" style="left:90px;top:842px;font-size:48px;white-space:nowrap">Le socle commun de tout membre</div><div class="a p" id="fo5r" style="left:92px;top:918px;font-size:42px;font-weight:700;color:#cfe3f8">Campus Universitaire de Kabala</div>${img('f_modules_a',box(950,84,890,560)+cad,'50% 66%','c','fo5a')}${img('f_modules_b',box(950,680,360,326)+cad,'50% 36%','c','fo5b')}${img('form2',box(1340,680,500,326)+cad,'50% 60%','c','fo5c')}`];
+  ${par(5,90,838,'Youssouf BONCOUNGOU')}${img('f_modules_a',box(950,84,890,560)+cad,'50% 66%','c','fo5a')}${img('f_modules_b',box(950,680,360,326)+cad,'50% 36%','c','fo5b')}${img('form2',box(1340,680,500,326)+cad,'50% 60%','c','fo5c')}`];
  const s=scene('presentiel',71,87,`<div class="a" id="fbg" style="inset:0"></div><div class="a" style="inset:0;perspective:1700px"><div class="a d3" id="fmo" style="inset:0">${st.map((h,i)=>`<div class="a fst" style="inset:0;transform:translateY(${-820*i}px) rotateY(${64*i}deg) translateZ(1900px)">${h}</div>`).join('')}</div></div>`,{x:30,y:58,cols:[W,B]});
  const r=anneaux(s,{x:960,y:540,r0:560,g:104,w:40,n:6,v:7,op:.11});s.insertBefore(r,$('#fbg').nextSibling);onde(r,71,{fin:87.8});
  // la caméra monte en spirale d'une formation à l'autre
