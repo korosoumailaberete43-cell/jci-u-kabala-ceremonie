@@ -4,7 +4,7 @@
 const { chromium } = require('playwright');
 const { spawn, execFileSync } = require('child_process');
 const fs = require('fs'), path = require('path');
-const IPS = 30, FIN = 216 * .96, OUVRIERS = 4;
+const IPS = 30, FIN = 220 * .95, OUVRIERS = 4;
 
 async function page(nav, html) {
   const p = await nav.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });

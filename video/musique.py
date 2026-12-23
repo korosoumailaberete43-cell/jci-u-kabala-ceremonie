@@ -1,4 +1,4 @@
-"""Bande-son originale du film (écrite à 120 BPM, 1 mesure = 2 s, 216 s ; jouée à 125 BPM, soit 207,36 s).
+"""Bande-son originale du film (écrite à 120 BPM, 1 mesure = 2 s, 220 s ; jouée à 126,3 BPM, soit 209 s).
 
 Usage : python3 video/musique.py sortie.wav   (demande fluidsynth, FluidR3_GM.sf2, mido, numpy, ffmpeg)
 """
@@ -13,9 +13,9 @@ import mido
 import numpy as np
 
 SR, BPM, TPB = 44100, 120, 480
-TEMPO = 0.96  # durée réelle / durée écrite, comme dans film.html
-FIN = 216
-MES = 108  # mesures de 2 s
+TEMPO = 0.95  # durée réelle / durée écrite, comme dans film.html
+FIN = 220
+MES = 110  # mesures de 2 s
 SF2 = "/usr/share/sounds/sf2/FluidR3_GM.sf2"
 random.seed(4)
 
@@ -51,14 +51,14 @@ def section(m):
     if t < 114: return "doux"
     if t < 126: return "plein"
     if t < 148: return "voyage"
-    if t < 164: return "plein"
-    if t < 166: return "pause"
-    if t < 180: return "sommet"
-    if t < 188: return "plein"
-    if t < 192: return "pause"
-    if t < 196: return "doux"
-    if t < 204: return "emotion"
-    if t < 208: return "sommet"
+    if t < 168: return "plein"
+    if t < 170: return "pause"
+    if t < 184: return "sommet"
+    if t < 192: return "plein"
+    if t < 196: return "pause"
+    if t < 200: return "doux"
+    if t < 208: return "emotion"
+    if t < 212: return "sommet"
     return "final"
 
 
@@ -140,15 +140,15 @@ for m in range(MES):
 for t in (0, .22, 1, 1.22, 2, 2.22, 3, 3.22):
     n(t, .2, 9, 41, 84 if t % 1 == 0 else 60)
 for h in (38, 50, 57, 62, 66, 69, 74):
-    n(208, 6.5, 3, h, 84)
-    n(208, 6.5, 6, h, 70)
+    n(212, 6.5, 3, h, 84)
+    n(212, 6.5, 6, h, 70)
 for k, h in enumerate((62, 66, 69, 74, 78, 81, 86, 90)):
-    n(208 + k * .125, 3, 1, h, 88)
-    n(210 + k * .25, 3, 7, h, 48)
-n(208, 3, 9, 49, 100)
-n(208, .5, 9, 36, 118)
+    n(212 + k * .125, 3, 1, h, 88)
+    n(214 + k * .25, 3, 7, h, 48)
+n(212, 3, 9, 49, 100)
+n(212, .5, 9, 36, 118)
 # cloches sur les distinctions
-for t in (167.5, 171.5, 175.5):
+for t in (171.5, 175.5, 179.5):
     for k, h in enumerate((74, 78, 81, 86)):
         n(t + k * .125, 2, 7, h, 66)
 
@@ -222,9 +222,9 @@ def main():
             a[i:i + k] += x[:k] * g
 
         sw, im = souffle(0.9), impact()
-        for t in (8, 15.5, 18, 24, 30, 36, 40, 54, 68, 77, 84, 88, 98, 102, 110, 115, 121, 126, 134, 144, 149, 158, 164, 167.5, 171.5, 175.3, 180, 188, 196, 204, 208):
+        for t in (8, 15.5, 18, 24, 30, 36, 40, 54, 68, 77, 84, 88, 98, 102, 110, 115, 121, 126, 134, 144, 149, 158, 162, 168, 171.5, 175.5, 179.3, 184, 192, 200, 208, 212):
             ajoute(sw, t * TEMPO - 0.85, 0.30)
-        for t in (4, 8, 18, 36, 40, 54, 68, 84, 98, 121, 126, 144, 164, 167.5, 171.5, 175.3, 180, 196, 204, 208):
+        for t in (4, 8, 18, 36, 40, 54, 68, 84, 98, 121, 126, 144, 158, 168, 171.5, 175.5, 179.3, 184, 200, 208, 212):
             ajoute(im, t * TEMPO, 0.42)
         a = np.tanh(a * 1.25) / np.tanh(1.25)
         q = int(2.5 * SR)

@@ -39,8 +39,8 @@ canvas{position:absolute;inset:0}
 <script src="d3-array.min.js"></script>
 <script src="d3-geo.min.js"></script>
 <script>
-// Le film est écrit en « temps musical » à 120 BPM ; tout est joué à 125 BPM (x 0,96), musique comprise.
-const FIN=196, TEMPO=.96, DUREE=216*TEMPO, B='#0099D9',T='#59BDBE',J='#F1C510',M='#1E4789',N='#0B0920',W='#ffffff';
+// Le film est écrit en « temps musical » à 120 BPM ; tout est joué à 126,3 BPM (x 0,95), musique comprise.
+const FIN=196, TEMPO=.95, DUREE=220*TEMPO, B='#0099D9',T='#59BDBE',J='#F1C510',M='#1E4789',N='#0B0920',W='#ffffff';
 const film=document.getElementById('film'), tl=gsap.timeline({paused:true}), F=[];
 // O décale dans le temps tout ce qui est déclaré ensuite (les scènes gardent leurs repères d'origine)
 let O=0;
@@ -108,7 +108,7 @@ function scene(id,t0,t1,html,o={}){const {bg=N,x=50,y=50,cols=[B,T],dir}=o;
 const img=(n,st='',pos='50% 50%',cl='c',id='')=>`<div class="${cl}" ${id?`id="${id}"`:''} style="${st}"><img src="${n.includes('/')?n:'ph/'+n+'.jpg'}" style="object-position:${pos};transform-origin:${pos}"></div>`;
 const box=(x,y,w,h)=>`left:${x}px;top:${y}px;width:${w}px;height:${h}px;`;
 /* mur de photos incliné */
-const MUR='aid2 conc1 rio_deleg doni_groupe coach_groupe sortie_b visite vpn rio_drapeau ag2_015 ag4_024 convention_053 conc3 sortie_a atelier_b rio_gala ag4_015 aid5 fll_groupe doni_salle'.split(' ');
+const MUR='aid2 conc1 rio_deleg doni_groupe coach_groupe sortie_b visite vpn rio_drapeau ag2_015 serment convention_053 conc3 sortie_a nouveaux rio_gala ag4_015 aid5 fll_groupe doni_salle'.split(' ');
 function mur(p,t0,t1,o={}){const {x=0,cols=4,op=1,rx=18,rz=-9,ech=1.18}=o;
   const w=el(`<div class="a" style="left:${x}px;top:0;width:${cols*550}px;height:1080px;perspective:1700px;opacity:${op}"><div class="a" style="inset:0;transform-style:preserve-3d;transform:rotateX(${rx}deg) rotateZ(${rz}deg) scale(${ech})"></div></div>`,p),q=w.firstElementChild;
   for(let c=0;c<cols;c++){const k=el(`<div class="a" style="left:${c*550}px;top:0;width:520px;will-change:transform"></div>`,q);
@@ -398,14 +398,23 @@ O=22;
  tl.fromTo('#c12a',{autoAlpha:0},{autoAlpha:1,duration:.2},131.6);tl.fromTo('#c12c',{autoAlpha:0},{autoAlpha:1,duration:.2},132);
  F.push(t=>{if(t<131||t>137)return;$('#c12a').textContent=Math.round(31*eo((t-131.6)/1.2));$('#c12c').textContent=Math.round(8*eo((t-132)/1.2))});
 }
+/* =====================================================  9 bis · PRESTATION DE SERMENT  (136–140) */
+{const s=scene('serment',136,140,`${img('serment','','50% 40%','f','f18')}<div class="a" style="inset:0;background:linear-gradient(180deg,rgba(11,9,32,0) 46%,rgba(11,9,32,.9) 82%)"></div>
+  <div class="a k j" id="t18k" style="left:104px;top:716px;text-shadow:0 0 18px ${N},0 0 18px ${N}">22 août 2026 · 3<span style="font-size:.7em;text-transform:none">e</span> de nos 4 assemblées générales</div>
+  <div class="a h j" id="t18n" style="left:92px;top:776px;font-size:260px;line-height:1">14</div>
+  <div class="a h" id="t18a" style="left:440px;top:800px;width:1300px;font-size:104px;line-height:1.06">nouveaux membres<br>prêtent serment</div>`,{x:50,y:38,cols:[J,T]});
+ tl.fromTo('#f18 img',{scale:1.16},{scale:1.03,duration:5,ease:'power1.out'},135.6);
+ entre('#t18k',136.6,{s:.04});entre('#t18n',136.7,{l:1,s:.12});entre('#t18a',137);
+}
 /* =====================================================  10 · LA VIE DE L'ORGANISATION  (136–144) */
-{const c=[['ag4_015','56% 50%','4','assemblées générales'],['convention_053','60% 50%','18–19 sept.','Convention locale'],['visite','40% 50%','Entreprises','1<span style="font-size:.62em;vertical-align:.5em">er</span> accord signé avec ADM Rénovation'],['sortie_b','50% 50%','Fraternité','Sorties et Grin Parties']];
+O=26;
+{const c=[['convention_053','60% 50%','18–19 sept.','Convention locale'],['delegation','61% 0%','Réseau','Présents chez nos organisations sœurs'],['visite','40% 50%','Entreprises','1<span style="font-size:.62em;vertical-align:.5em">er</span> accord signé avec ADM Rénovation'],['sortie_b','50% 50%','Fraternité','Sorties et Grin Parties']];
  const s=scene('s11',136,142,c.map((k,i)=>`<div class="a" id="b11${i}" style="left:${i*480}px;top:0;width:481px;height:1080px;overflow:hidden">${img(k[0],'',k[1],'f')}<div class="a" style="inset:0;background:linear-gradient(180deg,rgba(11,9,32,.1) 35%,${[M,B,'#0c6f73',N][i]} 86%)"></div>
-   <div class="a h j" id="h11${i}" style="left:40px;top:${i?760:690}px;width:430px;font-size:${i?66:150}px;white-space:nowrap">${k[2]}</div><div class="a p" id="l11${i}" style="left:42px;top:860px;width:410px;font-size:44px;font-weight:700">${k[3]}</div></div>`).join(''),{x:50,y:0,cols:[J,B]});
+   <div class="a h j" id="h11${i}" style="left:40px;top:760px;width:430px;font-size:66px;white-space:nowrap">${k[2]}</div><div class="a p" id="l11${i}" style="left:42px;top:860px;width:410px;font-size:44px;font-weight:700">${k[3]}</div></div>`).join(''),{x:50,y:0,cols:[J,B]});
  c.forEach((k,i)=>{tl.fromTo('#b11'+i,{yPercent:i%2?-100:100},{yPercent:0,duration:.95,ease:'expo.out'},135.8+i*.12);tl.fromTo(`#b11${i} img`,{scale:1.25},{scale:1.04,duration:8.4,ease:'none'},135.8);entre('#h11'+i,136.7+i*.3);entre('#l11'+i,136.9+i*.3)});
 }
 /* =====================================================  11 · DISTINCTIONS  (144–160) */
-O=20;
+O=24;
 {const s=scene('s12',144,160,`
   ${img('cona_salle','','50% 55%','f','f12')}<div class="a" id="v12" style="inset:0;background:rgba(11,9,32,.62)"></div><canvas id="cf" width="1920" height="1080"></canvas>
   <div class="a k j" id="t13k" style="left:0;width:1920px;top:330px;text-align:center">JCI Mali</div>
