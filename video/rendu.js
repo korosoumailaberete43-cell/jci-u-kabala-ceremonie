@@ -21,7 +21,7 @@ const cliche = async (p, t) => {
   return p.screenshot({ type: 'jpeg', quality: 95 });
 };
 const encode = f => spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', IPS * SOUS, '-c:v', 'mjpeg', '-i', '-',
-  '-vf', `tmix=frames=${SOUS},select='eq(mod(n\\,${SOUS})\\,${SOUS - 1})',setpts=N/${IPS}/TB,scale=out_color_matrix=bt709:out_range=tv,noise=c0s=2:c0f=t+u`, '-r', IPS,
+  '-vf', `tmix=frames=${SOUS},select='eq(mod(n\\,${SOUS})\\,${SOUS - 1})',setpts=N/${IPS}/TB,scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int+bicubic,noise=c0s=2:c0f=t+u`, '-r', IPS,
   '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-maxrate', '28M', '-bufsize', '56M', '-pix_fmt', 'yuv420p', '-g', '60', '-threads', '2',
   '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', f], { stdio: ['pipe', 'inherit', 'inherit'] });
 
