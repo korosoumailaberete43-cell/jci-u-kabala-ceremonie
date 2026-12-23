@@ -251,8 +251,8 @@ def main():
         for t in (78.15, 78.55, 79.25, 79.72, 80.85, 81.28):  # clics de souris de la scène Canva
             ajoute(cl, t * TEMPO, 0.34)
         for k in range(6):  # le cœur de photos bat à l'image
-            ajoute(coeur(), (226 + k) * TEMPO, 0.5)
-            ajoute(coeur(), (226.28 + k) * TEMPO, 0.32)
+            ajoute(coeur(), (226 + k) * TEMPO, 0.4)
+            ajoute(coeur(), (226.28 + k) * TEMPO, 0.25)
         for k in range(13):  # frappe au clavier
             ajoute(cl, (79.82 + k * 0.062) * TEMPO, 0.09)
         a = np.tanh(a * 1.25) / np.tanh(1.25)

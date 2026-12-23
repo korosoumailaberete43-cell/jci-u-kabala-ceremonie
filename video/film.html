@@ -638,7 +638,7 @@ window.aller=x=>{const t=x/TEMPO;tl.seek(t,false);for(const f of F)f(t)};
 window.sousImages=(x,dx)=>{const t=x/TEMPO;let k=1;for(const v of VIF)if(t>=v[0]&&t<=v[1])k=Math.max(k,v[2]);if(k>7)return 8;
   const pos=()=>{const m=new Map();for(const c of film.children)if(c.style.visibility!=='hidden')for(const e of [c,...c.querySelectorAll('*')]){const q=e.getBoundingClientRect();if((q.width||q.height)&&q.right>0&&q.left<1920&&q.bottom>0&&q.top<1080&&e.checkVisibility({opacityProperty:true,visibilityProperty:true}))m.set(e,q)}return m};
   aller(x);const a=pos();aller(x+dx);const b=pos();let d=0;for(const [e,q] of a){const w=b.get(e);if(w)d=Math.max(d,Math.abs(q.left-w.left),Math.abs(q.right-w.right),Math.abs(q.top-w.top),Math.abs(q.bottom-w.bottom))}
-  return Math.max(k,d>12?8:d>4.5?4:d>1.6?2:1)};
+  return Math.max(k,d>20?8:d>7?4:d>2?2:1)};
 window.pret=Promise.all([document.fonts.load('800 40px PJ'),document.fonts.load('700 40px PJ'),document.fonts.load('600 40px PJ'),...$$('img').map(i=>i.decode().catch(()=>{throw new Error('image absente : '+i.src)}))]).then(()=>{aller(0);return true});
 if(new URLSearchParams(location.search).has('lire'))pret.then(()=>{const d=performance.now()-1000*(+new URLSearchParams(location.search).get('lire')||0);(function b(){aller(Math.min(DUREE,(performance.now()-d)/1000));requestAnimationFrame(b)})()});
 </script>
