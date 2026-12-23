@@ -44,7 +44,7 @@ canvas{position:absolute;inset:0}
 <script src="d3-geo.min.js"></script>
 <script>
 // Le film est écrit en « temps musical » à 120 BPM ; tout est joué à 134,5 BPM (x 0,8925), musique comprise.
-const FIN=196, TEMPO=.8925, DUREE=252*TEMPO, B='#0099D9',T='#59BDBE',J='#F1C510',M='#1E4789',N='#0B0920',W='#ffffff';
+const FIN=196, TEMPO=.8925, DUREE=268*TEMPO, B='#0099D9',T='#59BDBE',J='#F1C510',M='#1E4789',N='#0B0920',W='#ffffff';
 const film=document.getElementById('film'), tl=gsap.timeline({paused:true}), F=[];
 // O décale dans le temps tout ce qui est déclaré ensuite (les scènes gardent leurs repères d'origine)
 let O=0;
@@ -274,10 +274,11 @@ const ic={
    <div class="a h j" id="c4b" style="left:980px;width:800px;top:210px;text-align:center;font-size:210px">0</div><div class="a p" id="l4b" style="left:980px;width:800px;top:452px;text-align:center;font-size:52px">vies perdues</div></div>
   <div class="a k j" id="t4c" style="left:0;width:1920px;top:110px;text-align:center">Nous avons choisi d’agir</div>
   ${act.map((a,i)=>`<div class="pil" id="a4${i}" style="${i%2?'left:990px':'left:180px'};top:${220+(i>>1)*150}px;width:750px;background:${a[2]};color:${N}">${ic[a[0]]}${a[1]}</div>`).join('')}
-  ${img('secours_geste',box(90,120,1120,840),'50% 45%','c','p4a')}${img('secours_groupe',box(1260,120,570,296),'50% 40%','c','p4b')}
-  <div class="a k te" id="t4f" style="left:1264px;top:476px">28 novembre 2026</div>
-  <div class="a h j" id="t4d" style="left:1254px;top:528px;font-size:240px">27</div>
-  <div class="a p" id="t4e" style="left:1264px;top:795px;width:580px;font-size:50px;line-height:1.2;font-weight:700">participants formés aux gestes qui sauvent</div>`,{tr:'volets'});
+  ${img('f_secours',box(90,120,808,838),'50% 0%','c','p4a')}
+  <div class="a" id="p4b" style="${box(936,96,888,300)}border-radius:28px;background:${M};overflow:hidden"><svg class="a" viewBox="0 0 888 300" style="left:0;top:0;width:888px;height:300px"><path id="ecg" d="M0 160H150l22-46 26 92 34-160 38 220 28-106h70l20-34 22 34H520l22-46 26 92 34-160 38 220 28-106h220" fill="none" stroke="${J}" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/></svg></div>
+  <div class="a k te" id="t4f" style="left:942px;top:458px;font-size:42px">28 novembre 2026</div>
+  <div class="a h j" id="t4d" style="left:928px;top:528px;font-size:340px">27</div>
+  <div class="a h" id="t4e" style="left:1368px;top:566px;width:480px;font-size:68px;line-height:1.12">participants formés aux gestes qui sauvent</div>`,{tr:'volets'});
  // marquage au sol qui défile
  const tr=$('#tr');const ds=Array.from({length:9},()=>{const p=document.createElementNS(NS,'polygon');p.setAttribute('fill',J);tr.append(p);return p});
  borne(39,55,t=>{ds.forEach((p,i)=>{const z0=((i-t*2.4)%9+9)%9+1,z1=z0+.5,y=z=>585+495/z,w=z=>17/z;
@@ -290,25 +291,100 @@ const ic={
  tl.to('#n4',{autoAlpha:0,y:-80,duration:.4,ease:'power3.in'},46.6);
  entre('#t4c',47);act.forEach((a,i)=>tl.fromTo('#a4'+i,{x:i%2?1100:-1100},{x:0,duration:.9,ease:'expo.out'},47.2+i*.25));
  act.forEach((a,i)=>tl.to('#a4'+i,{x:i%2?1200:-1200,duration:.5,ease:'expo.in'},49.7));sort('#t4c',49.7);
- tl.to('#rt',{opacity:0,duration:.5},49.8);carte('#p4a',50,'bas',4.4,1.2);carte('#p4b',50.35,'droite',4.2,1.2);
+ tl.to('#rt',{opacity:0,duration:.5},49.8);carte('#p4a',49.95,'bas',4.4,1.14);vif(50.2,51.2);tl.fromTo('#p4b',{clipPath:BORD.gauche},{clipPath:'inset(0% 0% 0% 0% round 28px)',duration:.9,ease:'expo.inOut'},50.2);
+ borne(50,55,t=>{const u=(t-50.7)/1.1;$('#ecg').setAttribute('stroke-dashoffset',u<0?1:1-u%2)});
  entre('#t4f',50.6);entre('#t4d',50.7,{l:1});entre('#t4e',51);
 }
-/* =====================================================  5 · FORMATIONS  (54–68) */
-{const ph=[['coach_1','50% 40%'],['atelier_a','50% 50%'],['coach_2','50% 60%'],['atelier_b','50% 50%'],['coach_groupe','50% 40%']],bd=['bas','droite','haut','gauche','droite'];
- const mod=['JCI Presenter','Business plan','Art oratoire','Débat','Connaissance du mouvement','Procédure parlementaire','Gestion de projet','Leadership','Communiquer avec Canva'];
- const s=scene('s5',54,63,`
-  <div class="a" id="d5" style="left:-190px;top:560px;width:760px;height:760px;border-radius:50%;background:${J}"></div><div class="a" id="d5b" style="left:745px;top:60px;width:330px;height:330px;border-radius:50%;background:${T}"></div>
-  <div class="a" id="st5" style="${box(100,150,1010,760)}">${ph.map((p,i)=>img(p[0],box(0,0,1010,760),p[1],'c','p5'+i)).join('')}</div>
-  <div class="a k b" id="t5k" style="left:1190px;top:150px">Formations</div>
-  <div class="a h ma" id="t5a" style="left:1186px;top:205px;width:700px;font-size:86px">Former la communauté étudiante</div>
-  <div class="a" id="li5" style="left:1186px;top:520px;width:734px;height:430px;overflow:hidden"></div>`,{bg:W,x:20,y:80,cols:[J,B]});
- tl.fromTo('#d5',{scale:0},{scale:1,duration:1.2,ease:'expo.out'},54.1);tl.fromTo('#d5b',{scale:0},{scale:1,duration:1.2,ease:'expo.out'},54.4);tl.to('#d5b',{y:470,x:60,duration:8,ease:'sine.inOut'},55);
- ph.forEach((p,i)=>{carte('#p5'+i,54.2+i*1.75,bd[i],3.6,1.28);if(i)tl.to('#p5'+(i-1),{autoAlpha:0,duration:.3},54.2+i*1.75+1)});
- tl.fromTo('#st5',{rotation:-1.6},{rotation:1.2,duration:9.5,ease:'none'},54);
- entre('#t5k',54.4);entre('#t5a',54.6);
- const li=$('#li5'),its=mod.map(m=>el(`<div class="a h" style="left:0;top:180px;font-size:50px;white-space:nowrap;color:${M};transform-origin:0 50%;letter-spacing:-.02em">${m}</div>`,li));
- borne(53,64,t=>{const u=(t-55)/.86,b=Math.floor(u),p=b+eio((u-b)*1.7-.35);its.forEach((e,i)=>{const d=i-lim(p,-1.6,its.length-1),k=Math.max(0,1-Math.abs(d));e.style.transform=`translateY(${d*92}px) scale(${.82+.18*k})`;e.style.opacity=lim(1.15-Math.abs(d)*.52);e.style.color=k>.5?B:M})});
+/* =====================================================  5 · LE SOCLE : 18 FORMATIONS, 18 BLOCS  (68–71) */
+O=0;
+// quatre formations en ligne n'ont pas d'affiche dans les bulletins : une illustration animée par thème
+const ILL={
+ admin:`<svg viewBox="0 0 884 540" preserveAspectRatio="xMidYMid slice"><rect width="884" height="540" fill="${J}"/><circle cx="442" cy="270" r="330" fill="#fff" opacity=".16"/><circle cx="442" cy="270" r="232" fill="#fff" opacity=".2"/>
+  <rect x="286" y="66" width="290" height="392" rx="20" fill="#fff" opacity=".6" transform="rotate(-10 431 262)"/><g transform="rotate(3 442 270)"><rect x="296" y="60" width="292" height="400" rx="20" fill="#fff"/><rect x="334" y="102" width="130" height="30" rx="8" fill="${M}"/>${[0,1,2,3,4].map(i=>`<path class="ia" d="M334 ${176+i*50}h${[214,190,214,160,120][i]}" stroke="#a9b8d8" stroke-width="16" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1.2"/>`).join('')}</g>
+  <circle cx="610" cy="396" r="86" fill="${N}"/><path class="ic" d="M570 398l28 28 54-58" fill="none" stroke="${J}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1.2"/></svg>`,
+ digital:`<svg viewBox="0 0 884 540" preserveAspectRatio="xMidYMid slice"><rect width="884" height="540" fill="${B}"/><circle cx="442" cy="270" r="330" fill="#fff" opacity=".1"/>
+  ${[[150,130],[734,130],[150,410],[734,410]].map(q=>`<path class="id" d="M${q[0]} ${q[1]}L442 262" stroke="#fff" stroke-width="7" stroke-dasharray="4 20" stroke-linecap="round" opacity=".85"/>`).join('')}
+  <rect x="262" y="118" width="360" height="236" rx="22" fill="${N}"/><rect x="280" y="136" width="324" height="200" rx="8" fill="#fff"/>${[[J,362,186],[T,522,186],[M,362,286],['#ff7a59',522,286]].map(q=>`<rect x="${q[1]-74}" y="${q[2]-44}" width="148" height="88" rx="10" fill="${q[0]}" opacity=".28"/><circle cx="${q[1]}" cy="${q[2]-12}" r="17" fill="${q[0]}"/><path d="M${q[1]-32} ${q[2]+40}a32 30 0 0 1 64 0z" fill="${q[0]}"/>`).join('')}<path d="M210 354h464l-34 40H244z" fill="${N}"/>
+  ${[[150,130,J,'<path d="M-30-22h60a10 10 0 0 1 10 10v26a10 10 0 0 1-10 10H-4l-18 16v-16h-8a10 10 0 0 1-10-10v-26a10 10 0 0 1 10-10z"/>'],[734,130,W,'<path d="M-24 22h46a19 19 0 0 0 3-38 28 28 0 0 0-52-6A22 22 0 0 0-24 22z"/>'],[150,410,W,'<rect x="-32" y="-26" width="64" height="58" rx="8"/><path d="M-32-6h64M-16-38v18M16-38v18" stroke-linecap="round"/>'],[734,410,J,'<path d="M-36 26v-52h26l10 12h36v40z"/>']].map(q=>`<g class="ib" data-x="${q[0]}" data-y="${q[1]}" transform="translate(${q[0]} ${q[1]})"><circle r="70" fill="${q[2]}"/><g fill="none" stroke="${N}" stroke-width="8" stroke-linejoin="round">${q[3]}</g></g>`).join('')}</svg>`,
+ emotion:`<svg viewBox="0 0 884 540" preserveAspectRatio="xMidYMid slice"><rect width="884" height="540" fill="${T}"/><circle cx="442" cy="250" r="330" fill="#fff" opacity=".14"/><circle cx="442" cy="250" r="236" fill="#fff" opacity=".18"/>
+  <g transform="translate(44 40) scale(.9)">${Array.from({length:9},(_,i)=>{const a=(-90+(i-4)*31)*Math.PI/180;return `<path class="ir" d="M${442+214*Math.cos(a)} ${240+214*Math.sin(a)}L${442+262*Math.cos(a)} ${240+262*Math.sin(a)}" stroke="${J}" stroke-width="18" stroke-linecap="round"/>`}).join('')}
+  <path d="M366 330h152l-18 62H384z" fill="#fff"/><circle cx="442" cy="236" r="162" fill="#fff"/><rect x="382" y="396" width="120" height="28" rx="14" fill="${N}"/><rect x="392" y="432" width="100" height="26" rx="13" fill="${N}"/><path d="M412 466h60l-14 22h-32z" fill="${N}"/>
+  <g class="ih" transform="translate(442 236)"><path d="M0 84C-112 14-86-78-32-72 -10-70 0-48 0-48S10-70 32-72C86-78 112 14 0 84z" fill="#ff5d73"/></g></g></svg>`,
+ leader:`<svg viewBox="0 0 884 540" preserveAspectRatio="xMidYMid slice"><rect width="884" height="540" fill="${M}"/><circle cx="706" cy="150" r="260" fill="#fff" opacity=".07"/><circle cx="706" cy="150" r="160" fill="#fff" opacity=".09"/>
+  ${[T,B,'#ff7a59',J].map((c,i)=>`<rect x="${110+i*166}" y="${444-i*88}" width="166" height="${110+i*88}" fill="${c}"/>`).join('')}
+  <path class="is" d="M-0-46l14 28 31 4-22 22 5 31-28-15-28 15 5-31-22-22 31-4z" transform="translate(808 110) scale(1.35)" fill="${J}"/>
+  <g class="ip" transform="translate(691 180)"><circle cy="-128" r="31" fill="#fff"/><path d="M-40 0v-46a40 40 0 0 1 80 0V0z" fill="#fff"/></g></svg>`};
+{const bl=[['f_reseau_a','f_semin','f_presenter','f_business_a'],['doni_groupe','coach_groupe','f_modules_a','f_canva','f_secours','fll_groupe'],['*admin','f_cisse','*digital','f_ba','*emotion','f_yattara','*leader','f_diop']],LB=196,HB=126,PB=176;
+ const s=scene('socle',68,71,`
+  <div class="a" style="inset:0;perspective:2300px;perspective-origin:50% 26%"><div class="a d3" id="sop" style="left:960px;top:996px;width:0;height:0"></div></div>
+  <div class="a h" id="soa" style="left:0;width:1920px;top:66px;text-align:center;font-size:112px">La formation,</div>
+  <div class="a h j" id="sob" style="left:0;width:1920px;top:172px;text-align:center;font-size:226px;white-space:nowrap">notre socle</div>
+  <div class="a p" id="soc" style="left:0;width:1920px;top:456px;text-align:center;font-size:56px;font-weight:700"><span class="j">18 formations :</span> 10 en présentiel, 8 en ligne</div>`,{bg:`radial-gradient(circle at 50% 66%,#2860b0,${N} 80%)`,x:20,y:88,cols:[J,B]});
+ const r=anneaux(s,{x:960,y:1036,r0:300,g:96,w:34,n:8,v:6,op:.13});s.prepend(r);onde(r,68,{fin:71.8});
+ const p=$('#sop'),L=[];
+ [2,1,0].forEach(l=>bl[l].forEach((n,c)=>{const N0=bl[l].length,en=l===2,q=el(`<div class="a d3" style="left:0;top:0;width:0;height:0">
+   <div class="a" style="left:${-LB/2}px;top:${-HB}px;width:${LB}px;height:${HB}px;border-radius:7px;overflow:hidden;transform:translateZ(${PB/2}px);background:${N};border:4px solid ${en?J:W}">${n[0]==='*'?ILL[n.slice(1)].replace('<svg','<svg style="position:absolute;inset:0;width:100%;height:100%"'):`<img src="ph/k_${n}.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`}</div>
+   <div class="a" style="left:${-LB/2}px;top:${-HB-PB/2}px;width:${LB}px;height:${PB}px;border-radius:7px;transform:rotateX(90deg);background:${en?'#ffe27a':'#7fd0f3'}"></div>
+   ${[-1,1].map(g=>`<div class="a" style="left:${-PB/2}px;top:${-HB}px;width:${PB}px;height:${HB}px;border-radius:7px;transform:translateX(${g*LB/2}px) rotateY(${g*90}deg);background:${en?'#b78d00':'#0a5f94'}"></div>`).join('')}</div>`,p);
+   L.push({e:q,x:(c-(N0-1)/2)*(LB+6),y:-(2-l)*(HB+5),c:Math.abs(c-(N0-1)/2)})}));
+ const od=[3,0,6,1,5,7,2,4, 9,12,8,11,13,10, 15,14,17,16],rg=[];od.forEach((b,k)=>rg[b]=k);
+ vif(67.4,69.35);
+ borne(67,72,t=>{p.style.transform=`rotateX(-9deg) rotateY(${-24+27*eo((t-67.2)/4.4)}deg)`;
+  L.forEach((b,i)=>{const t0=67.3+rg[i]*.045,u=lim((t-t0)/.45),v=(t-t0-.45)/.26,w=(t-68.53-b.c*.03)/.34;let y=-1350*(1-u*u);if(v>0&&v<1)y-=4*18*v*(1-v);if(w>0&&w<1)y-=4*30*w*(1-w);
+   b.e.style.transform=`translate3d(${b.x}px,${b.y+y}px,0) rotateX(${(1-u)*34}deg) rotateZ(${(1-u)*(i%2?-14:14)}deg)`;b.e.style.display=t>t0?'':'none'})});
+ entre('#soa',67.75,{l:1,s:.022});
+ tl.fromTo('#sob',{scale:3,autoAlpha:0},{scale:1,autoAlpha:1,duration:.36,ease:'power3.in'},68.15);tl.fromTo('#sob',{y:0},{y:16,duration:.07,yoyo:true,repeat:1,ease:'power2.out',immediateRender:false},68.52);
+ entre('#soc',68.6,{s:.035,d:.55});
 }
+/* =====================================================  5 bis · SIX FORMATIONS EN PRÉSENTIEL, chacune avec son image  (71–87) */
+{const TF=[71,73.5,76.5,79,81.5,84],fd=[M,'#141236','#0b5f66',M,'#141236','#0b5f66'],cad='border:8px solid #fff;';
+ const date=(i,x,y,d)=>`<div class="a" id="fo${i}d" style="left:${x}px;top:${y}px;height:72px;padding:0 34px;border-radius:36px;background:${J};color:${N};font-weight:800;font-size:43px;line-height:69px;white-space:nowrap">${d}</div>`,
+  titre=(i,x,y,w,f,h)=>`<div class="a h" id="fo${i}t" style="left:${x}px;top:${y}px;width:${w}px;font-size:${f}px">${h}</div>`,
+  par=(i,x,y,n,r='')=>`<div class="a p te" id="fo${i}l" style="left:${x+2}px;top:${y}px;font-size:34px">Animée par</div><div class="a h" id="fo${i}f" style="left:${x}px;top:${y+46}px;font-size:54px;white-space:nowrap">${n}</div>${r?`<div class="a p" id="fo${i}r" style="left:${x+2}px;top:${y+114}px;font-size:38px;font-weight:700;color:#cfe3f8">${r}</div>`:''}`,
+  ico=d=>`<svg viewBox="0 0 68 68" style="width:92px;height:92px;flex:none" fill="none" stroke="${N}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+ const gn=alea(31),tx=q=>q[0]>1110&&q[0]<1880&&q[1]>110&&q[1]<650,nd=Array.from({length:40},()=>[60+gn()*1800,50+gn()*980]).filter(q=>!tx(q)).slice(0,24),ln=[];nd.forEach((a,i)=>nd.forEach((b,j)=>{if(j>i&&Math.hypot(a[0]-b[0],a[1]-b[1])<430&&![.2,.35,.5,.65,.8].some(u=>tx([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u])))ln.push([a,b])}));
+ const st=[
+ // 1er février
+ `<svg class="a" id="fnet" viewBox="0 0 1920 1080" style="inset:0;width:1920px;height:1080px">${ln.map(q=>`<path d="M${q[0].map(Math.round)}L${q[1].map(Math.round)}" stroke="#fff" stroke-width="4" opacity=".2" pathLength="1" stroke-dasharray="1 1"/>`).join('')}${nd.map((q,i)=>`<circle cx="${Math.round(q[0])}" cy="${Math.round(q[1])}" r="13" fill="${[T,J,B][i%3]}" opacity=".75"/>`).join('')}</svg>
+  ${img('f_reseau_a',box(80,140,1010,800)+cad,'50% 60%','c','fo0a')}${img('f_reseau_b',box(1136,664,704,346)+cad,'50% 62%','c','fo0b')}
+  ${date(0,1140,140,'1<span style="font-size:.62em;vertical-align:.45em">er</span> février')}${titre(0,1136,236,740,80,'Développer son réseau relationnel')}${par(0,1138,500,'Ahmedou AG MOHAMED')}`,
+ // 11 avril
+ `${date(1,92,96,'11 avril')}${titre(1,88,196,820,96,'Séminaire de partage d’expérience')}${img('f_semin',box(930,84,910,540)+cad,'50% 55%','c','fo1a')}
+  ${[[J,'Le commissaire<br>aux comptes','Asmaou CAMARA','','<path d="M14 8h28l12 12v40H14z"/><path d="M42 8v12h12M24 32h20M24 43h9"/><path d="M38 46l5 5 10-12"/>'],[T,'Protocole<br>et préséance','Cheick Tidiane COULIBALY','Deputy Président National','<path d="M34 8v52M20 60h28"/><path d="M12 20h44"/><path d="M12 20L4 40h16zM56 20l-8 20h16z"/>']].map((q,i)=>`<div class="a" id="fo1m${i}" style="left:${i?930:88}px;top:676px;width:${i?910:806}px;height:310px;border-radius:32px;background:${q[0]};color:${N}"><div class="a" style="left:40px;top:44px">${ico(q[4])}</div><div class="a h" style="left:172px;top:34px;font-size:58px;line-height:1.06;white-space:nowrap">${q[1]}</div><div class="a" style="left:174px;top:${q[3]?178:192}px;font-weight:800;font-size:46px;letter-spacing:-.02em;white-space:nowrap">${q[2]}</div><div class="a" style="left:174px;top:238px;font-weight:700;font-size:35px;white-space:nowrap">${q[3]}</div></div>`).join('')}`,
+ // 16 mai
+ `${img('f_presenter',box(80,122,1040,816)+cad,'50% 50%','c','fo2a')}
+  ${date(2,1180,150,'16 mai')}${titre(2,1174,256,700,138,'JCI Presenter')}<div class="a h te" id="fo2s" style="left:1178px;top:566px;font-size:56px;white-space:nowrap">Oser prendre la parole</div>${par(2,1180,680,'Abdoulaye NIANGALY')}<div class="a" id="feq" style="left:1182px;top:852px;width:660px;height:150px"></div>`,
+ // 23 mai
+ `<svg class="a" viewBox="0 0 1920 1080" style="inset:0;width:1920px;height:1080px">${[0,1,2,3,4,5,6,7].map(i=>`<rect class="fba" x="${40+i*236}" y="${900-i*112}" width="188" height="${300+i*112}" rx="16" fill="#fff" opacity=".07"/>`).join('')}</svg>
+  ${date(3,92,104,'23 mai')}${titre(3,87,206,780,97,'Transformer une idée en business')}${par(3,92,556,'Yaya DIARRASSOUBA')}
+  ${img('f_business_a',box(900,104,940,740)+cad,'50% 62%','c','fo3a')}${img('f_business_b',box(92,716,560,290)+cad,'50% 17%','c','fo3b')}<div class="a h j" id="fo3s" style="left:904px;top:880px;font-size:60px;white-space:nowrap">Les clés d’un business plan réussi</div>`,
+ // 21 juin
+ `${img('coach_1',box(80,84,1010,570)+cad,'50% 32%','c','fo4a')}${img('coach_2',box(80,690,490,310)+cad,'50% 70%','c','fo4b')}${img('coach_groupe',box(600,690,490,310)+cad,'50% 38%','c','fo4c')}
+  ${date(4,1146,110,'21 juin · Coaching')}${titre(4,1140,216,740,96,'Art oratoire, débat, maîtrise de cérémonie')}${par(4,1144,734,'Abdoulaye DIOP','Vice-Président National')}`,
+ // 19 juillet
+ `${date(5,92,84,'19 juillet')}${titre(5,86,180,800,108,'Les 3 modules de base')}
+  ${['Connaissance du mouvement','Procédure parlementaire','Planification et gestion de projet'].map((m,i)=>`<div class="a" id="fo5m${i}" style="left:90px;top:${442+i*116}px;width:812px;height:98px;border-radius:49px;background:${[J,T,B][i]};color:${N};font-weight:800;font-size:42px;letter-spacing:-.02em;line-height:94px;padding-left:122px;white-space:nowrap"><i class="a" style="left:10px;top:10px;width:78px;height:78px;border-radius:50%;background:${N};color:#fff;font-style:normal;text-align:center;line-height:75px;font-size:46px">${i+1}</i>${m}</div>`).join('')}
+  <div class="a h" id="fo5f" style="left:90px;top:842px;font-size:48px;white-space:nowrap">Le socle commun de tout membre</div><div class="a p" id="fo5r" style="left:92px;top:918px;font-size:42px;font-weight:700;color:#cfe3f8">Campus Universitaire de Kabala</div>${img('f_modules_a',box(950,84,890,560)+cad,'50% 66%','c','fo5a')}${img('f_modules_b',box(950,680,360,326)+cad,'50% 36%','c','fo5b')}${img('form2',box(1340,680,500,326)+cad,'50% 60%','c','fo5c')}`];
+ const s=scene('presentiel',71,87,`<div class="a" id="fbg" style="inset:0"></div><div class="a" style="inset:0;perspective:1700px"><div class="a d3" id="fmo" style="inset:0">${st.map((h,i)=>`<div class="a fst" style="inset:0;transform:translateY(${-820*i}px) rotateY(${64*i}deg) translateZ(1900px)">${h}</div>`).join('')}</div></div>`,{x:30,y:58,cols:[W,B]});
+ const r=anneaux(s,{x:960,y:540,r0:560,g:104,w:40,n:6,v:7,op:.11});s.insertBefore(r,$('#fbg').nextSibling);onde(r,71,{fin:87.8});
+ // la caméra monte en spirale d'une formation à l'autre
+ const fs=$$('.fst'),mel=gsap.utils.interpolate(fd),pos=t=>{let p=0;for(let i=1;i<6;i++)p+=eio((t-(TF[i]-.4))/.8);return p};
+ TF.slice(1).forEach(t=>vif(t-.4,t+.4));
+ borne(70,88,t=>{const p=pos(t),u=Math.sin(Math.PI*(p-Math.floor(p))),k=Math.round(p),d=t-TF[k];
+  $('#fmo').style.transform=`translateZ(${-1900-900*u+14*lim(d,0,3)}px) rotateZ(${2.4*u}deg) rotateX(${-7*u}deg) rotateY(${-64*p}deg) translateY(${820*p}px)`;$('#fbg').style.background=`radial-gradient(circle at 50% 44%,${mel(p/5)},${N} 130%)`;
+  fs.forEach((e,i)=>{const o=lim((.82-Math.abs(i-p))/.36);e.style.display=o>0?'':'none';e.style.opacity=o})});
+ TF.forEach((t,i)=>{tl.fromTo(`#fo${i}d`,{autoAlpha:0,scale:.2,transformOrigin:'0 50%'},{autoAlpha:1,scale:1,duration:.5,ease:'back.out(1.7)'},t-.02);entre(`#fo${i}t`,t-.12,{s:.04,d:.65});
+  if($(`#fo${i}l`))entre(`#fo${i}l`,t+.14,{d:.6});if($(`#fo${i}f`))entre(`#fo${i}f`,t+.18,{s:.045,d:.6});if($(`#fo${i}r`))entre(`#fo${i}r`,t+.32,{s:.04,d:.55})});
+ const ca=(q,t,b,z=1.16)=>carte(q,t,b,3.6,z);
+ ca('#fo0a',70.7,'bas');ca('#fo0b',71,'droite');ca('#fo1a',72.7,'droite');ca('#fo2a',75.7,'gauche',1.04);ca('#fo3a',78.2,'droite');ca('#fo3b',78.45,'bas');ca('#fo4a',80.7,'haut');ca('#fo4b',80.85,'bas');ca('#fo4c',81,'bas');ca('#fo5a',83.2,'droite');ca('#fo5b',83.4,'bas');ca('#fo5c',83.55,'bas');
+ [0,1].forEach(i=>tl.fromTo('#fo1m'+i,{rotationX:-100,autoAlpha:0,transformOrigin:'50% 0%',transformPerspective:1500},{rotationX:0,autoAlpha:1,duration:.7,ease:'back.out(1.25)'},73.65+i*.2));
+ [0,1,2].forEach(i=>tl.fromTo('#fo5m'+i,{x:-1000},{x:0,duration:.75,ease:'expo.out'},84.1+i*.16));
+ entre('#fo2s',76.55,{s:.045,d:.55});entre('#fo3s',79.1,{s:.035,d:.55});
+ const lg=$$('#fnet path'),nn=$$('#fnet circle');borne(70.5,74,t=>{lg.forEach((e,i)=>e.setAttribute('stroke-dashoffset',1-eo((t-71-i*.02)/.9)));nn.forEach((e,i)=>e.setAttribute('r',13*eo((t-70.9-i*.03)/.6)+3*Math.sin(t*5+i)*lim(t-71.5)))});
+ const eq=Array.from({length:22},(_,i)=>el(`<i class="a" style="left:${i*30}px;bottom:0;width:18px;border-radius:9px;background:${[T,J,B][i%3]}"></i>`,$('#feq')));borne(76,79.6,t=>eq.forEach((e,i)=>e.style.height=(18+126*Math.abs(Math.sin(t*5.5+i*.8)*Math.cos(t*2.3+i*.37)))*lim((t-76.7)*3)+'px'));
+ $$('.fba').forEach((e,i)=>tl.fromTo(e,{scaleY:0,transformOrigin:'50% 100%'},{scaleY:1,duration:.8,ease:'expo.out'},78.8+i*.07));
+}
+O=24;
 /* =====================================================  5 bis · FORMATION CANVA  (63–69) */
 {const ico=['<path d="M9 12V8h34v4M26 8v36M18 44h16"/>','<rect x="6" y="9" width="40" height="34" rx="6"/><circle cx="18" cy="20" r="4"/><path d="M8 38l12-11 8 7 7-8 10 11"/>','<circle cx="17" cy="33" r="11"/><rect x="24" y="6" width="22" height="22" rx="4"/>','<path d="M26 6a20 20 0 1 0 0 40c5 0 4-5 2-8-2-4 1-7 5-7h6c5 0 7-4 7-8C46 13 37 6 26 6z"/><circle cx="17" cy="22" r="2.5"/><circle cx="27" cy="15" r="2.5"/><circle cx="37" cy="21" r="2.5"/>','<path d="M26 34V8M15 18L26 7l11 11M8 34v10h36V34"/>'];
  const txt=['Au sommet de','l’excellence !'],coeur=c=>`<svg viewBox="0 0 40 36" style="width:100%"><path d="M20 35C-6 17 2 0 12 1c5 0 8 5 8 5s3-5 8-5c10-1 18 16-8 34z" fill="${c}"/></svg>`;
@@ -328,7 +404,7 @@ const ic={
     <div class="a" id="cpf" style="inset:0;border-radius:14px;background:linear-gradient(160deg,${M},${N} 75%)"></div>
     <div class="a" id="cpr" style="right:0;top:0;width:240px;height:240px;overflow:hidden;border-radius:0 14px 0 0"></div>
     <img class="a" id="cpl" src="../img/logo_blanc.png" style="left:34px;top:28px;width:172px">
-    ${img('coach_groupe',box(34,152,452,290)+'border-radius:22px','50% 40%','c','cpp')}
+    ${img('f_canva',box(34,152,452,290)+'border-radius:22px','50% 24%','c','cpp')}
     <div class="a h def" id="cpt" style="left:36px;top:466px;font-size:62px;line-height:1.06">${txt.map((l,i)=>`<div${i?' class="j"':''}>${[...l].map(x=>`<span class="cl">${x===' '?'&nbsp;':x}</span>`).join('')}</div>`).join('')}</div>
     <div class="a def" id="cpb" style="left:36px;top:602px;font-weight:700;font-size:25px;color:#c9d6f5;letter-spacing:.02em">JCI Universitaire Kabala</div>
     <div class="a" id="cse" style="left:0;top:0;width:10px;height:10px;border:4px solid #8a6bff;border-radius:4px">${[[0,0],[1,0],[0,1],[1,1]].map(q=>`<i class="a" style="${q[0]?'right':'left'}:-12px;${q[1]?'bottom':'top'}:-12px;width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid #8a6bff"></i>`).join('')}</div></div>
@@ -354,26 +430,38 @@ const ic={
  tl.to('#cp',{z:230,y:-26,rotationZ:-3,duration:1.1,ease:'back.out(1.5)'},67.42);tl.to('#cps',{opacity:1,duration:.8},67.42);
  $$('.co').forEach((c,i)=>{tl.fromTo(c,{autoAlpha:0,scale:0,y:0,z:260},{autoAlpha:1,scale:1,y:-160,duration:.45,ease:'back.out(2)'},67.55+i*.09);tl.to(c,{y:-560,x:(i%2?1:-1)*46,duration:1.3,ease:'power1.in'},68+i*.09)});
 }
-O=20;
-/* =====================================================  5 ter · SESSIONS EN LIGNE  (63–70) */
-{const mic=`<svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%"><rect x="38" y="18" width="24" height="42" rx="12" fill="${N}"/><path d="M28 46q0 24 22 24t22-24M50 70v14" stroke="${N}" stroke-width="7" fill="none" stroke-linecap="round"/></svg>`;
- const ses=[[J,'De membre à leader','Amadou Abdoulaye TRAORÉ'],[T,'Intelligence émotionnelle','Aba Boubacar DIARRA'],['en_cisse','Réseautage stratégique','Hariratou Harouna CISSÉ'],['en_ba','L’Esprit JCI','Modibo BA'],['en_ascofare','La Voix de l’entrepreneur','Amidou ASCOFARE'],['en_sow','À l’écoute de nos aînés','Cheickna Shamir SOW']];
- const s=scene('ligne',63,70,`<div class="a" style="left:-260px;top:-300px;width:760px;height:760px;border-radius:50%;background:${B}"></div>
-  <div class="a k ni" id="lk" style="left:150px;top:230px">En ligne</div><i class="a" id="ld" style="left:104px;top:236px;width:28px;height:28px;border-radius:50%;background:#e5383b"></i>
-  <div class="a h ni" id="la" style="left:100px;top:290px;width:620px;font-size:98px">Même à<br>distance,<br>on se forme.</div>
-  <div class="a h" id="lc" style="left:96px;top:700px;font-size:190px">8</div>
-  <div class="a p ma" id="lb" style="left:236px;top:738px;width:470px;font-size:44px;font-weight:700">formations en direct, jusqu’à 50 participants</div>
-  <div class="a" id="lw" style="left:740px;top:90px;width:1100px;height:900px;border-radius:36px;background:${N}">
-   ${[J,T,B].map((c,i)=>`<i class="a" style="left:${36+i*36}px;top:28px;width:20px;height:20px;border-radius:50%;background:${c}"></i>`).join('')}
-   ${ses.map((q,i)=>`<div class="a lt" id="lt${i}" style="left:${28+(i%2)*530}px;top:${74+(i>>1)*270}px;width:514px;height:254px;border-radius:26px;background:#1d2850;border:6px solid #1d2850"><div class="a" style="left:22px;top:42px;width:158px;height:158px;border-radius:50%;overflow:hidden;background:${i<2?q[0]:W}">${i<2?mic:`<img src="ph/${q[0]}.jpg" style="width:100%;height:100%;object-fit:cover">`}</div>
-     <div class="a h" style="left:204px;top:36px;width:296px;font-size:40px;line-height:1.1;letter-spacing:-.02em">${q[1]}</div><div class="a p" style="left:204px;top:138px;width:290px;font-size:29px;line-height:1.2;color:#b9c6ea">${q[2]}</div><div class="a lo" style="right:20px;bottom:14px;width:60px;height:34px"></div></div>`).join('')}</div>`,{bg:T,tr:'cube'});
- tl.fromTo('#lw',{y:1000,rotation:4},{y:0,rotation:0,duration:1.1,ease:'expo.out'},63);
- entre('#lk',63.4);entre('#la',63.5);entre('#lc',64.2,{l:1});entre('#lb',64.4);
- ses.forEach((q,i)=>tl.fromTo('#lt'+i,{scale:0},{scale:1,duration:.7,ease:'back.out(1.5)'},63.5+i*.14));
- const lo=$$('#ligne .lo').map(e=>[0,1,2,3].map(i=>el(`<i class="a" style="left:${i*15}px;bottom:0;width:9px;border-radius:5px;background:${J}"></i>`,e)));
- borne(62,71,t=>{const k=Math.floor((t-64.6)/.85);ses.forEach((q,i)=>{const on=i===k;$('#lt'+i).style.borderColor=on?J:'#1d2850';lo[i].forEach((b,j)=>b.style.height=(on?8+26*Math.abs(Math.sin(t*9+j*1.3)):8)+'px')});$('#ld').style.opacity=.35+.65*Math.abs(Math.sin(t*3.2))});
+/* =====================================================  5 quater · HUIT FORMATIONS EN LIGNE  (93–106) */
+O=0;
+{const FL=[93.3,96.5,99.5,102.5],se=[
+  [['*admin','27 janvier · 45 participants','Les procédures administratives','Aly Sam TAMBOURA'],['l_cisse','5 mai','Networking stratégique :<br>créer des opportunités à la JCI','Sén. Dr Hariratou Harouna CISSÉ']],
+  [['l_ba','11 mai','Esprit JCI : valeurs, engagement<br>et citoyenneté active','Sén. Modibo BA'],['*digital','21 février','Digital et outils collaboratifs','Sén. Kalilou TIRERA']],
+  [['*emotion','26 février · 44 participants','L’intelligence émotionnelle','Sén. Aba Boubacar DIARRA'],['l_yattara','5 juillet','Partage d’expérience :<br>art oratoire et débat','Bakary YATTARA']],
+  [['l_diop','20 août','Ce que la JCI peut faire<br>de vous en 5 ans','Moctar DIOP, Vice-Président National'],['*leader','15 mars · 50 participants','De membre à leader','Sén. Amadou Abdoulaye TRAORÉ']]];
+ const s=scene('ligne',93,106,`
+  <i class="a" id="ld" style="left:66px;top:66px;width:44px;height:44px;border-radius:50%;background:#ff3b41"></i>
+  <div class="a h" id="la" style="left:134px;top:38px;font-size:84px;white-space:nowrap">Formations en ligne</div>
+  <div class="a" id="lb" style="right:64px;top:44px;height:84px;padding:0 40px;border-radius:42px;background:${J};color:${N};font-weight:800;font-size:44px;line-height:81px;white-space:nowrap">8 sessions en direct</div>
+  <div class="a" style="inset:0;perspective:2100px"><div class="a d3" style="inset:0">${[0,1].map(j=>`<div class="a d3" id="lt${j}" style="left:${64+j*908}px;top:160px;width:884px;height:800px">${se.map(p=>{const q=p[j];return `<div class="a lf" style="inset:0;border-radius:34px;overflow:hidden;background:#1a2658;border:6px solid ${q[0][0]==='*'?T:J}"><div class="a lz" style="left:0;top:0;width:872px;height:522px;overflow:hidden">${q[0][0]==='*'?ILL[q[0].slice(1)].replace('<svg','<svg style="position:absolute;inset:0;width:100%;height:100%"'):`<img src="ph/${q[0]}.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0">`}</div>
+    <div class="a" style="left:0;top:522px;width:872px;height:272px;background:#1a2658"><div class="a" style="left:34px;top:18px;width:820px"><div style="font-weight:800;font-size:37px;line-height:1.25;color:${J}">${q[1]}</div><div class="h" style="font-size:52px;line-height:1.1;margin-top:4px">${q[2]}</div><div style="font-weight:700;font-size:41px;line-height:1.25;margin-top:8px;color:#a9dcf5">${q[3]}</div></div></div></div>`}).join('')}</div>`).join('')}</div></div>
+  ${[['en_ascofare','La Voix de l’entrepreneur','Sén. Amidou ASCOFARE'],['en_sow','À l’écoute de nos aînés','Sén. Cheickna Shamir SOW']].map((q,i)=>`<div class="a" id="lp${i}" style="left:${64+i*908}px;top:980px;width:884px;height:80px;border-radius:40px;background:rgba(255,255,255,.13);font-weight:700;font-size:30px;line-height:77px;padding-left:94px;white-space:nowrap"><img src="ph/${q[0]}.jpg" style="position:absolute;left:6px;top:6px;width:68px;height:68px;border-radius:50%;object-fit:cover">${q[1]} <span class="j">· ${q[2]}</span></div>`).join('')}`,{bg:`radial-gradient(circle at 50% 42%,#2358a8,${N} 88%)`,tr:'cube'});
+ const r=anneaux(s,{x:960,y:560,r0:420,g:104,w:40,n:7,v:7,op:.12});s.prepend(r);onde(r,93,{fin:106.8});
+ entre('#la',93.1,{l:1,s:.02});tl.fromTo('#ld',{scale:0},{scale:1,duration:.5,ease:'back.out(2)'},93.15);tl.fromTo('#lb',{x:800},{x:0,duration:.8,ease:'expo.out'},93.3);
+ [0,1].forEach(i=>tl.fromTo('#lp'+i,{y:140},{y:0,duration:.8,ease:'expo.out'},94.3+i*.15));
+ // les deux fenêtres se retournent en 3D d'une session à la suivante
+ const tu=[0,1].map(j=>[$('#lt'+j),$$(`#lt${j} .lf`)]);vif(92.8,94.1);FL.slice(1).forEach(t=>vif(t-.35,t+.5));
+ borne(92.2,107,t=>{$('#ld').style.opacity=.3+.7*Math.abs(Math.sin(t*3.2));
+  tu.forEach(([e,f],j)=>{let q=0,a=0,u=0;for(let k=1;k<4;k++){const v=eio((t-(FL[k]-.34+j*.16))/.68);if(v>0){u=v;q=v<.5?k-1:k;a=v<.5?-180*v:180-180*v}}
+   const g=j?1:-1,e0=eo((t-92.95-j*.12)/1.05);f.forEach((x,k)=>x.style.display=k===q?'':'none');
+   e.style.transform=`translate3d(${g*1250*(1-e0)}px,${7*Math.sin(t*1.5+j*2)*e0}px,${-420*Math.sin(Math.PI*u)}px) rotateY(${(j?-1:1)*a+g*-75*(1-e0)}deg)`})});
+ $$('#ligne .lz img').forEach(e=>{const k=[...e.closest('.d3').children].indexOf(e.closest('.lf'));tl.fromTo(e,{scale:1.05,transformOrigin:'50% 50%'},{scale:1,duration:3.4,ease:'power1.out'},FL[k]-.3)});
+ // illustrations : le document s'écrit et se valide, les outils se connectent, le cœur bat dans l'ampoule, le membre monte les marches
+ const l=q=>$$('#ligne '+q),ia=l('.ia'),ic=l('.ic'),id=l('.id'),ib=l('.ib'),ih=l('.ih'),ir=l('.ir'),ip=l('.ip'),is=l('.is');
+ borne(92.2,107,t=>{ia.forEach((e,i)=>e.setAttribute('stroke-dashoffset',1-eo((t-93.75-i*.16)/.6)));ic[0].setAttribute('stroke-dashoffset',1-eo((t-94.75)/.5));
+  id.forEach(e=>e.setAttribute('stroke-dashoffset',-t*70));ib.forEach((e,i)=>e.setAttribute('transform',`translate(${e.dataset.x} ${e.dataset.y}) scale(${1+.07*Math.sin(t*5+i*1.6)})`));
+  const b=((t%.5)+.5)%.5/.5;ih[0].setAttribute('transform',`translate(442 236) scale(${1+.13*Math.exp(-5*b)})`);ir.forEach((e,i)=>e.setAttribute('opacity',.45+.55*Math.abs(Math.sin(t*4+i*.7))));
+  const u=lim((t-102.75)/.42,0,3),n=Math.min(2,Math.floor(u)),v=eio(lim((u-n)*1.25)),h=Math.sin(Math.PI*v);ip[0].setAttribute('transform',`translate(${193+(n+v)*166} ${444-(n+v)*88-70*h})`);is[0].setAttribute('transform',`translate(808 110) rotate(${360*eo((t-104)/1.1)}) scale(${1.35+.25*Math.sin(Math.PI*lim((t-104)/.8))})`)});
 }
-O=22;
+O=38;
 /* =====================================================  6 · ACADÉMIE DONI BLON  (68–82) */
 {const mods='Gouvernance  •  Levée de fonds  •  Réseautage  •  Intelligence artificielle  •  Gestion de crise  •  Simulation d’AG  •  Team building  •  ';
  const s=scene('s6',68,82,`
@@ -443,7 +531,7 @@ O=22;
  entre('#t9c',105.2);entre('#t9d',105.4,{s:.09});
 }
 /* =====================================================  8 bis · ACTIVITÉS NATIONALES, carrousel 3D  (104–114) */
-O=28;
+O=44;
 {const ex='<span style="font-size:.66em;vertical-align:.42em">e</span>',c=[['resona','50% 60%','Rentrée solennelle nationale','Palais des Pionniers, Bamako',M,J],['nat_zone1','50% 22%','Convention de la Zone&nbsp;1',`2${ex} place en maîtrise de cérémonie`,N,J],['trainer_salle','50% 40%','JCI Trainer','Notre président certifié formateur',B,W],['toguna','50% 50%','Formation Toguna','20 au 22 novembre, à Bamako',M,J],['nat_cona','50% 25%',`31${ex} Convention nationale`,'Notre délégation à Bamako',N,J]];
  const dv='Rentrée solennelle nationale  •  Conseil national de Koutiala  •  Conventions des Zones 1 et 4  •  JCI Trainer  •  Toguna  •  Sortie universitaire au Musée national  •  Convention nationale  •  ';
  const s=scene('nat',104,114,`<div class="a k ma" id="tnk" style="left:0;width:1920px;top:58px;text-align:center">JCI Mali</div>
@@ -459,7 +547,7 @@ O=28;
      e.style.transform=`translate3d(${g*(u*760+v*250)}px,${(1-e0)*700}px,${-u*520-v*260}px) rotateY(${-g*u*54}deg)`;$('.no',e).style.opacity=u*.5})});
 }
 /* =====================================================  9 · VOYAGES : KOUTIALA, ABIDJAN, NIAMEY  (104–136) */
-O=38;
+O=54;
 {const V=CARTE.villes,K=V.kabala;
  const s=scene('s10',104,136,`
   <svg class="a" width="1920" height="1080" style="left:0;top:0"><g id="cam">${Object.entries(CARTE.pays).map(([n,d])=>`<path d="${d}" fill="${n==='Mali'?'#23407c':'#191737'}" stroke="#4b4a78" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join('')}
@@ -510,7 +598,7 @@ O=38;
  entre('#t18k',136.6,{s:.04});entre('#t18n',136.7,{l:1,s:.12});entre('#t18a',137);
 }
 /* =====================================================  10 · LA VIE DE L'ORGANISATION  (136–144) */
-O=42;
+O=58;
 {const c=[['convention_053','60% 50%','18–19 sept.','Convention locale'],['delegation','61% 0%','Réseau','Présents chez nos organisations sœurs'],['signature','40% 30%','Partenariat','1<span style="font-size:.62em;vertical-align:.5em">er</span> accord signé avec ADM Rénovation'],['sortie_b','50% 50%','Fraternité','Sorties et Grin Parties']];
  const s=scene('s11',136,142,c.map((k,i)=>`<div class="a" id="b11${i}" style="left:${i*480}px;top:0;width:481px;height:1080px;overflow:hidden;background:${[M,B,'#0c6f73',N][i]}">${img(k[0],i===2?'bottom:auto;height:730px;-webkit-mask:linear-gradient(#000 74%,transparent)':'',k[1],'f')}<div class="a" style="inset:0;background:linear-gradient(180deg,rgba(11,9,32,.1) ${i===2?52:35}%,${[M,B,'#0c6f73',N][i]} ${i===2?72:86}%)"></div>
    <div class="a h j" id="h11${i}" style="left:40px;top:760px;width:430px;font-size:66px;white-space:nowrap">${k[2]}</div><div class="a p" id="l11${i}" style="left:42px;top:860px;width:410px;font-size:44px;font-weight:700">${k[3]}</div></div>`).join(''),{x:50,y:0,cols:[J,B]});
@@ -539,7 +627,7 @@ O=42;
    const f=e.firstElementChild;reflet(f,t+d-.1,.9)});
 }
 /* =====================================================  11 · DISTINCTIONS  (144–160) */
-O=48;
+O=64;
 {const s=scene('s12',144,160,`
   ${img('cona_salle','','50% 55%','f','f12')}<div class="a" id="v12" style="inset:0;background:rgba(11,9,32,.62)"></div><div class="a" id="ray" style="left:-525px;top:-530px;width:2100px;height:2100px;border-radius:50%;background:repeating-conic-gradient(rgba(241,197,16,.24) 0 7deg,rgba(241,197,16,0) 7deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 15%,transparent 96%)"></div><canvas id="cf" width="1920" height="1080" style="-webkit-mask:radial-gradient(ellipse 560px 330px at 1380px 540px,rgba(0,0,0,.28) 60%,#000 100%)"></canvas>
   <div class="a k j" id="t13k" style="left:0;width:1920px;top:330px;text-align:center">JCI Mali</div>
@@ -564,7 +652,7 @@ O=48;
  confettis('#cf',[147.4,151.4,155.2],161);
 }
 /* =====================================================  12 · L'IMPACT EN CHIFFRES  (160–168) */
-{const c=[['27','','participants formés aux gestes qui sauvent',J,N],['50','+','jeunes réunis à Kabala pour Doni Blon',B,W],['14','','nouveaux membres intronisés en août',T,N],['3','','distinctions à la Convention nationale',M,W]];
+{const c=[['18','','formations, en présentiel et en ligne',J,N],['50','+','jeunes réunis à Kabala pour Doni Blon',B,W],['14','','nouveaux membres intronisés en août',T,N],['3','','distinctions à la Convention nationale',M,W]];
  scene('s13',160,168,`<div class="a h ni" id="t14a" style="left:0;width:1920px;top:100px;text-align:center;font-size:118px">Une année d’impact</div>`+c.map((k,i)=>`<div class="a" id="q${i}" style="left:${90+i*443}px;top:320px;width:411px;height:640px;border-radius:36px;background:${k[3]};color:${k[4]};overflow:hidden"><div class="a" style="right:-130px;bottom:-130px;width:340px;height:340px;border-radius:50%;border:34px solid currentColor;opacity:.14"></div><div class="a h" style="left:36px;top:60px;font-size:205px;white-space:nowrap"><span style="font-size:.5em;vertical-align:.4em">${k[1]}</span><span id="u${i}">0</span></div><div class="a p" id="w${i}" style="left:40px;top:340px;width:345px;font-size:45px;font-weight:700;line-height:1.22">${k[2]}</div></div>`).join(''),{bg:W,tr:'volets'});
  entre('#t14a',160.3,{l:1});c.forEach((k,i)=>{tl.set('#q'+i,{backfaceVisibility:'hidden'},159);tl.fromTo('#q'+i,{rotationY:-270,z:-700,y:160,transformPerspective:1700},{rotationY:0,z:0,y:0,duration:1.5,ease:'power3.out'},160.4+i*.2);reflet($('#q'+i),161.7+i*.2);entre('#w'+i,161.4+i*.2,{s:.03});tl.to('#q'+i,{y:-14,duration:1.2,ease:'sine.inOut',yoyo:true,repeat:3},162.4+i*.2)});
  borne(160,169,t=>{c.forEach((k,i)=>$('#u'+i).textContent=Math.round(k[0]*eo((t-161-i*.2)/1.3)))});
@@ -606,7 +694,7 @@ O=48;
  entre('#mca',176,{l:1,s:.07});entre('#mcb',176.5,{s:.045});[0,1,2].forEach(i=>tl.fromTo('#mp'+i,{x:-900},{x:0,duration:.9,ease:'expo.out'},177.8+i*.28));entre('#mcc',179.4,{s:.09});
 }
 /* =====================================================  14 · PASSATION  (176–188) */
-O=56;
+O=72;
 {const s=scene('s15',176,188,`<canvas id="or" width="1920" height="1080"></canvas>
   ${img('passation',box(560,90,800,900)+'border-radius:300px 300px 36px 36px','50% 12%','c','p15')}
   <div class="a h" id="n15a" style="left:80px;top:250px;font-size:184px">2026</div><div class="a p" id="n15b" style="left:88px;top:480px;width:440px;font-size:50px;font-weight:700">Alassane DIALLO</div>

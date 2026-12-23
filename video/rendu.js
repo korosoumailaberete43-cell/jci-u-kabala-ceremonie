@@ -6,7 +6,7 @@
 const { chromium } = require('playwright');
 const { spawn, execFileSync } = require('child_process');
 const fs = require('fs'), path = require('path');
-const IPS = 30, TOTAL = Math.floor(252 * .8925 * IPS), OUVRIERS = 4, SOUS = 8, PAS = 120;
+const IPS = 30, TOTAL = Math.floor(268 * .8925 * IPS), OUVRIERS = 4, SOUS = 8, PAS = 120;
 
 async function page(html) {
   const nav = await chromium.launch({ args: ['--allow-file-access-from-files'] });
