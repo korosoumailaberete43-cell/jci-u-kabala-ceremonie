@@ -1,12 +1,15 @@
-// Rendu du film image par image (Playwright + ffmpeg).
+// Rendu du film image par image (Playwright + ffmpeg), en 1920x1080, 30 images par seconde.
 //   node rendu.js images <film.html> <dossier> 1.5 12 40.2      → images fixes de contrôle
-//   node rendu.js film   <film.html> <sortie.mp4> <musique.wav> → film complet, 1920x1080, 30 i/s
+//   node rendu.js film   <film.html> <sortie.mp4> <musique.wav> <dossier des morceaux> [« 30-34,150-156 » : secondes à refaire]
+// Le film est rendu par morceaux de 4 s, gardés d'une fois sur l'autre : après une retouche, on ne refait que les secondes touchées.
+// Flou de mouvement : 1 à 8 sous-images par image selon la vitesse à l'écran (obturateur ouvert une demi-image).
 const { chromium } = require('playwright');
 const { spawn, execFileSync } = require('child_process');
 const fs = require('fs'), path = require('path');
-const IPS = 30, FIN = 220 * .95, OUVRIERS = 4;
+const IPS = 30, TOTAL = Math.floor(252 * .8925 * IPS), OUVRIERS = 4, SOUS = 8, PAS = 120;
 
-async function page(nav, html) {
+async function page(html) {
+  const nav = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   const p = await nav.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
   p.on('pageerror', e => { console.error('ERREUR PAGE', e.message); process.exitCode = 1; });
   await p.goto('file://' + path.resolve(html));
@@ -15,36 +18,45 @@ async function page(nav, html) {
 }
 const cliche = async (p, t) => {
   await p.evaluate(x => new Promise(r => { aller(x); requestAnimationFrame(() => r()); }), t);
-  return p.screenshot({ type: 'jpeg', quality: 94 });
+  return p.screenshot({ type: 'jpeg', quality: 95 });
 };
+const encode = f => spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', IPS * SOUS, '-c:v', 'mjpeg', '-i', '-',
+  '-vf', `tmix=frames=${SOUS},select='eq(mod(n\\,${SOUS})\\,${SOUS - 1})',setpts=N/${IPS}/TB,scale=out_color_matrix=bt709:out_range=tv,noise=c0s=2:c0f=t+u`, '-r', IPS,
+  '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-maxrate', '28M', '-bufsize', '56M', '-pix_fmt', 'yuv420p', '-g', '60', '-threads', '2',
+  '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', f], { stdio: ['pipe', 'inherit', 'inherit'] });
 
 (async () => {
   const [mode, html, sortie, ...reste] = process.argv.slice(2);
-  const nav = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   if (mode === 'images') {
     fs.mkdirSync(sortie, { recursive: true });
-    const p = await page(nav, html);
+    const p = await page(html);
     for (const t of reste.map(Number)) fs.writeFileSync(path.join(sortie, t.toFixed(2).padStart(6, '0') + '.jpg'), await cliche(p, t));
-    return nav.close();
+    return p.context().browser().close();
   }
-  const total = Math.floor(FIN * IPS), part = Math.ceil(total / OUVRIERS), bouts = [];
-  let faits = 0; const d0 = Date.now();
-  await Promise.all(Array.from({ length: OUVRIERS }, async (_, k) => {
-    const n = k === 0 ? nav : await chromium.launch({ args: ['--allow-file-access-from-files'] });
-    const p = await page(n, html), f = `${sortie}.part${k}.mp4`; bouts[k] = f;
-    const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', IPS, '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-g', '60', '-threads', '2', f], { stdio: ['pipe', 'inherit', 'inherit'] });
-    for (let i = k * part; i < Math.min(total, (k + 1) * part); i++) {
-      if (!ff.stdin.write(await cliche(p, i / IPS))) await new Promise(r => ff.stdin.once('drain', r));
-      if (++faits % 300 === 0) console.log(`${faits}/${total} images, ${((Date.now() - d0) / 1000).toFixed(0)} s`);
+  const [musique, dossier, refaire = ''] = reste, d0 = Date.now();
+  fs.mkdirSync(dossier, { recursive: true });
+  const plages = refaire.split(',').filter(Boolean).map(r => r.split('-').map(x => x * IPS));
+  const morceaux = Array.from({ length: Math.ceil(TOTAL / PAS) }, (_, n) => ({ a: n * PAS, b: Math.min(TOTAL, (n + 1) * PAS), f: path.join(path.resolve(dossier), `m${String(n).padStart(3, '0')}.mp4`) }));
+  const file = morceaux.filter(m => !fs.existsSync(m.f) || plages.some(([a, b]) => m.a < b && m.b > a)), prevus = file.length;
+  let vues = 0, clich = 0;
+  await Promise.all(Array.from({ length: Math.min(OUVRIERS, prevus) }, async () => {
+    const p = await page(html);
+    for (let m; (m = file.shift());) {
+      const ks = await p.evaluate(([a, b, ips]) => { const r = []; for (let i = a; i < b; i++) r.push(sousImages(i / ips, .5 / ips)); return r; }, [m.a, m.b, IPS]);
+      const tmp = m.f.replace('.mp4', '.tmp.mp4'), ff = encode(tmp);
+      for (let i = m.a; i < m.b; i++) for (let j = 0, k = ks[i - m.a]; j < k; j++) {
+        const im = await cliche(p, (i + .5 * j / k) / IPS); clich++;
+        for (let q = 0; q < SOUS / k; q++) if (!ff.stdin.write(im)) await new Promise(r => ff.stdin.once('drain', r));
+      }
+      ff.stdin.end();
+      await new Promise((r, x) => ff.on('close', c => c ? x(new Error('ffmpeg ' + c)) : r()));
+      fs.renameSync(tmp, m.f);
+      console.log(`morceau ${++vues}/${prevus} · ${clich} clichés · ${((Date.now() - d0) / 1000).toFixed(0)} s`);
     }
-    ff.stdin.end();
-    await new Promise((r, x) => ff.on('close', c => c ? x(new Error('ffmpeg ' + c)) : r()));
-    if (k) await n.close();
+    await p.context().browser().close();
   }));
-  await nav.close();
-  const liste = sortie + '.txt';
-  fs.writeFileSync(liste, bouts.map(b => `file '${path.resolve(b)}'`).join('\n'));
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', liste, '-i', reste[0], '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-t', String(FIN), '-movflags', '+faststart', sortie], { stdio: 'inherit' });
-  [...bouts, liste].forEach(b => fs.unlinkSync(b));
-  console.log('terminé', sortie);
+  const liste = path.join(dossier, 'liste.txt');
+  fs.writeFileSync(liste, morceaux.map(m => `file '${m.f}'`).join('\n'));
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', liste, '-i', musique, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-t', String(TOTAL / IPS), '-movflags', '+faststart', sortie], { stdio: 'inherit' });
+  console.log('terminé', sortie, `${((Date.now() - d0) / 1000).toFixed(0)} s`);
 })().catch(e => { console.error(e); process.exit(1); });

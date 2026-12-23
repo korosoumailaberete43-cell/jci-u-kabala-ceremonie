@@ -1,4 +1,4 @@
-"""Bande-son originale du film (écrite à 120 BPM, 1 mesure = 2 s, 220 s ; jouée à 126,3 BPM, soit 209 s).
+"""Bande-son originale du film (écrite à 120 BPM, 1 mesure = 2 s, 252 s ; jouée à 134,5 BPM, soit 224,91 s).
 
 Usage : python3 video/musique.py sortie.wav   (demande fluidsynth, FluidR3_GM.sf2, mido, numpy, ffmpeg)
 """
@@ -13,9 +13,9 @@ import mido
 import numpy as np
 
 SR, BPM, TPB = 44100, 120, 480
-TEMPO = 0.95  # durée réelle / durée écrite, comme dans film.html
-FIN = 220
-MES = 110  # mesures de 2 s
+TEMPO = 0.8925  # durée réelle / durée écrite, comme dans film.html
+FIN = 252
+MES = 126  # mesures de 2 s
 SF2 = "/usr/share/sounds/sf2/FluidR3_GM.sf2"
 random.seed(4)
 
@@ -42,23 +42,27 @@ def section(m):
     if t < 40: return "pause"
     if t < 54: return "plein"
     if t < 60: return "pause"
-    if t < 78: return "plein"
+    if t < 76: return "plein"
     if t < 84: return "marche"
-    if t < 88: return "pause"
-    if t < 98: return "plein"
-    if t < 102: return "marche"
-    if t < 110: return "plein"
-    if t < 114: return "doux"
-    if t < 126: return "plein"
-    if t < 148: return "voyage"
-    if t < 168: return "plein"
-    if t < 170: return "pause"
-    if t < 184: return "sommet"
+    if t < 90: return "voyage"
+    if t < 94: return "pause"
+    if t < 104: return "plein"
+    if t < 108: return "marche"
+    if t < 116: return "plein"
+    if t < 120: return "doux"
+    if t < 142: return "plein"
+    if t < 164: return "voyage"
+    if t < 184: return "plein"
+    if t < 188: return "marche"
     if t < 192: return "plein"
-    if t < 196: return "pause"
-    if t < 200: return "doux"
-    if t < 208: return "emotion"
-    if t < 212: return "sommet"
+    if t < 194: return "pause"
+    if t < 208: return "sommet"
+    if t < 216: return "plein"
+    if t < 220: return "pause"
+    if t < 224: return "doux"
+    if t < 232: return "emotion"
+    if t < 240: return "plein"
+    if t < 244: return "sommet"
     return "final"
 
 
@@ -140,15 +144,15 @@ for m in range(MES):
 for t in (0, .22, 1, 1.22, 2, 2.22, 3, 3.22):
     n(t, .2, 9, 41, 84 if t % 1 == 0 else 60)
 for h in (38, 50, 57, 62, 66, 69, 74):
-    n(212, 6.5, 3, h, 84)
-    n(212, 6.5, 6, h, 70)
+    n(244, 6.5, 3, h, 84)
+    n(244, 6.5, 6, h, 70)
 for k, h in enumerate((62, 66, 69, 74, 78, 81, 86, 90)):
-    n(212 + k * .125, 3, 1, h, 88)
-    n(214 + k * .25, 3, 7, h, 48)
-n(212, 3, 9, 49, 100)
-n(212, .5, 9, 36, 118)
+    n(244 + k * .125, 3, 1, h, 88)
+    n(246 + k * .25, 3, 7, h, 48)
+n(244, 3, 9, 49, 100)
+n(244, .5, 9, 36, 118)
 # cloches sur les distinctions
-for t in (171.5, 175.5, 179.5):
+for t in (195.5, 199.5, 203.5):
     for k, h in enumerate((74, 78, 81, 86)):
         n(t + k * .125, 2, 7, h, 66)
 
@@ -209,6 +213,22 @@ def impact():
     return np.repeat((np.sin(phase) * np.exp(-t * 3.4))[:, None], 2, axis=1)
 
 
+def coeur():
+    """Un battement de cœur, grave et doux."""
+    k = int(0.4 * SR)
+    t = np.arange(k) / SR
+    phase = 2 * np.pi * np.cumsum(46 + 34 * np.exp(-t * 26)) / SR
+    x = (np.sin(phase) + 0.3 * np.sin(2 * phase)) * np.exp(-t * 11) * np.minimum(1, t * 250)
+    return np.repeat(x[:, None], 2, axis=1)
+
+
+def clic():
+    k = int(0.05 * SR)
+    t = np.arange(k) / SR
+    x = np.sin(2 * np.pi * 2300 * t) * np.exp(-t * 260) + 0.6 * np.sin(2 * np.pi * 950 * t) * np.exp(-t * 160)
+    return np.repeat(x[:, None], 2, axis=1)
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         a = rendre(tmp)
@@ -221,11 +241,20 @@ def main():
             k = min(len(x), len(a) - i)
             a[i:i + k] += x[:k] * g
 
-        sw, im = souffle(0.9), impact()
-        for t in (8, 15.5, 18, 24, 30, 36, 40, 54, 68, 77, 84, 88, 98, 102, 110, 115, 121, 126, 134, 144, 149, 158, 162, 168, 171.5, 175.5, 179.3, 184, 192, 200, 208, 212):
+        sw, im, cl = souffle(0.9), impact(), clic()
+        for t in (8, 15.5, 18, 24, 30, 36, 40, 54, 68, 77, 83, 90, 94, 104, 108, 116, 121, 127, 132, 142, 150, 160, 165, 174, 178, 184, 192, 195.5, 199.5, 203.3, 208, 216, 219.8, 224, 232, 240, 244):
             ajoute(sw, t * TEMPO - 0.85, 0.30)
-        for t in (4, 8, 18, 36, 40, 54, 68, 84, 98, 121, 126, 144, 158, 168, 171.5, 175.5, 179.3, 184, 200, 208, 212):
+        for t in (134.6, 136.35, 138.1, 139.85, 186.6, 187.4, 188.2):  # carrousel national, pages du bulletin
+            ajoute(sw, t * TEMPO - 0.85, 0.15)
+        for t in (4, 8, 18, 36, 40, 54, 68, 90, 104, 127, 132, 142, 160, 174, 184, 192, 195.5, 199.5, 203.3, 208, 224, 232, 240, 244):
             ajoute(im, t * TEMPO, 0.42)
+        for t in (78.15, 78.55, 79.25, 79.72, 80.85, 81.28):  # clics de souris de la scène Canva
+            ajoute(cl, t * TEMPO, 0.34)
+        for k in range(6):  # le cœur de photos bat à l'image
+            ajoute(coeur(), (226 + k) * TEMPO, 0.5)
+            ajoute(coeur(), (226.28 + k) * TEMPO, 0.32)
+        for k in range(13):  # frappe au clavier
+            ajoute(cl, (79.82 + k * 0.062) * TEMPO, 0.09)
         a = np.tanh(a * 1.25) / np.tanh(1.25)
         q = int(2.5 * SR)
         a[-q:] *= np.linspace(1, 0, q)[:, None] ** 1.5
