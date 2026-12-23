@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>JCI Universitaire Kabala · Le film du mandat 2026</title>
+<style>
+@font-face{font-family:PJ;font-weight:400;src:url(fonts/PJ400.ttf)}
+@font-face{font-family:PJ;font-weight:600;src:url(fonts/PJ600.ttf)}
+@font-face{font-family:PJ;font-weight:700;src:url(fonts/PJ700.ttf)}
+@font-face{font-family:PJ;font-weight:800;src:url(fonts/PJ800.ttf)}
+:root{--b:#0099D9;--t:#59BDBE;--j:#F1C510;--m:#1E4789;--n:#0B0920;--w:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--n);font-family:PJ,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+#film{position:absolute;inset:0;overflow:hidden}
+.sc,.dq{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+.a{position:absolute}
+.h{font-weight:800;line-height:1.02;letter-spacing:-.03em}
+.k{font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:34px;line-height:1.25}
+.p{font-weight:600;font-size:44px;line-height:1.3;letter-spacing:-.01em}
+.mt{display:inline-block;white-space:nowrap}
+.mq{display:inline-block;overflow:hidden;vertical-align:top;padding:.2em .06em .24em;margin:-.2em -.06em -.24em}
+.i{display:inline-block;will-change:transform}
+.c{position:absolute;overflow:hidden;border-radius:28px;background:#14122e}
+.c img,.f img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.f{position:absolute;inset:0;overflow:hidden}
+.vo{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,9,32,.05) 40%,rgba(11,9,32,.88) 100%)}
+.rg{position:absolute;overflow:visible;pointer-events:none}
+.j{color:var(--j)}.b{color:var(--b)}.te{color:var(--t)}.ma{color:var(--m)}.ni{color:var(--n)}
+canvas{position:absolute;inset:0}
+.pil{position:absolute;display:flex;align-items:center;gap:26px;height:112px;padding:0 44px 0 26px;border-radius:60px;font-weight:700;font-size:42px;white-space:nowrap}
+.pil svg{width:68px;height:68px;flex:none}
+</style>
+</head>
+<body>
+<div id="film"></div>
+<script src="gsap.min.js"></script>
+<script src="carte.js"></script>
+<script src="monde.js"></script>
+<script src="d3-array.min.js"></script>
+<script src="d3-geo.min.js"></script>
+<script>
+// Le film est écrit en « temps musical » à 120 BPM ; tout est joué à 125 BPM (x 0,96), musique comprise.
+const FIN=196, TEMPO=.96, DUREE=216*TEMPO, B='#0099D9',T='#59BDBE',J='#F1C510',M='#1E4789',N='#0B0920',W='#ffffff';
+const film=document.getElementById('film'), tl=gsap.timeline({paused:true}), F=[];
+// O décale dans le temps tout ce qui est déclaré ensuite (les scènes gardent leurs repères d'origine)
+let O=0;
+for(const k of ['to','fromTo','set']){const f=tl[k].bind(tl),n=k==='fromTo'?3:2;tl[k]=(...a)=>{a[n]=(a[n]||0)+O;return f(...a)}}
+F.push=f=>{const o=O;return Array.prototype.push.call(F,t=>f(t-o))};
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+const lim=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const eo=x=>1-Math.pow(1-lim(x),4), eio=x=>{x=lim(x);return x<.5?8*x**4:1-Math.pow(-2*x+2,4)/2};
+const alea=g=>()=>{g|=0;g=g+0x6D2B79F5|0;let t=Math.imul(g^g>>>15,1|g);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const el=(html,p=film)=>{const d=document.createElement('div');d.innerHTML=html.trim();const e=d.firstElementChild;p.appendChild(e);return e};
+const esp=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f');
+
+/* ---------- texte cinétique ---------- */
+function decoupe(e,lettres){
+  const tx=[];const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);while(w.nextNode())tx.push(w.currentNode);
+  for(const n of tx){const fr=document.createDocumentFragment();
+    for(const m of n.textContent.split(/([ \n]+)/)){ if(!m)continue; if(/^[ \n]+$/.test(m)){fr.append(' ');continue}
+      const o=document.createElement('span');o.className='mt';
+      for(const x of (lettres?[...m]:[m])){const q=document.createElement('span');q.className='mq';const i=document.createElement('span');i.className='i';i.textContent=x;q.append(i);o.append(q)}
+      fr.append(o)}
+    n.replaceWith(fr)}
+  gsap.set(e,{autoAlpha:0});return e}
+function entre(s,t,o={}){const e=typeof s==='string'?$(s):s;if(!e.dataset.d){decoupe(e,o.l);e.dataset.d=1}
+  const i=$$('.i',e);tl.set(e,{autoAlpha:1},t);
+  tl.fromTo(i,{yPercent:125,rotation:o.l?8:0},{yPercent:0,rotation:0,duration:o.d||.85,ease:'expo.out',stagger:o.s||(o.l?.03:.06)},t);return e}
+function sort(s,t){const e=typeof s==='string'?$(s):s,i=$$('.i',e);
+  tl.to(i,{yPercent:-125,duration:.4,ease:'power3.in',stagger:{amount:.12}},t);tl.set(e,{autoAlpha:0},t+.54)}
+/* ---------- photos ---------- */
+const BORD={bas:'inset(100% 0% 0% 0% round 28px)',haut:'inset(0% 0% 100% 0% round 28px)',gauche:'inset(0% 100% 0% 0% round 28px)',droite:'inset(0% 0% 0% 100% round 28px)',centre:'inset(50% 50% 50% 50% round 28px)'};
+function carte(s,t,b='bas',dur=5,z=1.32){const e=typeof s==='string'?$(s):s;
+  tl.fromTo(e,{clipPath:BORD[b]},{clipPath:'inset(0% 0% 0% 0% round 28px)',duration:.95,ease:'expo.inOut'},t);
+  tl.fromTo($('img',e),{scale:z},{scale:1.03,duration:dur,ease:'power2.out'},t);return e}
+function range(s,t,b='haut'){tl.to(s,{clipPath:BORD[b],duration:.6,ease:'expo.in'},t)}
+function plein(s,t,dur,x=50,y=50,z=[1.16,1.02]){ // photo plein écran révélée par un cercle
+  tl.fromTo(s,{clipPath:`circle(0px at ${x}% ${y}%)`},{clipPath:`circle(2250px at ${x}% ${y}%)`,duration:1,ease:'power3.inOut'},t);
+  tl.fromTo($('img',$(s)),{scale:z[0]},{scale:z[1],duration:dur,ease:'none'},t)}
+/* ---------- cercles de la JCI ---------- */
+function anneaux(p,o){const {x=960,y=540,n=10,r0=90,g=58,w=34,v=6,op=1}=o;const R=r0+n*g+w;
+  const s=document.createElementNS(NS,'svg');s.setAttribute('class','rg');s.setAttribute('viewBox',`${-R} ${-R} ${2*R} ${2*R}`);
+  s.style.cssText=`left:${x-R}px;top:${y-R}px;width:${2*R}px;height:${2*R}px;opacity:${op}`;
+  const cs=o.cols||[T,B,M,J];const gs=[];
+  for(let k=0;k<n;k++){const r=r0+k*g,a=document.createElementNS(NS,'g'),b=document.createElementNS(NS,'g');
+    for(let q=0;q<4;q++){const d=Math.PI/2*q+.0,f=d+Math.PI/2+.004,c=document.createElementNS(NS,'path');
+      c.setAttribute('d',`M${r*Math.cos(d)} ${r*Math.sin(d)}A${r} ${r} 0 0 1 ${r*Math.cos(f)} ${r*Math.sin(f)}`);
+      c.setAttribute('fill','none');c.setAttribute('stroke',cs[q]);c.setAttribute('stroke-width',w);b.append(c)}
+    a.append(b);s.append(a);gs.push(a);
+    F.push(t=>{if(s.__a&&(t<s.__a[0]||t>s.__a[1]))return;b.setAttribute('transform',`rotate(${-15*k+t*v*(k%2?-1:1)})`)})}
+  p.append(s);s.gs=gs;return s}
+function onde(s,t,o={}){s.__a=[t-.1,o.fin||FIN];
+  tl.fromTo(s.gs,{scale:0,opacity:0,svgOrigin:'0 0'},{scale:1,opacity:1,duration:o.d||1.3,ease:o.e||'expo.out',stagger:o.s||.07},t)}
+/* ---------- scènes et transitions ---------- */
+let Z=1;
+function scene(id,t0,t1,html,o={}){const {bg=N,x=50,y=50,cols=[B,T],dir}=o;
+  if(t0>0)cols.forEach((c,i)=>{const d=el(`<div class="dq" style="background:${c};z-index:${Z++}"></div>`);
+    tl.set(d,{visibility:'visible'},t0-.62+i*.12);
+    tl.fromTo(d,{clipPath:`circle(0px at ${x}% ${y}%)`},{clipPath:`circle(2250px at ${x}% ${y}%)`,duration:.95,ease:'power3.inOut'},t0-.62+i*.12);
+    tl.set(d,{visibility:'hidden'},t0+.75)});
+  const s=el(`<section class="sc" id="${id}" style="background:${bg};z-index:${Z++}">${html}</section>`);
+  if(t0>0){tl.set(s,{visibility:'visible'},t0-.38);
+    tl.fromTo(s,{clipPath:`circle(0px at ${x}% ${y}%)`},{clipPath:`circle(2250px at ${x}% ${y}%)`,duration:.95,ease:'power3.inOut'},t0-.38);tl.set(s,{clipPath:'none'},t0+.6)}
+  else gsap.set(s,{visibility:'visible'});
+  if(t1<FIN)tl.set(s,{visibility:'hidden'},t1+.75);
+  return s}
+const img=(n,st='',pos='50% 50%',cl='c',id='')=>`<div class="${cl}" ${id?`id="${id}"`:''} style="${st}"><img src="${n.includes('/')?n:'ph/'+n+'.jpg'}" style="object-position:${pos};transform-origin:${pos}"></div>`;
+const box=(x,y,w,h)=>`left:${x}px;top:${y}px;width:${w}px;height:${h}px;`;
+/* mur de photos incliné */
+const MUR='aid2 conc1 rio_deleg doni_groupe coach_groupe sortie_b visite vpn rio_drapeau ag2_015 ag4_024 convention_053 conc3 sortie_a atelier_b rio_gala ag4_015 aid5 fll_groupe doni_salle'.split(' ');
+function mur(p,t0,t1,o={}){const {x=0,cols=4,op=1,rx=18,rz=-9,ech=1.18}=o;
+  const w=el(`<div class="a" style="left:${x}px;top:0;width:${cols*550}px;height:1080px;perspective:1700px;opacity:${op}"><div class="a" style="inset:0;transform-style:preserve-3d;transform:rotateX(${rx}deg) rotateZ(${rz}deg) scale(${ech})"></div></div>`,p),q=w.firstElementChild;
+  for(let c=0;c<cols;c++){const k=el(`<div class="a" style="left:${c*550}px;top:0;width:520px;will-change:transform"></div>`,q);
+    const l=Array.from({length:7},(_,i)=>MUR[(c*5+i)%MUR.length]);
+    k.innerHTML=l.map((n,i)=>`<img src="ph/m_${n}.jpg" style="position:absolute;top:${i*370-420}px;width:520px;height:340px;border-radius:22px">`).join('');
+    F.push(t=>{if(t<t0-1||t>t1+1)return;k.style.transform=`translateY(${(c%2?-1:1)*(t-t0)*46-(c%2?0:260)}px)`})}
+  return w}
+
+/* =====================================================  0 · OUVERTURE  (0–8) */
+{const s=scene('s0',0,8,`
+  <div class="a" id="pt" style="left:930px;top:510px;width:60px;height:60px;border-radius:50%;background:${J}"></div>
+  <img class="a" id="lg0" src="../img/logo_blanc.png" style="left:640px;top:212px;width:640px">
+  <div class="a h" id="t0a" style="left:0;width:1920px;top:640px;text-align:center;font-size:150px">Mandat <span class="j">2026</span></div>
+  <div class="a p" id="t0b" style="left:0;width:1920px;top:838px;text-align:center;font-size:50px">Une année au service des étudiants</div>`);
+ const r=anneaux(s,{r0:120,g:104,w:56,n:10,v:16});s.prepend(r);
+ onde(r,.9,{s:.2,d:1.7,e:'power3.out',fin:8.6});
+ [0,.22,1,1.22,2,2.22].forEach(t=>tl.fromTo('#pt',{scale:t%1?1.5:2.1},{scale:1,duration:.2,ease:'power2.out',immediateRender:t===0},t));
+ tl.to(r.gs,{scale:3.1,opacity:0,duration:1.15,ease:'power3.in',stagger:-.035},2.75);
+ tl.to('#pt',{scale:60,duration:.8,ease:'power4.in'},2.9);tl.to('#pt',{backgroundColor:N,duration:.4},3.55);
+ tl.fromTo('#lg0',{scale:.5,autoAlpha:0},{scale:1,autoAlpha:1,duration:1,ease:'back.out(1.6)'},4);
+ entre('#t0a',4.5,{l:1});entre('#t0b',5.3);
+ tl.to(['#lg0','#t0a','#t0b'],{y:-60,duration:3.4,ease:'none'},4.9);
+}
+/* =====================================================  1 · LA JEUNE CHAMBRE INTERNATIONALE  (8–18) */
+{const s=scene('g1',8,18,`<canvas id="gl" width="1920" height="1080"></canvas>
+  <div class="a k te" id="tgk" style="left:114px;top:235px">Jeune Chambre Internationale</div>
+  <div class="a h" id="tga" style="left:110px;top:295px;width:780px;font-size:104px">Un réseau mondial de jeunes <span class="j">leaders.</span></div>
+  <div class="a p" id="tgb" style="left:116px;top:650px;width:700px;font-size:44px">Elle donne aux jeunes les moyens de créer un changement positif.</div>
+  ${[['1915','les débuts, à Saint-Louis (États-Unis)'],['18–40','ans : l’âge des membres'],['+120','pays et territoires']].map((f,i)=>`<div class="a h j" id="fa${i}" style="left:110px;top:${320+i*205}px;font-size:140px;white-space:nowrap">${f[0]}</div><div class="a" style="left:566px;top:${320+i*205}px;width:300px;height:150px;display:flex;align-items:center"><div class="p" id="fb${i}" style="font-size:40px;line-height:1.22">${f[1]}</div></div>`).join('')}
+  <div class="a h" id="tgc" style="left:0;width:1920px;top:850px;text-align:center;font-size:96px;text-shadow:0 0 30px ${N},0 0 30px ${N}">Au Mali, sur un campus…</div>`,{x:72,y:52,cols:[J,B]});
+ const r=anneaux(s,{x:1430,y:560,r0:464,g:36,w:18,n:3,v:12});s.prepend(r);onde(r,8.3,{fin:18.6,s:.12});
+ tl.to(r.gs,{scale:3.4,opacity:0,duration:1.1,ease:'power3.in',stagger:-.05},15);
+ entre('#tgk',8.4);entre('#tga',8.5);entre('#tgb',9,{s:.025});['#tga','#tgb'].forEach(q=>sort(q,11.7));
+ [0,1,2].forEach(i=>{entre('#fa'+i,12.25+i*.4,{l:1});entre('#fb'+i,12.4+i*.4,{s:.03})});
+ ['#tgk','#fa0','#fb0','#fa1','#fb1','#fa2','#fb2'].forEach(q=>sort(q,15.1));entre('#tgc',15.85,{s:.07});
+ // globe : il tourne, puis plonge sur le Mali jusqu'à Kabala
+ const c=$('#gl').getContext('2d'),pr=d3.geoOrthographic().precision(.4).clipAngle(90),gp=d3.geoPath(pr,c),gr=d3.geoGraticule10(),mx=(a,b,u)=>a+(b-a)*u,KB=[-7.97,12.55];
+ F.push(t=>{if(t<7.3||t>18.8)return;const e=eo((t-7.6)/1.4),u=eio((t-14.8)/2.2),q=lim((t-7.6)/7.6),R=mx(430*(.35+.65*e),2500,u**1.6),x=mx(1430,960,u),y=mx(560,500,u);
+   pr.scale(R).translate([x,y]).rotate([mx(8+300*(1-(1-(1-q)**1.6))-0,7.97,u),mx(-14,-12.55,u)]);c.clearRect(0,0,1920,1080);
+   const P=(o,f,st,w)=>{c.beginPath();gp(o);if(f){c.fillStyle=f;c.fill()}if(st){c.strokeStyle=st;c.lineWidth=w;c.stroke()}};
+   const g=c.createRadialGradient(x-R*.35,y-R*.4,R*.1,x,y,R);g.addColorStop(0,'#2a5cab');g.addColorStop(1,'#122450');
+   P({type:'Sphere'},g);P(gr,null,'rgba(255,255,255,.10)',1.5);P(MONDE.terre,T);P(MONDE.bords,null,'rgba(11,9,32,.35)',1+2*u);
+   P(MONDE.mali,J,N,1+3*u);
+   if(t>16){const k=pr(KB),a=eo((t-16)/.5),o=((t-16)*.8)%1;[0,.33,.66].forEach((d,i)=>{const z=(o+d)%1;c.beginPath();c.arc(k[0],k[1],20+150*z,0,7);c.strokeStyle=[B,M,N][i];c.globalAlpha=(1-z)*a;c.lineWidth=12;c.stroke()});c.globalAlpha=1;c.beginPath();c.arc(k[0],k[1],24*a,0,7);c.fillStyle=N;c.fill();c.beginPath();c.arc(k[0],k[1],11*a,0,7);c.fillStyle=W;c.fill();c.globalAlpha=a;c.fillStyle=N;c.beginPath();c.roundRect(k[0]+52,k[1]-48,276,96,48);c.fill();c.fillStyle=W;c.font='800 62px PJ';c.fillText('Kabala',k[0]+90,k[1]+22);c.globalAlpha=1}});
+}
+/* =====================================================  1 bis · NAISSANCE DE LA JCI U KABALA  (18–24) */
+{const s=scene('s1',18,24,`
+  <div class="a" style="left:0;top:0;width:1130px;height:1080px;background:linear-gradient(90deg,${B} 78%,rgba(0,153,217,0))"></div>
+  <div class="a k" id="t1k" style="left:114px;top:190px">Affiliée à la JCI Mali</div>
+  <div class="a h j" id="t1b" style="left:108px;top:250px;font-size:154px;white-space:nowrap">4 mai 2024</div>
+  <div class="a h" id="t1c" style="left:110px;top:460px;width:900px;font-size:88px">Naissance de la<br>JCI Universitaire<br>Kabala</div>
+  <div class="a p" id="t1d" style="left:116px;top:790px;width:780px;font-size:44px">Des étudiants de 18 à 30 ans qui choisissent d’agir</div>`,{bg:B,x:50,y:46,cols:[J,T]});
+ const m=mur(s,18,24,{x:930,cols:3,rz:-8,rx:14});s.prepend(m);
+ tl.fromTo(m,{x:500,opacity:0},{x:0,opacity:1,duration:1.3,ease:'expo.out'},18);
+ entre('#t1k',18.3);entre('#t1b',18.4,{l:1});entre('#t1c',19.1);entre('#t1d',20.2,{s:.05});
+}
+/* =====================================================  1 ter · LES ANCIENS PRÉSIDENTS  (24–30) */
+{const pz=[['2024','Sita DIARRA','1<span style="font-size:.7em;text-transform:none">re</span> présidente','Kabala brillera !',T,'p_2024'],['2025','Dianégué Bakary DEMBÉLÉ','2<span style="font-size:.7em;text-transform:none">e</span> président','L’excellence est notre objectif !',J,'p_2025']];
+ const s=scene('anciens',24,30,`<div class="a h ma" id="tpa" style="left:0;width:1920px;top:76px;text-align:center;font-size:96px">Ils ont ouvert la voie</div>
+  ${pz.map((q,i)=>`<div class="a" id="pb${i}" style="left:${70+i*930}px;top:290px;width:420px;height:640px;border-radius:210px 210px 28px 28px;background:${q[4]}"></div>
+   <div class="a" id="pc${i}" style="left:${100+i*930}px;top:260px;width:420px;height:640px;border-radius:210px 210px 28px 28px;overflow:hidden;background:#b5b5b8"><img src="../img/${q[5]}.webp" style="position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 10%"></div>
+   <div class="a h" id="pd${i}" style="left:${556+i*930}px;top:330px;font-size:150px;color:${i?M:B}">${q[0]}</div>
+   <div class="a k ni" id="pe${i}" style="left:${562+i*930}px;top:512px;font-size:30px;white-space:nowrap">${q[2]}</div>
+   <div class="a h ni" id="pf${i}" style="left:${560+i*930}px;top:572px;width:390px;font-size:60px;line-height:1.08">${q[1]}</div>
+   <div class="a p ma" id="pg${i}" style="left:${562+i*930}px;top:${i?790:730}px;width:370px;font-size:36px;font-weight:700">« ${q[3]} »</div>`).join('')}`,{bg:W,x:26,y:60,cols:[M,J]});
+ entre('#tpa',24.3);
+ pz.forEach((q,i)=>{const t=24.3+i*1.05,A='round 210px 210px 28px 28px';tl.fromTo('#pb'+i,{y:900},{y:0,duration:.9,ease:'expo.out'},t);tl.fromTo('#pc'+i,{clipPath:`inset(100% 0% 0% 0% ${A})`},{clipPath:`inset(0% 0% 0% 0% ${A})`,duration:.95,ease:'expo.inOut'},t+.1);tl.fromTo(`#pc${i} img`,{scale:1.3,transformOrigin:'50% 30%'},{scale:1.02,duration:5.5,ease:'power2.out'},t+.1);
+  entre('#pd'+i,t+.5,{l:1});entre('#pe'+i,t+.75);entre('#pf'+i,t+.85);entre('#pg'+i,t+1.2)});
+}
+O=14;
+/* =====================================================  2 · PRÉSIDENT 2026  (16–22) */
+{const s=scene('s2',16,22,`
+  ${img('../g/ag2/010.webp',box(130,170,740,740)+'border-radius:50%','77% 50%','c','p2')}
+  <div class="a k te" id="t2k" style="left:1054px;top:190px">Président 2026</div>
+  <div class="a h" id="t2a" style="left:1048px;top:245px;width:820px;font-size:138px">Alassane<br>DIALLO</div>
+  <div class="a" id="l2" style="left:1056px;top:568px;width:150px;height:12px;border-radius:6px;background:${J}"></div>
+  <div class="a p" id="t2b" style="left:1054px;top:620px;width:780px;font-size:50px;font-weight:700">Un cap : faire de U Kabala une <span class="j">référence</span> et un modèle d’efficacité.</div>`,{x:26,y:50,cols:[J,B]});
+ const r=anneaux(s,{x:500,y:540,r0:398,g:38,w:20,n:3,v:14});s.prepend(r);onde(r,16.2,{fin:22.8});
+ tl.fromTo('#p2',{scale:0},{scale:1,duration:1.1,ease:'back.out(1.3)'},16.1);tl.fromTo('#p2 img',{scale:1.42,transformOrigin:'50% 0%'},{scale:1.24,duration:6,ease:'none'},16);
+ entre('#t2k',16.6);entre('#t2a',16.8);tl.fromTo('#l2',{scaleX:0,transformOrigin:'0 50%'},{scaleX:1,duration:.7,ease:'expo.out'},17.3);entre('#t2b',17.4,{s:.035});
+}
+/* =====================================================  3 · 1 SOURIRE = 1 ESPOIR  (22–40) */
+{const s=scene('s3',22,40,`
+  <div class="a k ma" id="t3k" style="left:0;width:1920px;top:180px;text-align:center">Action solidaire</div>
+  <div class="a h ni" id="t3a" style="right:1120px;top:425px;font-size:176px;white-space:nowrap">1 sourire</div>
+  <div class="a h ni" id="t3b" style="left:1120px;top:425px;font-size:176px;white-space:nowrap">1 espoir</div>
+  <div class="a" id="eg" style="left:890px;top:450px;width:140px;height:140px"><i class="a" style="left:0;top:24px;width:140px;height:32px;border-radius:16px;background:${M}"></i><i class="a" style="left:0;top:84px;width:140px;height:32px;border-radius:16px;background:${M}"></i></div>
+  <svg class="a" style="left:0;top:0" width="1920" height="1080"><path id="sr" d="M640 600 Q960 960 1280 600" fill="none" stroke="${M}" stroke-width="46" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/></svg>
+  ${img('aid5','','50% 60%','f','f3a')}${img('aid4','','50% 45%','f','f3b')}${img('aid1','','50% 40%','f','f3c')}${img('aid2','','50% 42%','f','f3d')}
+  <div class="vo" id="v3"></div>
+  <div class="a k j" id="t3c" style="left:110px;top:716px">Mars 2026 · Aïd el-Fitr</div>
+  <div class="a h" id="t3d" style="left:110px;top:775px;width:1560px;font-size:86px">Des étudiants restés au campus, loin de leur famille.</div>
+  <div class="a h" id="t3e" style="left:110px;top:790px;width:1700px;font-size:112px">Un repas préparé, <span class="j">servi, partagé.</span></div>
+  <div class="a h" id="t3f" style="left:110px;top:842px;width:1700px;font-size:104px">1 sourire <span class="j">=</span> 1 espoir</div>
+  <div class="a p" id="t3g" style="left:116px;top:960px;font-size:42px">Repas de fraternité, avec le CENOU · campus universitaire de Kabala</div>`,{bg:J,x:50,y:52,cols:[M,B]});
+ entre('#t3k',22.3);entre('#t3a',22.4,{l:1});entre('#t3b',22.9,{l:1});
+ tl.fromTo('#eg',{scale:0},{scale:1,duration:.6,ease:'back.out(2)'},22.8);
+ tl.to('#t3a',{x:-1000,duration:.7,ease:'expo.in'},24.6);tl.to('#t3b',{x:1000,duration:.7,ease:'expo.in'},24.6);tl.to('#t3k',{y:-300,duration:.6,ease:'expo.in'},24.6);
+ tl.to('#eg',{rotation:90,scaleX:1.15,scaleY:2.4,y:-130,duration:.75,ease:'back.inOut(1.4)'},24.9);
+ tl.to('#sr',{strokeDashoffset:0,duration:.75,ease:'power2.inOut'},25.1);
+ plein('#f3a',26,3.6,50,55);plein('#f3b',28.6,3.6,30,50,[1.02,1.14]);plein('#f3c',31.4,3.8,70,50);plein('#f3d',34.6,6.6,50,40,[1.12,1.0]);
+ tl.fromTo('#v3',{opacity:0},{opacity:1,duration:.8},26.4);
+ entre('#t3c',26.7);entre('#t3d',26.9,{s:.05});sort('#t3c',31.2);sort('#t3d',31.2);
+ entre('#t3e',31.9);sort('#t3e',34.4);entre('#t3f',35.3,{l:1});entre('#t3g',35.8,{s:.04});
+}
+/* =====================================================  4 · SAFE PLUS  (40–54) */
+const ic={
+ m:`<svg viewBox="0 0 68 68"><path d="M10 27v14h11l19 13V14L21 27z" fill="${N}"/><path d="M48 24q9 10 0 20M54 16q16 18 0 36" stroke="${N}" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`,
+ c:`<svg viewBox="0 0 68 68"><path d="M26 8h16v18h18v16H42v18H26V42H8V26h18z" fill="${N}"/></svg>`,
+ p:`<svg viewBox="0 0 68 68"><circle cx="13" cy="30" r="8" fill="${N}"/><path d="M24 34h20l12 14M34 34l-4 14M44 34l16-2" stroke="${N}" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+ e:`<svg viewBox="0 0 68 68"><rect x="22" y="22" width="24" height="40" rx="8" fill="${N}"/><path d="M34 22v-9M34 13h18M34 13q-18 0-18 20" stroke="${N}" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`};
+{const act=[['m','Sensibiliser les étudiants',B],['c','Premiers gestes de secours',J],['p','Position latérale de sécurité',T],['e','Usage des extincteurs',W]];
+ const s=scene('s4',40,54,`
+  <svg class="a" id="rt" width="1920" height="1080" style="left:0;top:0"><defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#11102c"/><stop offset="1" stop-color="#2b2a47"/></linearGradient></defs>
+   <polygon points="900,585 1020,585 2150,1080 -230,1080" fill="url(#gr)"/><polygon points="900,585 893,585 -290,1080 -190,1080" fill="${W}"/><polygon points="1020,585 1027,585 2210,1080 2110,1080" fill="${W}"/><g id="tr"></g></svg>
+  <div class="a h" id="t4a" style="left:0;width:1920px;top:150px;text-align:center;font-size:250px;white-space:nowrap">SAFE PLUS</div>
+  <svg class="a" id="cx" viewBox="0 0 100 100" style="left:1590px;top:120px;width:130px"><path d="M36 4h28v32h32v28H64v32H36V64H4V36h32z" fill="${J}"/></svg>
+  <div class="a p" id="t4b" style="left:0;width:1920px;top:452px;text-align:center;font-size:54px;font-weight:700">La sécurité routière au campus</div>
+  <div class="a" id="n4" style="inset:0">
+   <div class="a k te" id="t4k" style="left:0;width:1920px;top:120px;text-align:center">Au Mali, en 2025</div>
+   <div class="a h" id="c4a" style="left:140px;width:800px;top:210px;text-align:center;font-size:210px">0</div><div class="a p" id="l4a" style="left:140px;width:800px;top:452px;text-align:center;font-size:52px">accidents de la route</div>
+   <div class="a h j" id="c4b" style="left:980px;width:800px;top:210px;text-align:center;font-size:210px">0</div><div class="a p" id="l4b" style="left:980px;width:800px;top:452px;text-align:center;font-size:52px">vies perdues</div></div>
+  <div class="a k j" id="t4c" style="left:0;width:1920px;top:110px;text-align:center">Nous avons choisi d’agir</div>
+  ${act.map((a,i)=>`<div class="pil" id="a4${i}" style="${i%2?'left:990px':'left:180px'};top:${220+(i>>1)*150}px;width:750px;background:${a[2]};color:${N}">${ic[a[0]]}${a[1]}</div>`).join('')}
+  ${img('secours_geste',box(90,120,1120,840),'50% 45%','c','p4a')}${img('secours_groupe',box(1260,120,570,296),'50% 40%','c','p4b')}
+  <div class="a k te" id="t4f" style="left:1264px;top:476px">28 novembre 2026</div>
+  <div class="a h j" id="t4d" style="left:1254px;top:528px;font-size:240px">27</div>
+  <div class="a p" id="t4e" style="left:1264px;top:795px;width:580px;font-size:50px;line-height:1.2;font-weight:700">participants formés aux gestes qui sauvent</div>`,{x:50,y:44,cols:[B,J]});
+ // marquage au sol qui défile
+ const tr=$('#tr');const ds=Array.from({length:9},()=>{const p=document.createElementNS(NS,'polygon');p.setAttribute('fill',J);tr.append(p);return p});
+ F.push(t=>{if(t<39||t>55)return;ds.forEach((p,i)=>{const z0=((i-t*2.4)%9+9)%9+1,z1=z0+.5,y=z=>585+495/z,w=z=>17/z;
+   p.setAttribute('points',`${960-w(z0)},${y(z0)} ${960+w(z0)},${y(z0)} ${960+w(z1)},${y(z1)} ${960-w(z1)},${y(z1)}`)})});
+ entre('#t4a',40.3,{l:1});tl.fromTo('#cx',{scale:0,rotation:-180},{scale:1,rotation:0,duration:.8,ease:'back.out(2)'},41);
+ entre('#t4b',40.8);sort('#t4a',43);sort('#t4b',43);tl.to('#cx',{scale:0,rotation:90,duration:.4,ease:'back.in(2)'},43);
+ entre('#t4k',43.5);entre('#l4a',44);entre('#l4b',44.8);
+ tl.fromTo('#c4a',{autoAlpha:0,scale:.6},{autoAlpha:1,scale:1,duration:.5,ease:'back.out(1.6)'},43.6);tl.fromTo('#c4b',{autoAlpha:0,scale:.6},{autoAlpha:1,scale:1,duration:.5,ease:'back.out(1.6)'},44.4);
+ F.push(t=>{if(t<43||t>48)return;$('#c4a').textContent=esp(7691*eo((t-43.6)/1.6));$('#c4b').textContent=esp(648*eo((t-44.4)/1.6))});
+ tl.to('#n4',{autoAlpha:0,y:-80,duration:.4,ease:'power3.in'},46.6);
+ entre('#t4c',47);act.forEach((a,i)=>tl.fromTo('#a4'+i,{x:i%2?1100:-1100},{x:0,duration:.9,ease:'expo.out'},47.2+i*.25));
+ act.forEach((a,i)=>tl.to('#a4'+i,{x:i%2?1200:-1200,duration:.5,ease:'expo.in'},49.7));sort('#t4c',49.7);
+ tl.to('#rt',{opacity:0,duration:.5},49.8);carte('#p4a',50,'bas',4.4,1.2);carte('#p4b',50.35,'droite',4.2,1.2);
+ entre('#t4f',50.6);entre('#t4d',50.7,{l:1});entre('#t4e',51);
+}
+/* =====================================================  5 · FORMATIONS  (54–68) */
+{const ph=[['coach_1','50% 40%'],['atelier_a','50% 50%'],['coach_2','50% 60%'],['vpn','50% 60%'],['coach_groupe','50% 40%']],bd=['bas','droite','haut','gauche','droite'];
+ const mod=['JCI Presenter','Business plan','Art oratoire','Débat','Connaissance du mouvement','Procédure parlementaire','Gestion de projet','Leadership','Communiquer avec Canva'];
+ const s=scene('s5',54,63,`
+  <div class="a" id="d5" style="left:-190px;top:560px;width:760px;height:760px;border-radius:50%;background:${J}"></div><div class="a" id="d5b" style="left:745px;top:60px;width:330px;height:330px;border-radius:50%;background:${T}"></div>
+  <div class="a" id="st5" style="${box(100,150,1010,760)}">${ph.map((p,i)=>img(p[0],box(0,0,1010,760),p[1],'c','p5'+i)).join('')}</div>
+  <div class="a k b" id="t5k" style="left:1190px;top:150px">Formations</div>
+  <div class="a h ma" id="t5a" style="left:1186px;top:205px;width:700px;font-size:86px">Former la communauté étudiante</div>
+  <div class="a" id="li5" style="left:1186px;top:520px;width:734px;height:430px;overflow:hidden"></div>`,{bg:W,x:20,y:80,cols:[J,B]});
+ tl.fromTo('#d5',{scale:0},{scale:1,duration:1.2,ease:'expo.out'},54.1);tl.fromTo('#d5b',{scale:0},{scale:1,duration:1.2,ease:'expo.out'},54.4);tl.to('#d5b',{y:470,x:60,duration:8,ease:'sine.inOut'},55);
+ ph.forEach((p,i)=>carte('#p5'+i,54.2+i*1.75,bd[i],3.6,1.28));
+ tl.fromTo('#st5',{rotation:-1.6},{rotation:1.2,duration:9.5,ease:'none'},54);
+ entre('#t5k',54.4);entre('#t5a',54.6);
+ const li=$('#li5'),its=mod.map(m=>el(`<div class="a h" style="left:0;top:180px;font-size:50px;white-space:nowrap;color:${M};transform-origin:0 50%;letter-spacing:-.02em">${m}</div>`,li));
+ F.push(t=>{if(t<53||t>64)return;const u=(t-55)/.86,b=Math.floor(u),p=b+eio((u-b)*1.7-.35);its.forEach((e,i)=>{const d=i-lim(p,-1.6,its.length-1),k=Math.max(0,1-Math.abs(d));e.style.transform=`translateY(${d*92}px) scale(${.82+.18*k})`;e.style.opacity=lim(1.15-Math.abs(d)*.52);e.style.color=k>.5?B:M})});
+}
+/* =====================================================  5 bis · SESSIONS EN LIGNE  (63–70) */
+{const mic=`<svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%"><rect x="38" y="18" width="24" height="42" rx="12" fill="${N}"/><path d="M28 46q0 24 22 24t22-24M50 70v14" stroke="${N}" stroke-width="7" fill="none" stroke-linecap="round"/></svg>`;
+ const ses=[[J,'De membre à leader','Amadou Abdoulaye TRAORÉ'],[T,'Intelligence émotionnelle','Aba Boubacar DIARRA'],['en_cisse','Réseautage stratégique','Hariratou Harouna CISSÉ'],['en_ba','L’Esprit JCI','Modibo BA'],['en_ascofare','La Voix de l’entrepreneur','Amidou ASCOFARE'],['en_sow','À l’écoute de nos aînés','Cheickna Shamir SOW']];
+ const s=scene('ligne',63,70,`<div class="a" style="left:-260px;top:-300px;width:760px;height:760px;border-radius:50%;background:${B}"></div>
+  <div class="a k ni" id="lk" style="left:150px;top:230px">En ligne</div><i class="a" id="ld" style="left:104px;top:236px;width:28px;height:28px;border-radius:50%;background:#e5383b"></i>
+  <div class="a h ni" id="la" style="left:100px;top:290px;width:620px;font-size:98px">Même à distance, on se forme.</div>
+  <div class="a h" id="lc" style="left:96px;top:700px;font-size:190px">8</div>
+  <div class="a p ma" id="lb" style="left:236px;top:738px;width:470px;font-size:44px;font-weight:700">formations en direct, jusqu’à 50 participants</div>
+  <div class="a" id="lw" style="left:740px;top:90px;width:1100px;height:900px;border-radius:36px;background:${N}">
+   ${[J,T,B].map((c,i)=>`<i class="a" style="left:${36+i*36}px;top:28px;width:20px;height:20px;border-radius:50%;background:${c}"></i>`).join('')}
+   ${ses.map((q,i)=>`<div class="a lt" id="lt${i}" style="left:${28+(i%2)*530}px;top:${74+(i>>1)*270}px;width:514px;height:254px;border-radius:26px;background:#1d2850;border:6px solid #1d2850"><div class="a" style="left:22px;top:42px;width:158px;height:158px;border-radius:50%;overflow:hidden;background:${i<2?q[0]:W}">${i<2?mic:`<img src="ph/${q[0]}.jpg" style="width:100%;height:100%;object-fit:cover">`}</div>
+     <div class="a h" style="left:204px;top:36px;width:296px;font-size:40px;line-height:1.1;letter-spacing:-.02em">${q[1]}</div><div class="a p" style="left:204px;top:138px;width:290px;font-size:29px;line-height:1.2;color:#b9c6ea">${q[2]}</div><div class="a lo" style="right:20px;bottom:14px;width:60px;height:34px"></div></div>`).join('')}</div>`,{bg:T,x:84,y:20,cols:[M,J]});
+ tl.fromTo('#lw',{y:1000,rotation:4},{y:0,rotation:0,duration:1.1,ease:'expo.out'},63);
+ entre('#lk',63.4);entre('#la',63.5);entre('#lc',64.2,{l:1});entre('#lb',64.4);
+ ses.forEach((q,i)=>tl.fromTo('#lt'+i,{scale:0},{scale:1,duration:.7,ease:'back.out(1.5)'},63.5+i*.14));
+ const lo=$$('#ligne .lo').map(e=>[0,1,2,3].map(i=>el(`<i class="a" style="left:${i*15}px;bottom:0;width:9px;border-radius:5px;background:${J}"></i>`,e)));
+ F.push(t=>{if(t<62||t>71)return;const k=Math.floor((t-64.6)/.85);ses.forEach((q,i)=>{const on=i===k;$('#lt'+i).style.borderColor=on?J:'#1d2850';lo[i].forEach((b,j)=>b.style.height=(on?8+26*Math.abs(Math.sin(t*9+j*1.3)):8)+'px')});$('#ld').style.opacity=.35+.65*Math.abs(Math.sin(t*3.2))});
+}
+O=16;
+/* =====================================================  6 · ACADÉMIE DONI BLON  (68–82) */
+{const mods='Gouvernance  •  Levée de fonds  •  Réseautage  •  Intelligence artificielle  •  Gestion de crise  •  Simulation d’AG  •  Team building  •  ';
+ const s=scene('s6',68,82,`
+  <div class="a h" id="n6" style="left:1160px;top:110px;font-size:860px;line-height:.9;color:transparent;-webkit-text-stroke:7px rgba(255,255,255,.28)">11</div>
+  <div class="a k te" id="t6k" style="left:114px;top:210px">11<span style="text-transform:none">e</span> édition · 12 au 14 juin 2026</div>
+  <div class="a h" id="t6a" style="left:110px;top:275px;font-size:130px">Académie</div>
+  <div class="a h j" id="t6b" style="left:104px;top:405px;font-size:250px;white-space:nowrap">Doni Blon</div>
+  <div class="a p" id="t6c" style="left:116px;top:720px;width:1500px;font-size:62px;font-weight:700">Organisée et accueillie par la JCI U Kabala</div>
+  ${img('doni_groupe',box(100,96,1200,790),'50% 40%','c','p6a')}
+  <div class="a" id="st6"><div class="a h j" id="n6a" style="left:1344px;top:92px;font-size:220px">+50</div><div class="a p" id="n6b" style="left:1352px;top:322px;width:520px;font-size:46px;font-weight:700">jeunes leaders venus de la Zone&nbsp;1 de la JCI Mali</div>
+   ${['Mandé','Moribabougou','Djalakorodji','Kabala'].map((v,i)=>`<div class="a h z6" style="left:1352px;top:${512+i*94}px;height:78px;padding:0 34px 0 78px;border-radius:40px;background:${i>2?J:W};color:${N};font-size:42px;line-height:74px;white-space:nowrap"><svg class="a" viewBox="0 0 40 50" style="left:24px;top:15px;width:38px"><path d="M20 2a17 17 0 0 1 17 17c0 12-17 29-17 29S3 31 3 19A17 17 0 0 1 20 2z" fill="${B}"/><circle cx="20" cy="19" r="7" fill="#fff"/></svg>${v}</div>`).join('')}</div>
+  ${[['5','organisations universitaires'],['8','modules de formation'],['3','jours d’immersion']].map((v,i)=>`<div class="a h j" id="m6${i}" style="left:1346px;top:${120+i*245}px;font-size:200px">${v[0]}</div><div class="a p" id="o6${i}" style="left:1492px;top:${176+i*245}px;width:380px;font-size:44px;font-weight:700">${v[1]}</div>`).join('')}
+  ${img('doni_salle',box(100,96,1180,790),'50% 60%','c','p6b')}
+  <div class="a" id="bd6" style="left:-20px;top:930px;width:1960px;height:104px;background:${J};overflow:hidden"><div class="a h ni" id="bt6" style="left:0;top:22px;font-size:48px;white-space:pre">${mods.repeat(3)}</div></div>`,{bg:M,x:82,y:30,cols:[T,J]});
+ const r=anneaux(s,{x:1500,y:1080,r0:300,g:80,w:30,n:8,v:5,op:.16});s.prepend(r);onde(r,68,{fin:82.8});
+ tl.fromTo('#n6',{y:300,opacity:0},{y:0,opacity:1,duration:1.2,ease:'expo.out'},68.2);
+ entre('#t6k',68.3);entre('#t6a',68.5,{l:1});entre('#t6b',68.8,{l:1});entre('#t6c',69.2,{s:.04});
+ ['#t6k','#t6a','#t6b','#t6c'].forEach(q=>sort(q,71.7));tl.to('#n6',{x:900,duration:.7,ease:'expo.in'},71.6);
+ carte('#p6a',72,'bas',6,1.22);tl.fromTo('#bd6',{y:200},{y:0,duration:.8,ease:'expo.out'},72.4);
+ F.push(t=>{if(t<71||t>83)return;$('#bt6').style.transform=`translateX(${-(t-71)*150}px)`});
+ entre('#n6a',72.7,{l:1});entre('#n6b',73);tl.fromTo('.z6',{x:700},{x:0,duration:.8,ease:'expo.out',stagger:.18},73.4);
+ ['#n6a','#n6b'].forEach(q=>sort(q,77));tl.to('.z6',{x:700,duration:.5,ease:'expo.in',stagger:.05},76.8);range('#p6a',77,'gauche');
+ carte('#p6b',77.3,'droite',5.5,1.25);[0,1,2].forEach(i=>{entre('#m6'+i,77.7+i*.4,{l:1});entre('#o6'+i,77.9+i*.4)});
+}
+/* =====================================================  7 · CONCOURS INTERNE  (82–94) */
+{const cl=[['Art oratoire',N,J,W],['Débat',J,M,N],['Maîtrise de cérémonie',B,N,W]];
+ const s=scene('s7',82,94,`
+  <div class="a k ni" id="t7k" style="left:1392px;top:580px">Concours interne</div>
+  ${img('conc_table',box(1390,194,430,330),'60% 50%','c','p7c')}
+  ${img('conc1',box(100,194,1230,692),'50% 0%','c','p7a')}${img('conc3',box(100,194,1230,692),'50% 0%','c','p7b')}
+  <div class="a h ni" id="t7a" style="left:1388px;top:640px;width:510px;font-size:70px">Nos membres osent la parole.</div>
+  ${cl.map((c,i)=>`<div class="a" id="k7${i}" style="left:${i*640}px;top:0;width:641px;height:1080px;background:${c[1]}">
+    <svg class="a" id="s7${i}" viewBox="0 0 400 320" style="left:120px;top:230px;width:400px"></svg>
+    <div class="a h" id="h7${i}" style="left:40px;width:560px;top:640px;text-align:center;font-size:${i<2?92:80}px;color:${c[3]}">${c[0]}</div></div>`).join('')}
+  <div class="a k" id="t7z" style="left:0;width:1920px;top:110px;text-align:center;color:#fff"></div>`,{bg:T,x:50,y:100,cols:[J,N]});
+ // icônes animées : onde de voix, bulles qui se répondent, micro sous les projecteurs
+ const o=$('#s70'),bs=Array.from({length:11},(_,i)=>{const r=document.createElementNS(NS,'rect');r.setAttribute('width',20);r.setAttribute('rx',10);r.setAttribute('x',6+i*37);r.setAttribute('fill',J);o.append(r);return r});
+ F.push(t=>{if(t<81||t>88)return;bs.forEach((r,i)=>{const h=40+230*Math.abs(Math.sin(t*5.2+i*.9)*Math.cos(t*2.1+i*.5))*(1-Math.abs(i-5)/8);r.setAttribute('height',h);r.setAttribute('y',160-h/2)})});
+ $('#s71').innerHTML=`<g class="bu"><path d="M20 30h210a22 22 0 0 1 22 22v90a22 22 0 0 1-22 22H90l-46 40v-40H20a22 22 0 0 1-22-22V52a22 22 0 0 1 22-22z" fill="${M}"/><circle cx="70" cy="98" r="13" fill="${J}"/><circle cx="125" cy="98" r="13" fill="${J}"/><circle cx="180" cy="98" r="13" fill="${J}"/></g><g class="bu"><path d="M190 150h190a22 22 0 0 1 22 22v80a22 22 0 0 1-22 22h-14v40l-46-40H190a22 22 0 0 1-22-22v-80a22 22 0 0 1 22-22z" fill="${W}"/><path d="M205 195h160M205 230h100" stroke="${M}" stroke-width="14" stroke-linecap="round"/></g>`;
+ $('#s72').innerHTML=`<path class="pj" d="M200 -240L10 330H390z" fill="#fff" opacity=".28"/><rect x="160" y="30" width="80" height="140" rx="40" fill="${N}"/><path d="M125 120q0 85 75 85t75-85M200 205v70M145 280h110" stroke="${N}" stroke-width="16" fill="none" stroke-linecap="round"/>`;$('#s72').style.overflow='visible';
+ cl.forEach((c,i)=>{tl.fromTo('#k7'+i,{yPercent:100},{yPercent:0,duration:.8,ease:'expo.out'},81.95+i*.22);entre('#h7'+i,82.7+i*.22);tl.to('#k7'+i,{yPercent:-101,duration:.75,ease:'expo.inOut'},86+i*.12)});
+ tl.fromTo('.bu',{scale:0,transformOrigin:'50% 100%'},{scale:1,duration:.6,ease:'back.out(2)',stagger:.5},82.8);tl.fromTo('.pj',{rotation:-24,svgOrigin:'200 -240'},{rotation:16,duration:3.4,ease:'sine.inOut'},82.6);
+ carte('#p7a',86.2,'bas',4.6,1.2);carte('#p7c',86.7,'haut',6);entre('#t7k',86.9);entre('#t7a',87.1);carte('#p7b',90,'droite',4.6,1.2);
+}
+/* =====================================================  8 · RETRAITE + LEADERS LOCAUX  (94–104) */
+{const s=scene('s8',94,99.2,`
+  <svg class="a" id="bo" viewBox="-300 -300 600 600" style="left:130px;top:170px;width:740px"><circle r="250" fill="none" stroke="#fff" stroke-width="10" opacity=".9"/><g id="gd"></g><g id="ai"><path d="M0-205L46 0H-46z" fill="${J}"/><path d="M0 205L46 0H-46z" fill="${W}"/></g><circle r="20" fill="${N}"/></svg>
+  <div class="a k" id="t8k" style="left:1000px;top:270px;color:${N}">Gouvernance</div>
+  <div class="a h" id="t8a" style="left:994px;top:330px;width:880px;font-size:128px">Retraite stratégique</div>
+  <div class="a p" id="t8b" style="left:1000px;top:640px;width:820px;font-size:60px;font-weight:700;color:${N}">Prendre du recul, réfléchir ensemble, fixer le cap.</div>`,{bg:T,x:26,y:50,cols:[N,B]});
+ $('#gd').innerHTML=Array.from({length:36},(_,i)=>`<line x1="0" y1="${i%9?-232:-218}" x2="0" y2="-245" stroke="#fff" stroke-width="${i%9?5:12}" transform="rotate(${i*10})"/>`).join('');
+ tl.fromTo('#bo',{scale:0,rotation:-90},{scale:1,rotation:0,duration:1.1,ease:'back.out(1.3)'},94.1);
+ tl.fromTo('#ai',{rotation:-250,svgOrigin:'0 0'},{rotation:28,duration:3.6,ease:'elastic.out(1,.45)'},94.3);
+ entre('#t8k',94.5);entre('#t8a',94.6);entre('#t8b',95.4);
+ const q=scene('s9',99,110,`
+  <div class="a k j" id="t9k" style="left:114px;top:250px">Samedi 19 décembre 2026</div>
+  <div class="a h" id="t9a" style="left:110px;top:310px;width:880px;font-size:108px">Formation des<br>Leaders Locaux</div>
+  <div class="a p" id="t9b" style="left:116px;top:600px;width:820px;font-size:54px;font-weight:700">Vision, mission, valeurs : l’équipe 2027 apprend à diriger.</div>
+  ${img('fll_duo',box(1010,80,830,450),'50% 45%','c','p9a')}${img('fll_formateur',box(1010,556,260,444),'48% 30%','c','p9b')}${img('fll_valeurs',box(1295,556,260,444),'70% 60%','c','p9c')}${img('fll_atelier',box(1580,556,260,444),'45% 62%','c','p9d')}
+  ${img('fll_groupe','','50% 78%','f','p9e')}<div class="vo" id="v9"></div>
+  <div class="a k j" id="t9c" style="left:110px;top:770px">Formation des Leaders Locaux</div>
+  <div class="a h" id="t9d" style="left:110px;top:828px;width:1700px;font-size:118px">Prêts à prendre le relais.</div>`,{bg:M,x:78,y:50,cols:[J,B]});
+ const rq=anneaux(q,{x:160,y:1080,r0:260,g:80,w:30,n:7,v:5,op:.18});q.prepend(rq);onde(rq,99.2,{fin:106});
+ entre('#t9k',99.4);entre('#t9a',99.6);entre('#t9b',100.6);
+ carte('#p9a',99.5,'droite',6);carte('#p9b',99.9,'bas',6);carte('#p9c',100.2,'haut',6);carte('#p9d',100.5,'bas',6);
+ plein('#p9e',104.4,6.6,72,50,[1.12,1.0]);tl.fromTo('#v9',{opacity:0},{opacity:1,duration:.8},104.8);
+ entre('#t9c',105.2);entre('#t9d',105.4,{s:.09});
+}
+/* =====================================================  9 · VOYAGES : KOUTIALA, ABIDJAN, NIAMEY  (104–136) */
+O=22;
+{const V=CARTE.villes,K=V.kabala;
+ const s=scene('s10',104,136,`
+  <svg class="a" width="1920" height="1080" style="left:0;top:0"><g id="cam">${Object.entries(CARTE.pays).map(([n,d])=>`<path d="${d}" fill="${n==='Mali'?'#23407c':'#191737'}" stroke="#4b4a78" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join('')}
+    <g id="tj"></g></g></svg>
+  <div class="a" id="om" style="right:0;top:0;width:1250px;height:1080px;background:linear-gradient(270deg,${N} 74%,rgba(11,9,32,0))"></div><div id="vl"></div>
+  <div class="a" id="v10a" style="inset:0"><div class="a k te" id="t10k" style="left:900px;top:110px">24 au 26 avril · Koutiala</div><div class="a h" id="t10a" style="left:896px;top:165px;width:980px;font-size:92px">29<span style="font-size:.6em;vertical-align:.45em">e</span> Conseil national</div>
+   ${img('spotlight',box(900,330,560,430),'50% 50%','c','p10a')}${img('sortie_a',box(1485,330,345,430),'60% 50%','c','p10b')}
+   <div class="a h j" id="t10b" style="left:896px;top:810px;width:980px;font-size:74px">2<span style="font-size:.6em;vertical-align:.45em">e</span> prix national Spotlight</div><div class="a p" id="t10c" style="left:900px;top:906px;width:950px;font-size:40px">Deux de nos membres dans l’équipe de la Zone 1</div></div>
+  <div class="a" id="v10b" style="inset:0"><div class="a k te" id="t11k" style="left:860px;top:96px">17 au 22 mai · Abidjan, Côte d’Ivoire</div><div class="a h" id="t11a" style="left:854px;top:150px;font-size:164px;white-space:nowrap">CAMO <span class="j">2026</span></div>
+   <div class="a p" id="t11b" style="left:862px;top:346px;width:1000px;font-size:42px;font-weight:700">Conférence Afrique et Moyen-Orient de la JCI</div>
+   ${img('camo_deux',box(860,440,560,540),'40% 0%','c','p11a')}${img('camo_duo',box(1445,440,395,540),'50% 0%','c','p11b')}</div>
+  <div class="a" id="v10c" style="inset:0"><div class="a k te" id="t12k" style="left:860px;top:250px">Niamey, Niger</div><div class="a h" id="t12a" style="left:854px;top:300px;font-size:216px;white-space:nowrap">RIO <span class="j">2026</span></div><div class="a p" id="t12b" style="left:864px;top:575px;width:950px;font-size:60px;font-weight:700">Rencontre inter-organisation des universitaires de la JCI</div></div>
+  <div class="a" id="v10d" style="inset:0;background:${N}"></div>
+  ${img('rio_drapeau',box(90,80,1130,780),'50% 55%','c','p12a')}${img('rio_deleg',box(90,80,1130,780),'50% 60%','c','p12b')}${img('rio_plant2',box(1260,80,570,370),'50% 34%','c','p12c')}${img('rio_gala',box(1260,490,570,370),'50% 78%','c','p12d')}
+  <div class="a h" id="t12c" style="left:90px;top:900px;width:1740px;font-size:92px;white-space:nowrap">U Kabala, aux couleurs du Mali</div>
+  <div class="a h j" id="c12a" style="left:90px;top:872px;font-size:150px">0</div><div class="a p" id="c12b" style="left:290px;top:922px;font-size:54px;font-weight:700">organisations</div>
+  <div class="a h j" id="c12c" style="left:800px;top:872px;font-size:150px">0</div><div class="a p" id="c12d" style="left:920px;top:922px;font-size:54px;font-weight:700">pays réunis</div>
+  <div class="a h" id="t12d" style="left:1260px;top:878px;width:620px;font-size:46px;line-height:1.12">Notre président nommé <span class="j">Secrétaire Général du CPS-JCI RIO</span></div>`,{x:30,y:50,cols:[T,J]});
+ // caméra : [temps, ville x, y, zoom, écran x, y]
+ const cam=[[103,K[0],K[1],2.4,420,560],[104.6,(K[0]+V.koutiala[0])/2,K[1],3.6,440,560],[111.7,(K[0]+V.koutiala[0])/2,K[1],3.9,440,560],[113.6,850,690,1.75,440,560],[121.6,860,700,1.85,440,560],[123.6,1080,470,1.0,484,560],[136,1080,466,1.05,484,560]];
+ const C=t=>{let i=0;while(i<cam.length-2&&t>cam[i+1][0])i++;const a=cam[i],b=cam[i+1],u=eio((t-a[0])/(b[0]-a[0]));return a.slice(1).map((v,k)=>v+(b[k+1]-v)*u)};
+ const vil=[['kabala','Kabala',103.8,136],['koutiala','Koutiala',105.6,112],['abidjan','Abidjan',114,123],['niamey','Niamey',124.4,136]];
+ const eb=vil.map(v=>el(`<div class="a" style="left:0;top:0"><i class="a on" style="left:-40px;top:-40px;width:80px;height:80px;border-radius:50%;border:5px solid ${J}"></i><i class="a" style="left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;background:${J}"></i><b class="a h" style="left:${{kabala:-70,niamey:-60,koutiala:-88}[v[0]]??30}px;top:${{kabala:-100,niamey:-100,koutiala:46}[v[0]]??-68}px;font-size:46px;text-shadow:0 0 14px ${N},0 0 14px ${N}">${v[1]}</b></div>`,$('#vl')));
+ const rt=[['koutiala',104.9,1.1,112],['abidjan',112.4,1.7,123],['niamey',122.6,1.9,136]].map(([v,t,d,f])=>{const p=document.createElementNS(NS,'path'),q=V[v],mx=(K[0]+q[0])/2+(v==='abidjan'?90:0),my=(K[1]+q[1])/2-(v==='abidjan'?0:v==='niamey'?150:46);
+   p.setAttribute('d',`M${K[0]} ${K[1]}Q${mx} ${my} ${q[0]} ${q[1]}`);p.setAttribute('fill','none');p.setAttribute('stroke',J);p.setAttribute('stroke-width',7);p.setAttribute('vector-effect','non-scaling-stroke');p.setAttribute('stroke-linecap','round');$('#tj').append(p);
+   const c=document.createElementNS(NS,'circle');c.setAttribute('fill','#fff');$('#tj').append(c);const L=p.getTotalLength();return {p,c,t,d,f,L}});
+ F.push(t=>{if(t<103||t>137)return;const [cx,cy,k,sx,sy]=C(t);$('#cam').setAttribute('transform',`translate(${sx-k*cx} ${sy-k*cy}) scale(${k})`);
+   vil.forEach((v,i)=>{const q=V[v[0]],a=lim((t-v[2])/.35)*lim((v[3]-t)/.35),e=eb[i];e.style.transform=`translate(${sx+k*(q[0]-cx)}px,${sy+k*(q[1]-cy)}px)`;e.style.opacity=a;const u=(t*.9+i*.3)%1;$('.on',e).style.transform=`scale(${.4+1.5*u})`;$('.on',e).style.opacity=1-u});
+   rt.forEach(r=>{const u=eio((t-r.t)/r.d),n=r.L*u;r.p.style.strokeDasharray=`${n*k} ${r.L*k*3}`;r.p.style.opacity=t>=r.t&&t<r.f?1:0;const z=r.p.getPointAtLength(n);r.c.setAttribute('cx',z.x);r.c.setAttribute('cy',z.y);r.c.setAttribute('r',13/k);r.c.style.opacity=t>=r.t&&u<1?1:0})});
+ entre('#t10k',105.6);entre('#t10a',105.7);carte('#p10a',106,'bas',6);carte('#p10b',106.3,'haut',6);entre('#t10b',106.9);entre('#t10c',107.3);
+ ['#t10k','#t10a','#t10b','#t10c'].forEach(q=>sort(q,111.5));range('#p10a',111.4,'haut');range('#p10b',111.5,'bas');
+ entre('#t11k',113.6);entre('#t11a',113.7,{l:1});entre('#t11b',114.2);carte('#p11a',114.5,'bas',7);carte('#p11b',114.9,'haut',7);
+ ['#t11k','#t11a','#t11b'].forEach(q=>sort(q,121.5));['#p11a','#p11b'].forEach((q,i)=>range(q,121.4+i*.08,i%2?'bas':'haut'));
+ entre('#t12k',123.6);entre('#t12a',123.7,{l:1});entre('#t12b',124.3);
+ tl.fromTo('#v10d',{clipPath:'circle(0px at 24% 52%)'},{clipPath:'circle(2250px at 24% 52%)',duration:.9,ease:'power3.inOut'},126.6);
+ carte('#p12a',127,'centre',5,1.2);entre('#t12c',127.4);carte('#p12c',127.7,'droite',8);carte('#p12d',128.2,'bas',8);
+ sort('#t12c',131);carte('#p12b',131.1,'droite',5,1.2);
+ entre('#c12b',131.8);entre('#c12d',132.2);entre('#t12d',132.1,{s:.05});
+ tl.fromTo('#c12a',{autoAlpha:0},{autoAlpha:1,duration:.2},131.6);tl.fromTo('#c12c',{autoAlpha:0},{autoAlpha:1,duration:.2},132);
+ F.push(t=>{if(t<131||t>137)return;$('#c12a').textContent=Math.round(31*eo((t-131.6)/1.2));$('#c12c').textContent=Math.round(8*eo((t-132)/1.2))});
+}
+/* =====================================================  10 · LA VIE DE L'ORGANISATION  (136–144) */
+{const c=[['ag4_015','56% 50%','4','assemblées générales'],['convention_053','60% 50%','18–19 sept.','Convention locale'],['visite','40% 50%','Entreprises','1<span style="font-size:.62em;vertical-align:.5em">er</span> accord signé avec ADM Rénovation'],['sortie_b','50% 50%','Fraternité','Sorties et Grin Parties']];
+ const s=scene('s11',136,142,c.map((k,i)=>`<div class="a" id="b11${i}" style="left:${i*480}px;top:0;width:481px;height:1080px;overflow:hidden">${img(k[0],'',k[1],'f')}<div class="a" style="inset:0;background:linear-gradient(180deg,rgba(11,9,32,.1) 35%,${[M,B,'#0c6f73',N][i]} 86%)"></div>
+   <div class="a h j" id="h11${i}" style="left:40px;top:${i?760:690}px;width:430px;font-size:${i?66:150}px;white-space:nowrap">${k[2]}</div><div class="a p" id="l11${i}" style="left:42px;top:860px;width:410px;font-size:44px;font-weight:700">${k[3]}</div></div>`).join(''),{x:50,y:0,cols:[J,B]});
+ c.forEach((k,i)=>{tl.fromTo('#b11'+i,{yPercent:i%2?-100:100},{yPercent:0,duration:.95,ease:'expo.out'},135.8+i*.12);tl.fromTo(`#b11${i} img`,{scale:1.25},{scale:1.04,duration:8.4,ease:'none'},135.8);entre('#h11'+i,136.7+i*.3);entre('#l11'+i,136.9+i*.3)});
+}
+/* =====================================================  11 · DISTINCTIONS  (144–160) */
+O=20;
+{const s=scene('s12',144,160,`
+  ${img('cona_salle','','50% 55%','f','f12')}<div class="a" id="v12" style="inset:0;background:rgba(11,9,32,.62)"></div><canvas id="cf" width="1920" height="1080"></canvas>
+  <div class="a k j" id="t13k" style="left:0;width:1920px;top:330px;text-align:center">JCI Mali</div>
+  <div class="a h" id="t13a" style="left:0;width:1920px;top:400px;text-align:center;font-size:170px;line-height:1.05">31<span style="font-size:.6em;vertical-align:.45em">e</span> Convention<br>nationale</div>
+  ${img('trophee',box(130,150,560,690),'50% 40%','c','p12z')}
+  <svg class="a" id="tp" viewBox="0 0 400 460" style="left:500px;top:600px;width:290px;filter:drop-shadow(0 14px 26px rgba(0,0,0,.45))"><path d="M100 30h200v120q0 110-100 120q-100-10-100-120z" fill="${J}"/><path d="M100 60H40q0 110 78 120M300 60h60q0 110-78 120" fill="none" stroke="${J}" stroke-width="22"/><path d="M182 262h36v70h-36z" fill="#c99f00"/><path d="M120 330h160v34H120z" fill="${J}"/><path d="M92 364h216v66H92z" fill="${B}"/><path id="et" d="M200 78l19 40 44 6-32 30 8 43-39-21-39 21 8-43-32-30 44-6z" fill="${N}"/></svg>
+  <div class="a k j" id="t13b" style="left:860px;top:270px">Trophée</div><div class="a h" id="t13c" style="left:854px;top:330px;width:980px;font-size:128px">Meilleure nouvelle structure locale</div>
+  <div class="a" id="pd"><i class="a po" style="left:180px;top:640px;width:230px;height:330px;background:${T};border-radius:18px 18px 0 0"></i><i class="a po" style="left:410px;top:500px;width:230px;height:470px;background:${J};border-radius:18px 18px 0 0"></i><i class="a po" style="left:640px;top:720px;width:230px;height:250px;background:${B};border-radius:18px 18px 0 0"></i>
+   <svg class="a" id="sp" viewBox="0 0 100 100" style="left:425px;top:270px;width:200px"><path d="M50 4l14 30 33 4-24 23 6 33-29-16-29 16 6-33L3 38l33-4z" fill="${J}"/></svg></div>
+  <div class="a h j" id="t13d" style="left:990px;top:250px;font-size:240px;white-space:nowrap">Top 3</div><div class="a h" id="t13e" style="left:996px;top:530px;width:860px;font-size:88px">des meilleures organisations de la JCI Mali</div>
+  ${img('convention_007',box(170,160,760,760)+'border-radius:50%','8% 0%','c','p13')}
+  <div class="a k j" id="t13f" style="left:1060px;top:220px">Alassane DIALLO</div><div class="a h" id="t13g" style="left:1054px;top:285px;width:840px;font-size:118px">Parmi les <span class="j">3 meilleurs présidents</span> de la JCI Mali</div>`,{x:50,y:60,cols:[B,J]});
+ const r=anneaux(s,{x:550,y:540,r0:410,g:38,w:20,n:2,v:14});s.insertBefore(r,$('#p13'));onde(r,155,{fin:161});
+ tl.fromTo('#f12 img',{scale:1.02},{scale:1.22,duration:17,ease:'none'},143.6);tl.to('#v12',{backgroundColor:'rgba(11,9,32,.84)',duration:.8},147);
+ entre('#t13k',144.4);entre('#t13a',144.6,{l:1});sort('#t13k',146.8);sort('#t13a',146.8);
+ carte('#p12z',147,'bas',4.4,1.2);range('#p12z',150.5,'haut');tl.fromTo('#tp',{scale:0,rotation:-20,y:200},{scale:1,rotation:0,y:0,duration:1,ease:'back.out(1.7)'},147.3);tl.fromTo('#et',{rotation:-180,scale:0,transformOrigin:'50% 50%'},{rotation:0,scale:1,duration:.9,ease:'back.out(2)'},147.9);
+ entre('#t13b',147.6);entre('#t13c',147.8);tl.to('#tp',{y:-1250,duration:.6,ease:'expo.in'},150.5);tl.set('#tp',{autoAlpha:0},151.15);sort('#t13b',150.7);sort('#t13c',150.7);
+ tl.fromTo('.po',{scaleY:0,transformOrigin:'50% 100%'},{scaleY:1,duration:.8,ease:'back.out(1.5)',stagger:.16},151.2);tl.fromTo('#sp',{scale:0,rotation:-160},{scale:1,rotation:0,duration:.9,ease:'back.out(2)'},151.9);
+ entre('#t13d',151.4,{l:1});entre('#t13e',151.8);tl.to('#pd',{y:1000,duration:.6,ease:'expo.in'},154.6);tl.set('#pd',{autoAlpha:0},155.25);sort('#t13d',154.6);sort('#t13e',154.6);
+ tl.fromTo('#p13',{scale:0},{scale:1,duration:1.1,ease:'back.out(1.4)'},155);tl.fromTo('#p13 img',{scale:1.5,transformOrigin:'22% 0%'},{scale:1.28,duration:5.6,ease:'none'},155);
+ entre('#t13f',155.5);entre('#t13g',155.7,{s:.07});
+ // confettis déterministes
+ const g=alea(7),cf=$('#cf').getContext('2d'),P=[];[147.4,151.4,155.2].forEach((t0,v)=>{for(let i=0;i<130;i++){const c=g()<.5;P.push({t0:t0+g()*.25,x:c?-20:1940,y:760+g()*200,vx:(c?1:-1)*(350+g()*1150),vy:-(700+g()*1000),c:[J,T,B,W,'#ff7a59'][g()*5|0],w:14+g()*14,h:8+g()*10,r:g()*6,vr:(g()-.5)*16})}});
+ F.push(t=>{if(t<147||t>161)return;cf.clearRect(0,0,1920,1080);for(const p of P){const a=t-p.t0;if(a<0||a>4.6)continue;const k=1.35,e=(1-Math.exp(-k*a))/k,x=p.x+p.vx*e,y=p.y+p.vy*e+330*(a-e)/k*1.4;if(y>1120)continue;cf.save();cf.translate(x+22*Math.sin(a*4+p.r),y);cf.rotate(p.r+p.vr*a);cf.scale(1,Math.cos(a*9+p.r));cf.globalAlpha=lim((4.6-a)/.8);cf.fillStyle=p.c;cf.fillRect(-p.w/2,-p.h/2,p.w,p.h);cf.restore()}});
+}
+/* =====================================================  12 · L'IMPACT EN CHIFFRES  (160–168) */
+{const c=[['27','','participants formés aux gestes qui sauvent',J,N],['50','+','jeunes réunis à Kabala pour Doni Blon',B,W],['14','','nouveaux membres intronisés en août',T,N],['3','','distinctions à la Convention nationale',M,W]];
+ scene('s13',160,168,`<div class="a h ni" id="t14a" style="left:0;width:1920px;top:100px;text-align:center;font-size:118px">Une année d’impact</div>`+c.map((k,i)=>`<div class="a" id="q${i}" style="left:${90+i*443}px;top:320px;width:411px;height:640px;border-radius:36px;background:${k[3]};color:${k[4]};overflow:hidden"><div class="a" style="right:-130px;bottom:-130px;width:340px;height:340px;border-radius:50%;border:34px solid currentColor;opacity:.14"></div><div class="a h" style="left:36px;top:60px;font-size:205px;white-space:nowrap"><span style="font-size:.5em;vertical-align:.4em">${k[1]}</span><span id="u${i}">0</span></div><div class="a p" id="w${i}" style="left:40px;top:340px;width:345px;font-size:45px;font-weight:700;line-height:1.22">${k[2]}</div></div>`).join(''),{bg:W,x:50,y:50,cols:[T,J]});
+ entre('#t14a',160.3,{l:1});c.forEach((k,i)=>{tl.fromTo('#q'+i,{y:900,rotation:i%2?5:-5},{y:0,rotation:0,duration:1,ease:'expo.out'},160.6+i*.18);entre('#w'+i,161.4+i*.2,{s:.03});tl.to('#q'+i,{y:-14,duration:1.2,ease:'sine.inOut',yoyo:true,repeat:3},162.2+i*.2)});
+ F.push(t=>{if(t<160||t>169)return;c.forEach((k,i)=>$('#u'+i).textContent=Math.round(k[0]*eo((t-161-i*.2)/1.3)))});
+}
+/* =====================================================  13 · PARTENAIRES  (168–176) */
+{const s=scene('s14',168,176,`<div class="a" id="v14" style="inset:0;background:rgba(11,9,32,.8)"></div>
+  <div class="a h" id="t15a" style="left:0;width:1920px;top:310px;text-align:center;font-size:118px">Former. Protéger. <span class="j">Rassembler.</span></div>
+  <div class="a h" id="t15b" style="left:0;width:1920px;top:470px;text-align:center;font-size:86px">Demain, écrivons la suite <span class="te">avec vous.</span></div>
+  <div class="a k j" id="t15k" style="left:0;width:1920px;top:260px;text-align:center;font-size:40px">Merci à nos partenaires</div>
+  ${['CENOU','ADM Rénovation','ASCO DECOR'].map((n,i)=>`<div class="a h ni" id="y${i}" style="left:${120+i*570}px;top:420px;width:540px;height:240px;border-radius:32px;background:#fff;text-align:center;line-height:236px;font-size:${i?62:92}px">${n}</div>`).join('')}
+  <div class="a p" id="t15c" style="left:0;width:1920px;top:750px;text-align:center;font-size:56px;font-weight:700">Merci à celles et ceux qui croient en la jeunesse étudiante.</div>`,{x:50,y:50,cols:[M,T]});
+ s.prepend(mur(s,168,176,{x:-140,cols:4,rz:-6,rx:10,ech:1.25}));
+ entre('#t15a',168.3,{s:.17});entre('#t15b',169.2);sort('#t15a',172);sort('#t15b',172);
+ entre('#t15k',172.5);[0,1,2].forEach(i=>tl.fromTo('#y'+i,{scale:0,y:120},{scale:1,y:0,duration:.8,ease:'back.out(1.7)'},172.55+i*.14));entre('#t15c',172.9,{s:.03});
+}
+/* =====================================================  14 · PASSATION  (176–188) */
+{const s=scene('s15',176,188,`
+  ${img('passation',box(560,90,800,900)+'border-radius:300px 300px 36px 36px','50% 12%','c','p15')}
+  <div class="a h" id="n15a" style="left:80px;top:250px;font-size:184px">2026</div><div class="a p" id="n15b" style="left:88px;top:480px;width:440px;font-size:50px;font-weight:700">Alassane DIALLO</div>
+  <div class="a h j" id="n15c" style="right:80px;top:250px;font-size:184px">2027</div><div class="a p" id="n15d" style="right:88px;top:480px;width:440px;font-size:50px;font-weight:700;text-align:right">Abdoulaye Mohamed Assalia MAÏGA</div>
+  <svg class="a" id="fl" viewBox="0 0 300 60" style="left:810px;top:930px;width:300px"></svg>
+  <div class="a" id="v15" style="left:0;top:760px;width:1920px;height:320px;background:linear-gradient(rgba(11,9,32,0),${N} 62%)"></div>
+  <div class="a h" id="t16a" style="left:0;width:1920px;top:872px;text-align:center;font-size:104px">Le relais se transmet.</div>
+  <div class="a h" id="t16b" style="left:0;width:1920px;top:872px;text-align:center;font-size:92px">JCI U Kabala, <span class="j">l’étoile montante !</span></div>`,{x:50,y:50,cols:[T,J]});
+ const r=anneaux(s,{x:960,y:520,r0:470,g:74,w:36,n:7,v:7,op:.26});s.prepend(r);onde(r,176.2,{d:2.2,s:.13,fin:188.8});
+ tl.fromTo('#p15',{clipPath:'inset(50% 0% 50% 0% round 300px 300px 36px 36px)'},{clipPath:'inset(0% 0% 0% 0% round 300px 300px 36px 36px)',duration:1.3,ease:'expo.inOut'},176);tl.fromTo('#p15 img',{scale:1.2,transformOrigin:'50% 0%'},{scale:1.01,duration:12.4,ease:'power1.out'},176);
+ entre('#n15a',177.2,{l:1});entre('#n15b',177.6);entre('#n15c',179,{l:1});entre('#n15d',179.4);
+ entre('#t16a',180.6);sort('#t16a',183.7);entre('#t16b',184.3,{s:.08});
+}
+/* =====================================================  15 · FINAL  (188–196) */
+{const s=scene('s16',188,196,`<div class="a" id="d17" style="left:560px;top:-30px;width:800px;height:800px;border-radius:50%;background:${N}"></div>
+  <img class="a" id="lg1" src="../img/logo_blanc.png" style="left:690px;top:196px;width:540px">
+  <div class="a h" id="t17a" style="left:0;width:1920px;top:640px;text-align:center;font-size:118px;text-shadow:0 0 40px ${N},0 0 40px ${N}">Au sommet de <span class="j">l’excellence !</span></div>
+  <div class="a k te" id="t17b" style="left:0;width:1920px;top:818px;text-align:center;letter-spacing:.06em;font-size:52px;text-transform:none">#TeamAD2026</div>
+  <div class="a p" id="t17c" style="left:0;width:1920px;top:985px;text-align:center;font-size:30px;font-weight:600;opacity:.75">Photos : Aly Nienta et JCI Universitaire Kabala</div><div class="a" id="nr" style="inset:0;background:#000;opacity:0"></div>`,{x:50,y:35,cols:[B,T]});
+ const r=anneaux(s,{x:960,y:370,r0:400,g:112,w:56,n:9,v:7,op:.32});s.prepend(r);onde(r,188.1,{d:1.8,s:.09});
+ tl.fromTo('#lg1',{scale:.4,autoAlpha:0},{scale:1,autoAlpha:1,duration:1.1,ease:'back.out(1.6)'},188.3);
+ entre('#t17a',189,{l:1});entre('#t17b',190);entre('#t17c',190.8,{s:.03});
+ tl.to('#nr',{opacity:1,duration:1.1,ease:'power1.in'},194.8);
+}
+tl.set({},{},FIN);
+window.aller=x=>{const t=x/TEMPO;tl.seek(t,false);for(const f of F)f(t)};
+window.pret=Promise.all([document.fonts.load('800 40px PJ'),document.fonts.load('700 40px PJ'),document.fonts.load('600 40px PJ'),...$$('img').map(i=>i.decode().catch(()=>{throw new Error('image absente : '+i.src)}))]).then(()=>{aller(0);return true});
+if(new URLSearchParams(location.search).has('lire'))pret.then(()=>{const d=performance.now()-1000*(+new URLSearchParams(location.search).get('lire')||0);(function b(){aller(Math.min(DUREE,(performance.now()-d)/1000));requestAnimationFrame(b)})()});
+</script>
+</body>
+</html>

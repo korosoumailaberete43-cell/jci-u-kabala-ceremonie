@@ -1,0 +1,241 @@
+"""Bande-son originale du film (écrite à 120 BPM, 1 mesure = 2 s, 216 s ; jouée à 125 BPM, soit 207,36 s).
+
+Usage : python3 video/musique.py sortie.wav   (demande fluidsynth, FluidR3_GM.sf2, mido, numpy, ffmpeg)
+"""
+import os
+import random
+import subprocess
+import sys
+import tempfile
+import wave
+
+import mido
+import numpy as np
+
+SR, BPM, TPB = 44100, 120, 480
+TEMPO = 0.96  # durée réelle / durée écrite, comme dans film.html
+FIN = 216
+MES = 108  # mesures de 2 s
+SF2 = "/usr/share/sounds/sf2/FluidR3_GM.sf2"
+random.seed(4)
+
+# Ré majeur : D A Bm G
+ACC = [(50, [62, 66, 69]), (45, [61, 64, 69]), (47, [62, 66, 71]), (43, [59, 62, 67])]
+PENTA = [62, 64, 66, 69, 71, 74, 76, 78, 81, 83, 86]
+
+INSTR = {0: 12, 1: 46, 2: 33, 3: 48, 4: 24, 5: 61, 6: 89, 7: 14, 8: 11}  # balafon, kora, basse, cordes, guitare, cuivres, nappe, cloches, vibra
+notes = []  # (debut s, duree s, canal, note, velocite)
+
+
+def n(t, d, c, h, v):
+    notes.append((t, d, c, h, max(1, min(127, int(v + random.uniform(-5, 5))))))
+
+
+def section(m):
+    """Niveau d'énergie par mesure, calé sur les scènes du film."""
+    t = m * 2
+    if t < 4: return "souffle"
+    if t < 8: return "ouverture"
+    if t < 18: return "marche"
+    if t < 24: return "plein"
+    if t < 36: return "marche"
+    if t < 40: return "pause"
+    if t < 54: return "plein"
+    if t < 60: return "pause"
+    if t < 78: return "plein"
+    if t < 84: return "marche"
+    if t < 88: return "pause"
+    if t < 98: return "plein"
+    if t < 102: return "marche"
+    if t < 110: return "plein"
+    if t < 114: return "doux"
+    if t < 126: return "plein"
+    if t < 148: return "voyage"
+    if t < 164: return "plein"
+    if t < 166: return "pause"
+    if t < 180: return "sommet"
+    if t < 188: return "plein"
+    if t < 192: return "pause"
+    if t < 196: return "doux"
+    if t < 204: return "emotion"
+    if t < 208: return "sommet"
+    return "final"
+
+
+# motifs de balafon (double-croche, index dans PENTA relatif)
+MOTIFS = [
+    [(0, 5), (3, 6), (6, 5), (8, 7), (10, 6), (11, 5), (14, 4)],
+    [(0, 4), (3, 5), (5, 6), (6, 5), (9, 4), (11, 5), (12, 6), (14, 7)],
+    [(0, 7), (2, 6), (3, 5), (6, 6), (8, 5), (11, 4), (14, 5)],
+    [(0, 5), (3, 4), (6, 3), (8, 4), (10, 5), (12, 6), (14, 5), (15, 4)],
+]
+
+for m in range(MES):
+    t0, s = m * 2.0, section(m)
+    basse, acc = ACC[m % 4]
+    dc = 0.125  # double-croche
+    # nappe et cordes
+    if s != "final":
+        if m >= 1:
+            for h in acc:
+                n(t0, 2.05, 6, h, {"souffle": 46, "doux": 62, "emotion": 66}.get(s, 50))
+        if s in ("ouverture", "emotion", "sommet", "voyage", "pause", "plein"):
+            v = {"sommet": 78, "emotion": 76, "voyage": 58, "pause": 66, "plein": 48, "ouverture": 58}[s]
+            for h in acc:
+                n(t0, 2.0, 3, h + 12, v)
+    # kora : arpège
+    if s in ("souffle", "doux", "emotion", "voyage", "marche", "pause", "plein", "sommet", "ouverture"):
+        gamme = [acc[0], acc[1], acc[2], acc[0] + 12, acc[1] + 12, acc[2] + 12]
+        ordre = [0, 2, 3, 4, 5, 4, 3, 2] if m % 2 else [5, 3, 4, 2, 3, 1, 2, 0]
+        if s != "souffle" or m == 1:
+            v = {"doux": 82, "emotion": 88, "voyage": 80, "souffle": 58}.get(s, 62)
+            for k, i in enumerate(ordre):
+                n(t0 + k * 0.25, 0.6, 1, gamme[i], v - (k % 2) * 10)
+    # balafon
+    if s in ("marche", "plein", "sommet", "voyage"):
+        for pos, i in MOTIFS[m % 4]:
+            h = PENTA[i]
+            n(t0 + pos * dc, 0.22, 0, h, 92 if pos % 4 == 0 else 78)
+            if s in ("sommet",) or (s == "plein" and m % 8 >= 4):
+                n(t0 + pos * dc, 0.22, 8, h + 12, 52)
+    # guitare (contretemps)
+    if s in ("plein", "sommet", "voyage"):
+        for pos in (2, 6, 7, 10, 14):
+            for h in acc:
+                n(t0 + pos * dc, 0.13, 4, h, 58)
+    # basse
+    if s in ("marche", "plein", "sommet", "voyage"):
+        for pos, dec in ((0, 0), (3, 0), (6, 7), (8, 0), (11, 0), (14, 12 if m % 2 else 7)):
+            n(t0 + pos * dc, 0.24, 2, basse - 12 + dec, 98)
+    elif s in ("ouverture", "pause", "emotion"):
+        n(t0, 1.9, 2, basse - 12, 84)
+    # cuivres
+    if s == "sommet":
+        for pos, d in ((0, .4), (6, .2), (8, .5)):
+            for h in acc:
+                n(t0 + pos * dc, d, 5, h, 80)
+    # percussions
+    if s in ("marche", "plein", "sommet", "voyage"):
+        for b in range(4):
+            if s != "voyage" or b % 2 == 0:
+                n(t0 + b * .5, .1, 9, 36, 106 if s != "marche" else 88)
+        for k in range(16):
+            n(t0 + k * dc, .05, 9, 82, 62 if k % 4 == 2 else 40)
+        for pos, h, v in ((0, 64, 80), (3, 63, 84), (4, 62, 66), (6, 63, 88), (7, 64, 70), (10, 63, 90), (12, 62, 70), (14, 63, 84), (15, 64, 76)):
+            n(t0 + pos * dc, .1, 9, h, v)
+        if s in ("plein", "sommet"):
+            for b in (1, 3):
+                n(t0 + b * .5, .1, 9, 39, 82)
+        if s == "sommet":
+            for b in range(4):
+                n(t0 + b * .5 + .25, .1, 9, 46, 60)
+    # roulement avant un changement d'énergie
+    if m + 1 < MES and section(m + 1) != s and section(m + 1) in ("plein", "sommet", "marche", "ouverture", "voyage"):
+        for k in range(8):
+            n(t0 + 1 + k * dc, .1, 9, [64, 64, 63, 63, 62, 62, 63, 63][k], 58 + k * 7)
+    if m and section(m) != section(m - 1) and s in ("ouverture", "marche", "plein", "sommet"):
+        n(t0, 1.5, 9, 49, 84)
+
+# battements de l'introduction, puis accord final
+for t in (0, .22, 1, 1.22, 2, 2.22, 3, 3.22):
+    n(t, .2, 9, 41, 84 if t % 1 == 0 else 60)
+for h in (38, 50, 57, 62, 66, 69, 74):
+    n(208, 6.5, 3, h, 84)
+    n(208, 6.5, 6, h, 70)
+for k, h in enumerate((62, 66, 69, 74, 78, 81, 86, 90)):
+    n(208 + k * .125, 3, 1, h, 88)
+    n(210 + k * .25, 3, 7, h, 48)
+n(208, 3, 9, 49, 100)
+n(208, .5, 9, 36, 118)
+# cloches sur les distinctions
+for t in (167.5, 171.5, 175.5):
+    for k, h in enumerate((74, 78, 81, 86)):
+        n(t + k * .125, 2, 7, h, 66)
+
+
+def rendre(tmp):
+    mid = mido.MidiFile(ticks_per_beat=TPB)
+    tr = mido.MidiTrack()
+    mid.tracks.append(tr)
+    ev = [(0, 0, mido.MetaMessage("set_tempo", tempo=round(mido.bpm2tempo(BPM) * TEMPO)))]
+    vol = {0: 104, 1: 100, 2: 92, 3: 74, 4: 58, 5: 62, 6: 66, 7: 70, 8: 54, 9: 92}
+    pan = {0: 48, 1: 82, 2: 64, 3: 64, 4: 34, 5: 74, 6: 64, 7: 90, 8: 40, 9: 64}
+    for c in range(10):
+        if c in INSTR:
+            ev.append((0, 0, mido.Message("program_change", channel=c, program=INSTR[c])))
+        ev.append((0, 0, mido.Message("control_change", channel=c, control=7, value=vol[c])))
+        ev.append((0, 0, mido.Message("control_change", channel=c, control=10, value=pan[c])))
+        ev.append((0, 0, mido.Message("control_change", channel=c, control=91, value=30 if c in (2, 9) else 58)))
+    tic = lambda t: int(round(t * BPM / 60 * TPB))
+    for t, d, c, h, v in notes:
+        ev.append((tic(t), 2, mido.Message("note_on", channel=c, note=h, velocity=v)))
+        ev.append((tic(t + d), 1, mido.Message("note_off", channel=c, note=h, velocity=0)))
+    ev.sort(key=lambda e: (e[0], e[1]))
+    prec = 0
+    for t, _, msg in ev:
+        tr.append(msg.copy(time=t - prec))
+        prec = t
+    mid.save(f"{tmp}/m.mid")
+    subprocess.run(["fluidsynth", "-ni", "-g", "0.6", "-r", str(SR), "-F", f"{tmp}/m.wav", SF2, f"{tmp}/m.mid"],
+                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    with wave.open(f"{tmp}/m.wav") as w:
+        a = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).reshape(-1, 2).astype(np.float64) / 32768
+    out = np.zeros((round(FIN * TEMPO * SR), 2))
+    k = min(len(a), len(out))
+    out[:k] = a[:k]
+    return out
+
+
+def souffle(d, monte=True):
+    """Bruit filtré qui monte (transition)."""
+    k = int(d * SR)
+    rng = np.random.default_rng(3)
+    x, y1, y2, out = rng.standard_normal((k, 2)), np.zeros(2), np.zeros(2), np.zeros((k, 2))
+    p = np.linspace(0, 1, k)
+    f = 250 + 5500 * (p ** 2 if monte else (1 - p) ** 2)
+    al = 1 - np.exp(-2 * np.pi * f / SR)
+    for i in range(k):
+        y1 += al[i] * (x[i] - y1)
+        y2 += 0.02 * (y1 - y2)
+        out[i] = y1 - y2
+    env = (p ** 2.2 if monte else (1 - p) ** 2.5) * np.minimum(1, (1 - p) * 25)
+    return out * env[:, None]
+
+
+def impact():
+    k = int(1.6 * SR)
+    t = np.arange(k) / SR
+    phase = 2 * np.pi * np.cumsum(38 + 70 * np.exp(-t * 16)) / SR
+    return np.repeat((np.sin(phase) * np.exp(-t * 3.4))[:, None], 2, axis=1)
+
+
+def main():
+    with tempfile.TemporaryDirectory() as tmp:
+        a = rendre(tmp)
+        a /= np.abs(a).max()
+
+        def ajoute(x, t, g):
+            i = int(t * SR)
+            if i < 0:
+                x, i = x[-i:], 0
+            k = min(len(x), len(a) - i)
+            a[i:i + k] += x[:k] * g
+
+        sw, im = souffle(0.9), impact()
+        for t in (8, 15.5, 18, 24, 30, 36, 40, 54, 68, 77, 84, 88, 98, 102, 110, 115, 121, 126, 134, 144, 149, 158, 164, 167.5, 171.5, 175.3, 180, 188, 196, 204, 208):
+            ajoute(sw, t * TEMPO - 0.85, 0.30)
+        for t in (4, 8, 18, 36, 40, 54, 68, 84, 98, 121, 126, 144, 164, 167.5, 171.5, 175.3, 180, 196, 204, 208):
+            ajoute(im, t * TEMPO, 0.42)
+        a = np.tanh(a * 1.25) / np.tanh(1.25)
+        q = int(2.5 * SR)
+        a[-q:] *= np.linspace(1, 0, q)[:, None] ** 1.5
+        a = a / np.abs(a).max() * 0.95
+        with wave.open(f"{tmp}/mix.wav", "wb") as w:
+            w.setnchannels(2), w.setsampwidth(2), w.setframerate(SR)
+            w.writeframes((a * 32767).astype(np.int16).tobytes())
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{tmp}/mix.wav",
+                        "-af", "loudnorm=I=-14:TP=-1.2:LRA=11", "-ar", "48000", os.path.abspath(sys.argv[1])], check=True)
+
+
+if __name__ == "__main__":
+    main()
