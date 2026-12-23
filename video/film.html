@@ -623,15 +623,15 @@ O=56;
  entre('#t16a',180.6);sort('#t16a',183.7);entre('#t16b',184.3,{s:.08});
 }
 /* =====================================================  15 · FINAL  (188–196) */
-{const s=scene('s16',188,196,`<canvas id="cz" width="1920" height="1080" style="-webkit-mask:radial-gradient(ellipse 860px 230px at 960px 790px,rgba(0,0,0,.28) 60%,#000 100%)"></canvas><div class="a" id="d17" style="left:560px;top:-30px;width:800px;height:800px;border-radius:50%;background:${N}"></div>
+{const s=scene('s16',188,196,`<canvas id="cz" width="1920" height="1080" style="mask:radial-gradient(ellipse 860px 230px at 960px 790px,rgba(0,0,0,.28) 60%,#000 100%),radial-gradient(ellipse 660px 125px at 960px 985px,rgba(0,0,0,.08) 66%,#000 100%);mask-composite:intersect"></canvas><div class="a" id="d17" style="left:560px;top:-30px;width:800px;height:800px;border-radius:50%;background:${N}"></div>
   <img class="a" id="lg1" src="../img/logo_blanc.png" style="left:690px;top:196px;width:540px">
   <div class="a h" id="t17a" style="left:0;width:1920px;top:640px;text-align:center;font-size:118px;filter:drop-shadow(0 0 16px ${N}) drop-shadow(0 0 16px ${N})">Au sommet de <span class="j">l’excellence !</span></div>
   <div class="a k te" id="t17b" style="left:0;width:1920px;top:818px;text-align:center;letter-spacing:.06em;font-size:52px;text-transform:none">#TeamAD2026</div>
-  <div class="a p" id="t17c" style="left:0;width:1920px;top:985px;text-align:center;font-size:30px;font-weight:600;opacity:.75">Photos : Aly Nienta et JCI Universitaire Kabala</div><div class="a" id="nr" style="inset:0;background:#000;opacity:0"></div>`,{x:50,y:35,cols:[B,T]});
+  <div class="a p" id="t17c" style="left:0;width:1920px;top:958px;text-align:center;font-size:44px;font-weight:700">Réalisé par : Koro Soumaïla BERETE</div><div class="a" id="nr" style="inset:0;background:#000;opacity:0"></div>`,{x:50,y:35,cols:[B,T]});
  const r=anneaux(s,{x:960,y:370,r0:400,g:112,w:56,n:9,v:7,op:.32});s.prepend(r);onde(r,188.1,{d:1.8,s:.09});
  tl.fromTo('#lg1',{scale:.4,autoAlpha:0},{scale:1,autoAlpha:1,duration:1.1,ease:'back.out(1.6)'},188.3);
  confettis('#cz',[188.6,190.4],196.5,19);
- entre('#t17a',189,{l:1});entre('#t17b',190);entre('#t17c',190.8,{s:.03});
+ entre('#t17a',189,{l:1});entre('#t17b',190);entre('#t17c',190.6,{s:.05});
  tl.to('#nr',{opacity:1,duration:1.1,ease:'power1.in'},194.8);
 }
 tl.set({},{},FIN);
