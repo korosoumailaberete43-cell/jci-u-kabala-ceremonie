@@ -238,7 +238,8 @@ const film = (() => {
   };
   const repart = () => { if (t0) cumul += performance.now() - t0; t0 = 0; clearTimeout(minuterie); clearTimeout(tourne); $('fload').hidden = true; };
 
-  const caler = () => { const h = innerWidth * (liste === FICHIERS.v ? 16 / 9 : 9 / 16); boite.classList.toggle('dessus', innerHeight - h < 62); };
+  // les commandes se rangent sous le film ; elles ne passent dessus que si le film devait perdre plus de 6 % de sa largeur
+  const caler = () => { const r = liste === FICHIERS.v ? 9 / 16 : 16 / 9; boite.classList.toggle('dessus', (innerHeight - 62) * r < innerWidth * .94); };
   const ouvrir = () => {
     const c = navigator.connection || {}, haut = innerHeight > innerWidth;
     liste = haut ? FICHIERS.v : FICHIERS.h; cumul = 0; t0 = 0; rappel = true; lance = false;
