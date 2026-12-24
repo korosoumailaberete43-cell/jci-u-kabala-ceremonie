@@ -89,7 +89,7 @@ blockquote{font-size:clamp(26px,7.4vw,34px);font-weight:800;line-height:1.18;let
 .s-pass{background:radial-gradient(70% 45% at 30% 45%,rgba(61,181,234,.28),transparent 70%),radial-gradient(70% 45% at 75% 50%,rgba(239,196,15,.2),transparent 70%),var(--ink)}
 .duo{display:flex;align-items:center;gap:10px;margin:10px 0}
 .duo figure{flex:1;position:relative}
-.duo img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:18px;box-shadow:0 0 0 2px var(--c)}
+.duo img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:18px;box-shadow:0 0 0 2px var(--c)}
 .duo figcaption{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);background:var(--c);color:var(--ink);font-weight:800;font-size:14px;padding:4px 12px;border-radius:999px}
 .arrow{font-size:28px;font-weight:800;color:var(--gold)}
 /* intro galerie */
@@ -623,12 +623,13 @@ let lastFocus = null;
 function openGal() {
   lastFocus = document.activeElement;
   gal.hidden = false; gal.scrollTop = 0;
-  if (location.hash !== '#galerie') history.pushState(null, '', '#galerie');
+  if (location.hash !== '#galerie') history.pushState({ gal: 1 }, '', '#galerie');
   $('closeGal').focus();
 }
 function closeGal(fromHistory) {
   gal.hidden = true;
-  if (!fromHistory && location.hash === '#galerie') history.back();
+  // arrivé directement par un lien vers la galerie : « Retour » ouvre le site au lieu d'en sortir
+  if (!fromHistory && location.hash === '#galerie') { if (history.state?.gal) history.back(); else history.replaceState(null, '', location.pathname); }
   lastFocus?.focus?.();
 }
 $('toGal').addEventListener('click', openGal);
