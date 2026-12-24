@@ -191,7 +191,7 @@ blockquote{font-size:clamp(26px,7.4vw,34px);font-weight:800;line-height:1.18;let
 const film = (() => {
   const $ = id => document.getElementById(id), boite = $('film'), v = $('vid');
   // les fichiers restent un an en mémoire des téléphones : une nouvelle version du film = de nouveaux noms de fichiers
-  const FICHIERS = { v: ['film/mandat2026_v_720.mp4', 'film/mandat2026_v_480.mp4'], h: ['film/mandat2026_h_720.mp4', 'film/mandat2026_h_480.mp4'] };
+  const FICHIERS = { v: ['film/mandat2026_v_720.mp4', 'film/mandat2026_v_480.mp4'], h: ['film/mandat2026_h_720.mp4'] };
   const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const HP = '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/>';
   const SON = svg(HP + '<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>'), MUET = svg(HP + '<path d="M16 9.5l5 5M21 9.5l-5 5"/>');
@@ -233,7 +233,7 @@ const film = (() => {
   };
   const bloque = () => {
     if (t0 || ferme()) return;
-    t0 = performance.now(); tourne = setTimeout(() => { $('fload').hidden = false; }, 500);
+    t0 = performance.now(); clearTimeout(tourne); tourne = setTimeout(() => { $('fload').hidden = false; }, 500);
     clearTimeout(minuterie); if (q + 1 < liste.length) minuterie = setTimeout(() => changer(q + 1), Math.max(2000, 7000 - cumul));
   };
   const repart = () => { if (t0) cumul += performance.now() - t0; t0 = 0; clearTimeout(minuterie); clearTimeout(tourne); $('fload').hidden = true; };
@@ -246,7 +246,7 @@ const film = (() => {
     v.poster = haut ? 'film/affiche_v.webp' : 'film/affiche_h.webp';
     if (!libre) document.body.classList.add('attente');
     boite.hidden = false; boite.classList.remove('part'); caler(); v.muted = false;
-    changer(c.saveData || /2g|3g/.test(c.effectiveType || '') || c.downlink < 1.6 ? 1 : 0);
+    changer(c.saveData || /2g|3g/.test(c.effectiveType || '') || c.downlink < 1.6 ? liste.length - 1 : 0);
     etat(); commandes(); boite.focus({ preventScroll: true });
   };
   const fermer = () => {
