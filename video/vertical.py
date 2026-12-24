@@ -110,7 +110,7 @@ r('3 · 1 SOURIRE',
   ('left:110px;top:775px;width:1560px;font-size:86px">Des étudiants restés au campus,<br>loin de leur famille.', 'left:72px;top:1356px;width:970px;font-size:98px">Des étudiants restés<br>au campus, loin<br>de leur famille.'),
   ('left:110px;top:790px;width:1700px;font-size:112px', 'left:72px;top:1390px;width:970px;font-size:116px'),
   ('left:110px;top:842px;width:1700px;font-size:104px', 'left:72px;top:1400px;width:980px;font-size:116px'),
-  ('left:116px;top:960px;font-size:42px', 'left:80px;top:1548px;width:920px;font-size:50px'),
+  ('left:116px;top:960px;font-size:42px">Repas de fraternité, avec le CENOU · campus universitaire de Kabala', 'left:80px;top:1548px;width:920px;font-size:50px">Repas de fraternité, avec le CENOU,<br>au campus universitaire de Kabala'),
   ("'#t3a',{x:-1000", "'#t3a',{x:-1100"), ("'#t3b',{x:1000", "'#t3b',{x:1100"),
   ("plein('#f3a',26,3.6,50,55);plein('#f3b',28.6,3.6,30,50,[1.02,1.14]);plein('#f3c',31.4,3.8,70,50);plein('#f3d',34.6,6.6,50,40,[1.12,1.0]);", "pano('#f3a',26,3.4,.03,.52,50,55);pano('#f3b',28.6,3.6,.74,.26,30,50);pano('#f3c',31.4,3.9,.3,.74,70,50);pano('#f3d',34.6,6.9,.03,.97,50,36);"))
 # ---------------------------------------------------------------- 4 safe plus
