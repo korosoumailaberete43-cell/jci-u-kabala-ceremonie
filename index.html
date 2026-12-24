@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0B0920">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:dark;--ink:#0B0920;--night:#130F2D;--navy:#1F4789;--blue:#0097D7;--sky:#3DB5EA;--teal:#57BCBC;--gold:#EFC40F;--line:rgba(255,255,255,.16)}
 *{box-sizing:border-box;min-width:0}
@@ -52,7 +52,7 @@ h2.xl{font-size:clamp(32px,9vw,44px)}
 .s-hero h1 span{color:var(--gold)}
 .duohero{flex:1 1 auto;min-height:0;display:flex;justify-content:center}
 .duohero img{height:100%;max-height:46vh;max-height:46dvh;width:auto;object-fit:contain;filter:drop-shadow(0 20px 40px rgba(0,0,0,.5))}
-.hint{font-size:14px;font-weight:600;color:#cdd6ea}
+.hint{font-size:clamp(12px,3.55vw,14px);font-weight:600;color:#cdd6ea}
 .hint span{display:inline-block;animation:nudge 1.6s ease-in-out infinite}
 @keyframes nudge{50%{transform:translateX(6px)}}
 /* écrans photo */
@@ -133,27 +133,180 @@ blockquote{font-size:clamp(26px,7.4vw,34px);font-weight:800;line-height:1.18;let
 .lb .bar span{font-weight:700;font-size:14px;opacity:.8}
 .lb button{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.12);font-size:24px;cursor:pointer;display:grid;place-items:center}
 .lb .nav{position:absolute;bottom:20px;left:0;right:0;display:flex;justify-content:center;gap:16px}
+/* film : premier écran */
+.film{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:#09071c;outline:0;transition:opacity .45s ease;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.film.part{opacity:0;pointer-events:none}
+.attente .app{display:none}
+.film[hidden],.film [hidden]{display:none!important}
+.film video{display:block;flex:1 1 auto;min-height:0;width:100%;height:100%;object-fit:contain;cursor:pointer}
+.fbar{flex:none;display:flex;align-items:center;gap:2px;padding:6px 12px max(8px,env(safe-area-inset-bottom)) 6px}
+.film.dessus .fbar{position:absolute;left:0;right:0;bottom:0;padding-top:22px;background:linear-gradient(180deg,transparent,rgba(7,6,26,.88) 60%)}
+.film.dessus .fbar>*{transition:opacity .3s}
+.film.dessus.calme .fbar{background:none;pointer-events:none}
+.film.dessus.calme .fbar>:not(.bat){opacity:0;pointer-events:none}
+.film.dessus.calme .fbar>.bat{pointer-events:auto}
+.fb{flex:none;width:48px;height:48px;border:0;border-radius:50%;background:none;display:grid;place-items:center;cursor:pointer}
+.fb svg{width:27px;height:27px}
+.fb.bat{color:var(--gold);animation:bat 1.3s ease-in-out infinite}
+@keyframes bat{50%{transform:scale(1.22)}}
+.fpos{flex:1 1 60px;height:44px;margin:0 4px;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:none}
+.fpos::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:linear-gradient(90deg,var(--gold) var(--p,0%),rgba(255,255,255,.28) var(--p,0%))}
+.fpos::-moz-range-track{height:5px;border-radius:5px;background:linear-gradient(90deg,var(--gold) var(--p,0%),rgba(255,255,255,.28) var(--p,0%))}
+.fpos::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;margin-top:-6px;border-radius:50%;background:#fff}
+.fpos::-moz-range-thumb{width:17px;height:17px;border:0;border-radius:50%;background:#fff}
+.fgo{flex:none;min-height:44px;margin-left:4px;padding:8px 15px;border:0;border-radius:999px;background:rgba(255,255,255,.16);font-weight:700;font-size:14px;white-space:nowrap;cursor:pointer}
+.fson{position:absolute;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:10px;min-height:58px;padding:12px 28px 12px 22px;border:0;border-radius:999px;background:var(--gold);color:var(--ink);font-weight:800;font-size:19px;white-space:nowrap;cursor:pointer;box-shadow:0 12px 40px rgba(0,0,0,.5);animation:appel 1.3s ease-in-out infinite}
+.fson svg{width:28px;height:28px}
+/* pendant une attente du réseau, la roue prend la place du bouton */
+.fload:not([hidden])~.fson{visibility:hidden}
+@keyframes appel{50%{transform:translateX(-50%) scale(1.06)}}
+.fplay{position:absolute;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));width:84px;height:84px;margin-left:-42px;border:0;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 14px 50px rgba(0,0,0,.55)}
+.fplay svg{width:46px;height:46px}
+.fload{position:absolute;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));width:56px;height:56px;margin-left:-28px;border-radius:50%;border:5px solid rgba(255,255,255,.22);border-top-color:var(--gold);pointer-events:none;animation:spin .9s linear infinite}
+@media (max-height:480px){.fplay{width:56px;height:56px;margin-left:-28px;bottom:56px}.fplay svg{width:32px;height:32px}.fload{width:44px;height:44px;margin-left:-22px;bottom:60px}.fson{bottom:62px;min-height:48px;font-size:17px}}
+.film button:focus-visible,.fpos:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.btns{display:flex;gap:8px}
 @media (max-height:640px){.s .in{padding-top:74px;gap:9px}.txt{font-size:15px}.portrait img,.duohero img{max-height:36vh;max-height:36dvh}}
-@media (prefers-reduced-motion:reduce){.a,.s,.s.on .a{transition:none;transform:none}.rings,.hint span{animation:none}.s-photo .bg{transition:none;transform:none}}
+@media (prefers-reduced-motion:reduce){.a,.s,.s.on .a{transition:none;transform:none}.rings,.hint span,.fson,.fb.bat{animation:none}.s-photo .bg{transition:none;transform:none}}
 </style>
 </head>
 <body>
+<div class="film" id="film" role="dialog" aria-modal="true" aria-label="Le film du mandat 2026" tabindex="-1" hidden>
+  <video id="vid" playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
+  <div class="fload" id="fload" hidden></div>
+  <button class="fplay" id="fplay" type="button" aria-label="Regarder le film" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.6v14.8c0 .8.9 1.3 1.6.8l11.2-7.4c.6-.4.6-1.2 0-1.6L8.6 3.8C7.9 3.3 7 3.8 7 4.6z"/></svg></button>
+  <button class="fson" id="fson" type="button" hidden></button>
+  <div class="fbar">
+    <button class="fb" id="fpause" type="button"></button>
+    <input class="fpos" id="fpos" type="range" min="0" max="1000" value="0" aria-label="Avancer dans le film">
+    <button class="fb" id="fmute" type="button"></button>
+    <button class="fgo" id="fgo" type="button">Voir le site <span aria-hidden="true">→</span></button>
+  </div>
+</div>
+<script>
+/* Le film du mandat démarre tout seul à l'arrivée sur le site.
+   Les téléphones interdisent le son tant que la personne n'a pas touché l'écran : on essaie avec le son, sinon le film
+   démarre en silence et un grand bouton (ou un simple toucher) l'active. Si même la lecture automatique est refusée
+   (économie d'énergie), un bouton de lecture s'affiche. Si le réseau est trop lent, on passe au fichier plus léger. */
+const film = (() => {
+  const $ = id => document.getElementById(id), boite = $('film'), v = $('vid');
+  // les fichiers restent un an en mémoire des téléphones : une nouvelle version du film = de nouveaux noms de fichiers
+  const FICHIERS = { v: ['film/mandat2026_v_720.mp4', 'film/mandat2026_v_480.mp4'], h: ['film/mandat2026_h_720.mp4', 'film/mandat2026_h_480.mp4'] };
+  const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const HP = '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/>';
+  const SON = svg(HP + '<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>'), MUET = svg(HP + '<path d="M16 9.5l5 5M21 9.5l-5 5"/>');
+  const LIRE = svg('<path d="M8 5.5v13l10-6.5z" fill="currentColor"/>'), PAUSE = svg('<path d="M8.5 6v12M15.5 6v12" stroke-width="3.4"/>');
+  let libre = false;
+  const libere = () => { libre = true; document.body.classList.remove('attente'); };   // le reste du site se charge une fois le film bien lancé
+  let liste, q, t0 = 0, cumul = 0, minuterie, tourne, calme, oubli, rappel = true, lance = false, glisse = false, reprise = false, verrou = null, fini = () => {};
+  $('fson').innerHTML = SON + 'Activer le son';
+
+  const etat = () => {
+    const p = v.paused && !v.ended;
+    $('fpause').innerHTML = p ? LIRE : PAUSE; $('fpause').setAttribute('aria-label', p ? 'Reprendre le film' : 'Mettre en pause');
+    $('fmute').innerHTML = v.muted ? MUET : SON; $('fmute').classList.toggle('bat', v.muted); $('fmute').setAttribute('aria-label', v.muted ? 'Activer le son' : 'Couper le son');
+    $('fson').hidden = !v.muted || p || !rappel || !lance;
+  };
+  const commandes = () => { boite.classList.remove('calme'); clearTimeout(calme); calme = setTimeout(() => { if (!v.paused && $('fson').hidden) boite.classList.add('calme'); }, 3200); };
+  const refuse = () => { repart(); $('fplay').hidden = false; etat(); commandes(); };
+  const lire = async () => {
+    $('fplay').hidden = true;
+    try { await v.play(); }
+    catch (e) {
+      if (e.name !== 'NotAllowedError') return;            // changement de fichier en cours, ou erreur traitée plus bas
+      if (v.muted) return refuse();
+      v.muted = true;
+      try { await v.play(); } catch (e2) { if (e2.name === 'NotAllowedError') return refuse(); }
+    }
+    etat();
+  };
+  const son = () => { v.muted = false; v.volume = 1; lire(); etat(); commandes(); };
+  const bascule = () => { if (v.paused) lire(); else v.pause(); commandes(); };
+
+  /* réseau : roue d'attente, puis fichier plus léger si ça bloque trop longtemps */
+  const ferme = () => boite.hidden || boite.classList.contains('part');
+  const changer = i => {
+    if (ferme()) return;
+    const t = v.currentTime; q = i; cumul = 0; t0 = 0; v.src = liste[q];
+    if (t > .5) v.addEventListener('loadedmetadata', () => { v.currentTime = t; }, { once: true });
+    bloque(); lire();
+  };
+  const bloque = () => {
+    if (t0 || ferme()) return;
+    t0 = performance.now(); tourne = setTimeout(() => { $('fload').hidden = false; }, 500);
+    clearTimeout(minuterie); if (q + 1 < liste.length) minuterie = setTimeout(() => changer(q + 1), Math.max(2000, 7000 - cumul));
+  };
+  const repart = () => { if (t0) cumul += performance.now() - t0; t0 = 0; clearTimeout(minuterie); clearTimeout(tourne); $('fload').hidden = true; };
+
+  const caler = () => { const h = innerWidth * (liste === FICHIERS.v ? 16 / 9 : 9 / 16); boite.classList.toggle('dessus', innerHeight - h < 62); };
+  const ouvrir = () => {
+    const c = navigator.connection || {}, haut = innerHeight > innerWidth;
+    liste = haut ? FICHIERS.v : FICHIERS.h; cumul = 0; t0 = 0; rappel = true; lance = false;
+    v.poster = haut ? 'film/affiche_v.webp' : 'film/affiche_h.webp';
+    if (!libre) document.body.classList.add('attente');
+    boite.hidden = false; boite.classList.remove('part'); caler(); v.muted = false;
+    changer(c.saveData || /2g|3g/.test(c.effectiveType || '') || c.downlink < 1.6 ? 1 : 0);
+    etat(); commandes(); boite.focus({ preventScroll: true });
+  };
+  const fermer = () => {
+    if (ferme()) return;
+    libere(); repart(); clearTimeout(calme); boite.classList.add('part'); verrou?.release?.(); verrou = null;
+    v.pause(); v.removeAttribute('src'); v.load();          // on arrête aussi le téléchargement
+    setTimeout(() => { boite.hidden = true; boite.classList.remove('part'); }, 450); fini();
+  };
+
+  v.addEventListener('waiting', bloque);
+  v.addEventListener('canplaythrough', () => { if (!v.paused) libere(); });
+  v.addEventListener('playing', () => {
+    lance = true; repart(); $('fplay').hidden = true; etat(); commandes(); clearTimeout(oubli); if (rappel) oubli = setTimeout(() => { rappel = false; etat(); commandes(); }, 14000);
+    if (!verrou) navigator.wakeLock?.request('screen').then(x => { verrou = x; x.addEventListener('release', () => { verrou = null; }); }).catch(() => {});
+  });
+  v.addEventListener('pause', () => { if (!v.ended && !ferme()) { $('fplay').hidden = false; etat(); commandes(); } });
+  v.addEventListener('volumechange', etat);
+  v.addEventListener('timeupdate', () => { if (v.currentTime > 6 && !libre) libere(); if (glisse || !v.duration) return; const p = v.currentTime / v.duration; $('fpos').value = 1000 * p; $('fpos').style.setProperty('--p', 100 * p + '%'); });
+  v.addEventListener('ended', fermer);
+  v.addEventListener('error', () => { if (!v.getAttribute('src')) return; if (q + 1 < liste.length) changer(q + 1); else fermer(); });
+  v.addEventListener('click', () => { if (v.muted && !v.paused) son(); else bascule(); });
+  $('fplay').addEventListener('click', son);
+  $('fson').addEventListener('click', son);
+  $('fpause').addEventListener('click', bascule);
+  $('fmute').addEventListener('click', () => { if (v.muted) son(); else { v.muted = true; rappel = false; etat(); commandes(); } });
+  $('fgo').addEventListener('click', fermer);
+  $('fpos').addEventListener('input', e => { glisse = true; if (v.duration) v.currentTime = e.target.value / 1000 * v.duration; e.target.style.setProperty('--p', e.target.value / 10 + '%'); commandes(); });
+  $('fpos').addEventListener('change', () => { glisse = false; });
+  boite.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') commandes(); });
+  document.addEventListener('keydown', e => {
+    if (boite.hidden) return;
+    if (e.key === 'Escape') fermer();
+    else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); bascule(); }
+    else if (e.key === 'm') $('fmute').click();
+    else if (/^Arrow(Left|Right)$/.test(e.key) && e.target.tagName !== 'INPUT') { v.currentTime += e.key === 'ArrowRight' ? 5 : -5; commandes(); }
+  });
+  document.addEventListener('visibilitychange', () => { if (boite.hidden) return; if (document.hidden) { reprise = !v.paused; v.pause(); } else if (reprise) lire(); });
+  addEventListener('resize', () => { if (!boite.hidden) caler(); });
+  if (location.hash !== '#galerie') ouvrir();
+  return { ouvert: () => !boite.hidden, ouvrir, apres: f => { fini = f; } };
+})();
+</script>
 <div class="app" id="app">
   <div class="prog" id="prog" aria-hidden="true"></div>
   <div class="paused-tag" aria-hidden="true">En pause</div>
   <div class="topbar">
-    <img src="img/logo_blanc.png" alt="JCI Universitaire Kabala" width="520" height="304">
-    <button class="pill" id="toGal" type="button">Galerie</button>
+    <img loading="lazy" src="img/logo_blanc.png" alt="JCI Universitaire Kabala" width="520" height="304">
+    <div class="btns">
+      <button class="pill" id="toFilm" type="button"><span aria-hidden="true">▶</span> Film</button>
+      <button class="pill" id="toGal" type="button">Galerie</button>
+    </div>
   </div>
 
   <div class="stage" id="stage" aria-live="polite">
 
     <section class="s s-hero">
-      <img class="rings" src="img/cercles.webp" alt="" width="700" height="700">
+      <img loading="lazy" class="rings" src="img/cercles.webp" alt="" width="700" height="700">
       <div class="in">
         <p class="eyebrow a">Bienvenue à toutes et à tous</p>
         <h1 class="a" style="--d:.1s">Cérémonie de récompense<br><span>&amp; passation des charges</span></h1>
-        <figure class="duohero a" style="--d:.2s"><img src="img/presidents.webp" alt="Le président 2026, avec le collier JCI, serre la main du président 2027" width="750" height="1050"></figure>
+        <figure class="duohero a" style="--d:.2s"><img loading="lazy" src="img/presidents.webp" alt="Le président 2026, avec le collier JCI, serre la main du président 2027" width="750" height="1050"></figure>
         <p class="hint a" style="--d:.35s">Touchez l'écran pour découvrir notre histoire <span aria-hidden="true">→</span></p>
       </div>
     </section>
@@ -177,7 +330,7 @@ blockquote{font-size:clamp(26px,7.4vw,34px);font-weight:800;line-height:1.18;let
     <section class="s s-mandat" style="--c:var(--teal)">
       <div class="in">
         <p class="eyebrow a">Mandat 2024</p>
-        <figure class="portrait a" style="--d:.06s"><img src="img/p_2024.webp" alt="Mme Sita DIARRA" width="720" height="960"><span>2024</span></figure>
+        <figure class="portrait a" style="--d:.06s"><img loading="lazy" src="img/p_2024.webp" alt="Mme Sita DIARRA" width="720" height="960"><span>2024</span></figure>
         <q class="slogan a" style="--d:.14s">Kabala brillera !</q>
         <h2 class="a" style="--d:.2s">Mme Sita DIARRA</h2>
         <p class="role a" style="--d:.24s">1re présidente</p>
@@ -188,7 +341,7 @@ blockquote{font-size:clamp(26px,7.4vw,34px);font-weight:800;line-height:1.18;let
     <section class="s s-mandat" style="--c:var(--blue)">
       <div class="in">
         <p class="eyebrow a">Mandat 2025</p>
-        <figure class="portrait a" style="--d:.06s"><img src="img/p_2025.webp" alt="M. Dianégué Bakary DEMBÉLÉ" width="720" height="960"><span>2025</span></figure>
+        <figure class="portrait a" style="--d:.06s"><img loading="lazy" src="img/p_2025.webp" alt="M. Dianégué Bakary DEMBÉLÉ" width="720" height="960"><span>2025</span></figure>
         <q class="slogan a" style="--d:.14s">À Kabala, l'excellence est notre objectif !</q>
         <h2 class="a" style="--d:.2s">M. Dianégué Bakary DEMBÉLÉ</h2>
         <p class="role a" style="--d:.24s">2e président</p>
@@ -199,7 +352,7 @@ blockquote{font-size:clamp(26px,7.4vw,34px);font-weight:800;line-height:1.18;let
     <section class="s s-mandat" style="--c:var(--sky)">
       <div class="in">
         <p class="eyebrow a">Mandat 2026</p>
-        <figure class="portrait a" style="--d:.06s"><img src="img/p_2026.webp" alt="M. Alassane DIALLO" width="720" height="960"><span>2026</span></figure>
+        <figure class="portrait a" style="--d:.06s"><img loading="lazy" src="img/p_2026.webp" alt="M. Alassane DIALLO" width="720" height="960"><span>2026</span></figure>
         <q class="slogan a" style="--d:.14s">U Kabala au sommet de l'excellence !</q>
         <h2 class="a" style="--d:.2s">M. Alassane DIALLO</h2>
         <p class="role a" style="--d:.24s">Président 2026</p>
@@ -208,7 +361,7 @@ blockquote{font-size:clamp(26px,7.4vw,34px);font-weight:800;line-height:1.18;let
     </section>
 
     <section class="s s-leader">
-      <img class="rings big" src="img/cercles.webp" alt="" width="700" height="700">
+      <img loading="lazy" class="rings big" src="img/cercles.webp" alt="" width="700" height="700">
       <div class="in">
         <p class="eyebrow a">Le leadership</p>
         <ol class="pillars">
@@ -293,7 +446,7 @@ blockquote{font-size:clamp(26px,7.4vw,34px);font-weight:800;line-height:1.18;let
     <section class="s s-mandat" style="--c:var(--gold)">
       <div class="in">
         <p class="eyebrow a">Palmarès 2026</p>
-        <figure class="portrait a" style="--d:.06s"><img src="img/p_2026.webp" alt="M. Alassane DIALLO" width="720" height="960"><span>Top 3</span></figure>
+        <figure class="portrait a" style="--d:.06s"><img loading="lazy" src="img/p_2026.webp" alt="M. Alassane DIALLO" width="720" height="960"><span>Top 3</span></figure>
         <h2 class="xl a" style="--d:.14s">Top 3 des présidents de la JCI Mali</h2>
         <p class="txt sm a" style="--d:.22s">M. Alassane DIALLO compte parmi les trois meilleurs présidents du pays.</p>
       </div>
@@ -322,9 +475,9 @@ blockquote{font-size:clamp(26px,7.4vw,34px);font-weight:800;line-height:1.18;let
         <p class="eyebrow a">Ce soir</p>
         <h2 class="xl a" style="--d:.06s">Le passage de relais</h2>
         <div class="duo">
-          <figure class="a" style="--d:.14s;--c:var(--sky)"><img src="img/p_2026.webp" alt="M. Alassane DIALLO" width="720" height="960"><figcaption>2026</figcaption></figure>
+          <figure class="a" style="--d:.14s;--c:var(--sky)"><img loading="lazy" src="img/p_2026.webp" alt="M. Alassane DIALLO" width="720" height="960"><figcaption>2026</figcaption></figure>
           <span class="arrow a" style="--d:.3s" aria-hidden="true">→</span>
-          <figure class="a" style="--d:.4s;--c:var(--gold)"><img src="img/p_2027.webp" alt="M. Abdoulaye Mohamed Assalia MAÏGA" width="720" height="960"><figcaption>2027</figcaption></figure>
+          <figure class="a" style="--d:.4s;--c:var(--gold)"><img loading="lazy" src="img/p_2027.webp" alt="M. Abdoulaye Mohamed Assalia MAÏGA" width="720" height="960"><figcaption>2027</figcaption></figure>
         </div>
         <p class="txt a" style="--d:.5s">Le 19 décembre, la Formation des Leaders Locaux a préparé l'équipe 2027. Ce soir, l'étoile montante prend le relais du sommet de l'excellence.</p>
       </div>
@@ -333,7 +486,7 @@ blockquote{font-size:clamp(26px,7.4vw,34px);font-weight:800;line-height:1.18;let
     <section class="s s-mandat" style="--c:var(--gold)">
       <div class="in">
         <p class="eyebrow a">Mandat 2027 · Nouveau mandat</p>
-        <figure class="portrait a" style="--d:.06s"><img src="img/p_2027.webp" alt="M. Abdoulaye Mohamed Assalia MAÏGA" width="720" height="960"><span>2027</span></figure>
+        <figure class="portrait a" style="--d:.06s"><img loading="lazy" src="img/p_2027.webp" alt="M. Abdoulaye Mohamed Assalia MAÏGA" width="720" height="960"><span>2027</span></figure>
         <q class="slogan a" style="--d:.14s">JCI U Kabala, l'étoile montante !</q>
         <h2 class="a" style="--d:.2s">M. Abdoulaye Mohamed Assalia MAÏGA</h2>
         <p class="role a" style="--d:.24s">Président 2027</p>
@@ -428,7 +581,7 @@ $('app').addEventListener('pointerup', e => {
   }
 });
 document.addEventListener('keydown', e => {
-  if (lb.classList.contains('open') || !$('gal').hidden) return;
+  if (film.ouvert() || lb.classList.contains('open') || !$('gal').hidden) return;
   if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); show(cur + 1); }
   if (e.key === 'ArrowLeft') show(cur - 1);
 });
@@ -440,7 +593,7 @@ let elapsed = 0, last = performance.now(), holding = false;
 function frame(t) {
   const dt = Math.min(100, t - last); last = t;
   const d = DUREES[cur];
-  const stop = holding || document.hidden || !$('gal').hidden || $('lb').classList.contains('open') || !d;
+  const stop = holding || document.hidden || film.ouvert() || !$('gal').hidden || $('lb').classList.contains('open') || !d;
   if (!stop) {
     elapsed += dt;
     if (elapsed >= d) { if (cur < screens.length - 1) show(cur + 1); }
@@ -514,7 +667,9 @@ document.addEventListener('keydown', e => {
   } else if (!gal.hidden && e.key === 'Escape') closeGal(false);
 });
 
-show(0);
+film.apres(() => show(cur));
+$('toFilm').addEventListener('click', () => { screens[cur].classList.remove('on'); film.ouvrir(); });
+if (!film.ouvert()) show(0);
 requestAnimationFrame(frame);
 if (location.hash === '#galerie') { gal.hidden = false; }
 </script>

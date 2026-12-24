@@ -1,4 +1,4 @@
-// Rendu du film image par image (Playwright + ffmpeg), en 1920x1080, 30 images par seconde.
+// Rendu du film image par image (Playwright + ffmpeg), 30 images par seconde ; la taille et la durée sont lues dans la page (horizontale ou verticale).
 //   node rendu.js images <film.html> <dossier> 1.5 12 40.2      → images fixes de contrôle
 //   node rendu.js film   <film.html> <sortie.mp4> <musique.wav> <dossier des morceaux> [« 30-34,150-156 » : secondes à refaire]
 // Le film est rendu par morceaux de 4 s, gardés d'une fois sur l'autre : après une retouche, on ne refait que les secondes touchées.
@@ -6,11 +6,12 @@
 const { chromium } = require('playwright');
 const { spawn, execFileSync } = require('child_process');
 const fs = require('fs'), path = require('path');
-const IPS = 30, TOTAL = Math.floor(268 * .8925 * IPS), OUVRIERS = 4, PAS = 120;
+const IPS = 30, OUVRIERS = 4, PAS = 120;
 
 async function page(html) {
   const nav = await chromium.launch({ args: ['--allow-file-access-from-files'] });
-  const p = await nav.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+  const [, width, height] = fs.readFileSync(html, 'utf8').match(/html,body\{width:(\d+)px;height:(\d+)px/).map(Number);
+  const p = await nav.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
   p.on('pageerror', e => { console.error('ERREUR PAGE', e.message); process.exitCode = 1; });
   await p.goto('file://' + path.resolve(html));
   await p.evaluate(() => window.pret);
@@ -35,6 +36,8 @@ const encode = (f, SOUS) => spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', '
   }
   const [musique, dossier, refaire = ''] = reste, d0 = Date.now();
   fs.mkdirSync(dossier, { recursive: true });
+  const p0 = await page(html), TOTAL = Math.floor(await p0.evaluate(() => DUREE) * IPS + 1e-6);
+  await p0.context().browser().close();
   const plages = refaire.split(',').filter(Boolean).map(r => r.split('-').map(x => x * IPS));
   const morceaux = Array.from({ length: Math.ceil(TOTAL / PAS) }, (_, n) => ({ a: n * PAS, b: Math.min(TOTAL, (n + 1) * PAS), f: path.join(path.resolve(dossier), `m${String(n).padStart(3, '0')}.mp4`) }));
   const file = morceaux.filter(m => !fs.existsSync(m.f) || plages.some(([a, b]) => m.a < b && m.b > a)), prevus = file.length;

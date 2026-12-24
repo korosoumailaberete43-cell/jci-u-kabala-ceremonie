@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>JCI Universitaire Kabala · Le film du mandat 2026 (vertical)</title>
+<style>
+@font-face{font-family:PJ;font-weight:400;src:url(fonts/PJ400.ttf)}
+@font-face{font-family:PJ;font-weight:600;src:url(fonts/PJ600.ttf)}
+@font-face{font-family:PJ;font-weight:700;src:url(fonts/PJ700.ttf)}
+@font-face{font-family:PJ;font-weight:800;src:url(fonts/PJ800.ttf)}
+:root{--b:#0099D9;--t:#59BDBE;--j:#F1C510;--m:#1E4789;--n:#0B0920;--w:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--n);font-family:PJ,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+#film{position:absolute;inset:0;overflow:hidden;perspective:2600px}
+.sc,.dq{position:absolute;inset:0;overflow:hidden;visibility:hidden;backface-visibility:hidden}
+.a{position:absolute}
+.h{font-weight:800;line-height:1.02;letter-spacing:-.03em}
+.k{font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:34px;line-height:1.25}
+.p{font-weight:600;font-size:44px;line-height:1.3;letter-spacing:-.01em}
+.mt{display:inline-block;white-space:nowrap}
+.mq{display:inline-block;overflow:hidden;vertical-align:top;padding:.2em .06em .24em;margin:-.2em -.06em -.24em}
+.i{display:inline-block;will-change:transform}
+.c{position:absolute;overflow:hidden;border-radius:28px;background:#14122e}
+.c img,.f img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.f{position:absolute;inset:0;overflow:hidden}
+.vo{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,9,32,.05) 38%,rgba(11,9,32,.62) 68%,rgba(11,9,32,.92) 100%)}
+.rg{position:absolute;overflow:visible;pointer-events:none}
+.j{color:var(--j)}.b{color:var(--b)}.te{color:var(--t)}.ma{color:var(--m)}.ni{color:var(--n)}
+canvas{position:absolute;inset:0}
+.pil{position:absolute;display:flex;align-items:center;gap:26px;height:112px;padding:0 44px 0 26px;border-radius:60px;font-weight:700;font-size:42px;white-space:nowrap}
+.pil svg{width:68px;height:68px;flex:none}
+.ref{position:absolute;top:-10%;left:0;width:38%;height:120%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.4),rgba(255,255,255,0));z-index:3;pointer-events:none}
+.d3{transform-style:preserve-3d}
+.fc{position:absolute;inset:0;border-radius:24px;overflow:hidden;backface-visibility:hidden}
+.fc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+</style>
+</head>
+<body>
+<div id="film"></div>
+<script src="gsap.min.js"></script>
+<script src="carte.js"></script>
+<script src="monde.js"></script>
+<script src="d3-array.min.js"></script>
+<script src="d3-geo.min.js"></script>
+<script>
+// Le film est écrit en « temps musical » à 120 BPM ; tout est joué à 126 BPM (x 0,95), musique comprise.
+const FIN=196, TEMPO=.95, INS=[[34,2,0.6,0.6],[69.95,2,0.3,0.3],[72.6,1.5,0.4,0.4],[75.2,2.5,0.5,0.5],[77.9,1.5,0.4,0.4],[80.45,2,0.35,0.45],[83,2,0.4,0.4],[85.7,2.5,0.4,0.4],[95.6,3,0.3,0.4],[98.5,3,0.5,0.4],[101.5,3,0.5,0.4],[105,3,0.3,0.3],[113.9,2,0.5,0.5],[201.6,2,0.4,0.1]], DUREE=(268+INS.reduce((s,q)=>s+q[1],0))*TEMPO, B='#0099D9',T='#59BDBE',J='#F1C510',M='#1E4789',N='#0B0920',W='#ffffff';
+const film=document.getElementById('film'), tl=gsap.timeline({paused:true}), F=[];
+// O décale dans le temps tout ce qui est déclaré ensuite (les scènes gardent leurs repères d'origine)
+let O=0, MT=0;
+// D : instant du film → instant joué (pauses comprises) ; G : l'inverse, avec un ralenti doux autour de chaque pause
+const D=t=>INS.reduce((s,q)=>t>q[0]?s+q[1]:s,t);
+const G=S=>{for(const [p,e,a,b] of INS){const s=S-(p-a),L=.45*Math.min(1,a+b),W=a+b+e;if(s<=0)return S;if(s>=W){S-=e;continue}
+  const h=u=>L*(u**3-u**4/2),w=s<L?h(s/L):s<W-L?s-L/2:W-L-h((W-s)/L);return p-a+s-e/(W-L)*w}return S};
+const vie=t0=>{const d=D(t0+O);return()=>MT-d}; // temps vécu depuis t0, sans ralenti
+for(const k of ['to','fromTo','set']){const f=tl[k].bind(tl),n=k==='fromTo'?3:2;tl[k]=(...a)=>{const p=(a[n]||0)+O,v=a[n-1];a[n]=D(p);if(v&&v.duration>=3)a[n-1]={...v,duration:D(p+v.duration)-D(p)};return f(...a)}}
+const VIF=[],vif=(a,b,k=8)=>VIF.push([a+O,b+O,k]);
+F.push=f=>{const o=O;return Array.prototype.push.call(F,t=>f(t-o))};
+// une fonction bornée reçoit toujours un temps ramené dans [a,b] : l'image ne dépend que de t, jamais de l'ordre dans lequel les images sont calculées
+const borne=(a,b,f)=>{let d;F.push(t=>{t=t<a?a:t>b?b:t;if(t!==d)f(d=t)})};
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+const lim=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const doux=x=>{x=lim(x);return x*x*(3-2*x)}, eo=x=>1-Math.pow(1-lim(x),4), eio=x=>{x=lim(x);return x<.5?8*x**4:1-Math.pow(-2*x+2,4)/2};
+const alea=g=>()=>{g|=0;g=g+0x6D2B79F5|0;let t=Math.imul(g^g>>>15,1|g);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const el=(html,p=film)=>{const d=document.createElement('div');d.innerHTML=html.trim();const e=d.firstElementChild;p.appendChild(e);return e};
+const esp=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f');
+
+/* ---------- texte cinétique ---------- */
+function decoupe(e,lettres){
+  const tx=[];const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);while(w.nextNode())tx.push(w.currentNode);
+  for(const n of tx){const fr=document.createDocumentFragment();
+    for(const m of n.textContent.split(/([ \n]+)/)){ if(!m)continue; if(/^[ \n]+$/.test(m)){fr.append(' ');continue}
+      const o=document.createElement('span');o.className='mt';
+      for(const x of (lettres?[...m]:[m])){const q=document.createElement('span');q.className='mq';const i=document.createElement('span');i.className='i';i.textContent=x;q.append(i);o.append(q)}
+      fr.append(o)}
+    n.replaceWith(fr)}
+  gsap.set(e,{autoAlpha:0});return e}
+function entre(s,t,o={}){const e=typeof s==='string'?$(s):s;if(!e.dataset.d){decoupe(e,o.l);e.dataset.d=1}
+  const i=$$('.i',e);tl.set(e,{autoAlpha:1},t);
+  tl.fromTo(i,{yPercent:125,rotation:o.l?8:0},{yPercent:0,rotation:0,duration:o.d||.85,ease:'expo.out',stagger:o.s||(o.l?.03:.06)},t);return e}
+function sort(s,t){const e=typeof s==='string'?$(s):s,i=$$('.i',e);
+  tl.to(i,{yPercent:-125,duration:.4,ease:'power3.in',stagger:{amount:.12}},t);tl.set(e,{autoAlpha:0},t+.54)}
+/* ---------- photos ---------- */
+const BORD={bas:'inset(100% 0% 0% 0% round 28px)',haut:'inset(0% 0% 100% 0% round 28px)',gauche:'inset(0% 100% 0% 0% round 28px)',droite:'inset(0% 0% 0% 100% round 28px)',centre:'inset(50% 50% 50% 50% round 28px)'};
+function reflet(e,t,d=1.15){const r=el('<i class="ref"></i>',e);tl.fromTo(r,{xPercent:-175,skewX:-16},{xPercent:340,skewX:-16,duration:d,ease:'power2.inOut'},t)}
+function carte(s,t,b='bas',dur=5,z=1.32){vif(t,t+1);const e=typeof s==='string'?$(s):s,q={bas:[46,0],haut:[-46,0],gauche:[0,-46],droite:[0,46],centre:[24,-24]}[b];
+  tl.fromTo(e,{rotationX:q[0],rotationY:q[1],z:-320,transformPerspective:1500},{rotationX:0,rotationY:0,z:0,duration:1.5,ease:'power3.out'},t+.05);reflet(e,t+.6);
+  tl.fromTo(e,{clipPath:BORD[b]},{clipPath:'inset(0% 0% 0% 0% round 28px)',duration:.95,ease:'expo.inOut'},t);
+  tl.fromTo($('img',e),{scale:z},{scale:1.03,duration:dur,ease:'power2.out'},t);return e}
+function range(s,t,b='haut'){vif(t,t+.65);tl.to(s,{clipPath:BORD[b],duration:.6,ease:'expo.in'},t)}
+function plein(s,t,dur,x=50,y=50,z=[1.16,1.02]){vif(t,t+1.05); // photo plein écran révélée par un cercle
+  tl.fromTo(s,{clipPath:`circle(0px at ${x}% ${y}%)`},{clipPath:`circle(2250px at ${x}% ${y}%)`,duration:1,ease:'power3.inOut'},t);
+  tl.fromTo($('img',$(s)),{scale:z[0]},{scale:z[1],duration:dur,ease:'none'},t)}
+/* panoramique : une photo large glisse dans le cadre vertical, pour que tout le monde soit vu */
+function glisse(s,t,dur,p0,p1){const e=$('img',$(s));e.style.cssText+=';inset:0 auto 0 0;width:auto;height:100%;max-width:none;object-fit:fill;transform-origin:0 50%;will-change:transform';
+  borne(t-.2,t+dur,u=>{const k=lim((u-t)/dur),p=p0+(p1-p0)*(.35*k+.65*doux(k));e.style.transform=`translateX(calc(${(-100*p).toFixed(4)}% + ${(1080*p).toFixed(3)}px))`})}
+function pano(s,t,dur,p0,p1,x=50,y=50){vif(t,t+1.05);
+  tl.fromTo(s,{clipPath:`circle(0px at ${x}% ${y}%)`},{clipPath:`circle(2250px at ${x}% ${y}%)`,duration:1,ease:'power3.inOut'},t);glisse(s,t,dur,p0,p1)}
+const haut=(id,n,h,m=80)=>`<div class="f" id="${id}" style="background:${N}"><div class="a" style="left:0;top:0;width:1080px;height:${h}px;overflow:hidden;-webkit-mask:linear-gradient(#000 ${m}%,transparent)"><img src="ph/${n}.jpg"></div></div>`;
+/* ---------- cercles de la JCI ---------- */
+function anneaux(p,o){const {x=540,y=960,n=10,r0=90,g=58,w=34,v=6,op=1}=o;const R=r0+n*g+w;
+  const s=document.createElementNS(NS,'svg');s.setAttribute('class','rg');s.setAttribute('viewBox',`${-R} ${-R} ${2*R} ${2*R}`);
+  s.style.cssText=`left:${x-R}px;top:${y-R}px;width:${2*R}px;height:${2*R}px;opacity:${op}`;
+  const cs=o.cols||[T,B,M,J];const gs=[];
+  for(let k=0;k<n;k++){const r=r0+k*g,a=document.createElementNS(NS,'g'),b=document.createElementNS(NS,'g');
+    for(let q=0;q<4;q++){const d=Math.PI/2*q+.0,f=d+Math.PI/2+.004,c=document.createElementNS(NS,'path');
+      c.setAttribute('d',`M${r*Math.cos(d)} ${r*Math.sin(d)}A${r} ${r} 0 0 1 ${r*Math.cos(f)} ${r*Math.sin(f)}`);
+      c.setAttribute('fill','none');c.setAttribute('stroke',cs[q]);c.setAttribute('stroke-width',w);b.append(c)}
+    a.append(b);s.append(a);gs.push(a);
+    let d;F.push(t=>{const q=s.__a;if(q)t=lim(t,q[0],q[1]);if(t===d)return;d=t;b.setAttribute('transform',`rotate(${-15*k+MT*v*(k%2?-1:1)})`)})}
+  p.append(s);s.gs=gs;return s}
+function onde(s,t,o={}){s.__a=[t-.1,o.fin||FIN];
+  tl.fromTo(s.gs,{scale:0,opacity:0,svgOrigin:'0 0'},{scale:1,opacity:1,duration:o.d||1.3,ease:o.e||'expo.out',stagger:o.s||.07},t)}
+/* ---------- scènes et transitions ---------- */
+let Z=1,PREC=null;
+function scene(id,t0,t1,html,o={}){const {bg=N,x=50,y=50,cols=[B,T],tr='cercle'}=o,av=PREC;if(t0>0)vif(t0-.85,t0+.8);
+  if(t0>0&&tr==='cercle')cols.forEach((c,i)=>{const d=el(`<div class="dq" style="background:${c};z-index:${Z++}"></div>`);
+    tl.set(d,{visibility:'visible'},t0-.62+i*.12);
+    tl.fromTo(d,{clipPath:`circle(0px at ${x}% ${y}%)`},{clipPath:`circle(2250px at ${x}% ${y}%)`,duration:.95,ease:'power3.inOut'},t0-.62+i*.12);
+    tl.set(d,{visibility:'hidden'},t0+.75)});
+  const s=el(`<section class="sc" id="${id}" style="background:${bg};z-index:${Z++}">${html}</section>`);
+  PREC=s;
+  if(tr==='cube'){ // les deux scènes sont deux faces d'un même cube qui pivote
+    const q={transformOrigin:'50% 50% -540px',duration:1.15,ease:'power3.inOut'};
+    tl.set(s,{visibility:'visible'},t0-.62);
+    tl.fromTo(av,{rotationY:0},{rotationY:-90,...q,immediateRender:false},t0-.62);
+    tl.fromTo(s,{rotationY:90},{rotationY:0,...q},t0-.62);tl.set(av,{visibility:'hidden'},t0+.55)}
+  else if(tr==='volets'){ // huit volets qui se ferment puis s'ouvrent sur la scène suivante
+    for(let i=0;i<8;i++){const d=el(`<div class="dq" style="left:${i*135}px;right:auto;width:136px;background:${[M,B,T,J,J,T,B,M][i]};z-index:${Z}"></div>`),k=i%2?-1:1,a=t0-.8+i*.03;
+      tl.set(d,{visibility:'visible'},a);tl.fromTo(d,{yPercent:101*k},{yPercent:0,duration:.5,ease:'power3.inOut'},a);
+      tl.to(d,{yPercent:-101*k,duration:.6,ease:'power3.inOut'},a+.76);tl.set(d,{visibility:'hidden'},a+1.4)}
+    Z++;tl.set(s,{visibility:'visible'},t0-.07);tl.set(av,{visibility:'hidden'},t0-.07)}
+  else if(t0>0){tl.set(s,{visibility:'visible'},t0-.38);
+    tl.fromTo(s,{clipPath:`circle(0px at ${x}% ${y}%)`},{clipPath:`circle(2250px at ${x}% ${y}%)`,duration:.95,ease:'power3.inOut'},t0-.38);tl.set(s,{clipPath:'none'},t0+.6)}
+  else gsap.set(s,{visibility:'visible'});
+  if(t1<FIN)tl.set(s,{visibility:'hidden'},t1+.75);
+  return s}
+const img=(n,st='',pos='50% 50%',cl='c',id='')=>`<div class="${cl}" ${id?`id="${id}"`:''} style="${st}"><img src="${n.includes('/')?n:'ph/'+n+'.jpg'}" style="object-position:${pos};transform-origin:${pos}"></div>`;
+const box=(x,y,w,h)=>`left:${x}px;top:${y}px;width:${w}px;height:${h}px;`;
+/* mur de photos incliné */
+const MUR='aid2 conc1 rio_deleg doni_groupe coach_groupe sortie_b visite vpn rio_drapeau ag2_015 serment convention_053 conc3 sortie_a nouveaux rio_gala ag4_015 aid5 fll_groupe doni_equipe'.split(' ');
+function mur(p,t0,t1,o={}){const {x=0,cols=4,op=1,rx=18,rz=-9,ech=1.18}=o;
+  const w=el(`<div class="a" style="left:${x}px;top:0;width:${cols*550}px;height:1920px;perspective:1700px;opacity:${op}"><div class="a" style="inset:0;transform-style:preserve-3d;transform:rotateX(${rx}deg) rotateZ(${rz}deg) scale(${ech})"></div></div>`,p),q=w.firstElementChild;
+  for(let c=0;c<cols;c++){const k=el(`<div class="a" style="left:${c*550}px;top:0;width:520px;will-change:transform"></div>`,q);
+    const l=Array.from({length:10},(_,i)=>MUR[(c*5+i)%MUR.length]);
+    k.innerHTML=l.map((n,i)=>`<img src="ph/m_${n}.jpg" style="position:absolute;top:${i*370-420}px;width:520px;height:340px;border-radius:22px">`).join('');
+    borne(t0-1,t1+1,t=>{k.style.transform=`translateY(${(c%2?-1:1)*(t-t0)*46-(c%2?0:260)}px)`})}
+  return w}
+
+/* cylindre de photos vu de l'intérieur */
+function cylindre(p,t0,t1,o={}){const {v=6,tilt=-7,op=1}=o,R=1400,C=16;
+  const w=el(`<div class="a" style="inset:0;perspective:1150px;opacity:${op}"><div class="a d3" style="left:540px;top:960px;width:0;height:0"></div></div>`,p),q=w.firstElementChild,l=[];
+  for(let r=0;r<7;r++)for(let c=0;c<C;c++)l.push([el(`<img src="ph/m_${MUR[(r*7+c*3)%MUR.length]}.jpg" style="position:absolute;left:-260px;top:-170px;width:520px;height:340px;border-radius:22px;backface-visibility:hidden">`,q),r,c]);
+  borne(t0-1,t1+1,t=>{q.style.transform=`translateZ(${860-1900*(1-eo((t-t0+.4)/2.2))}px) rotateX(${tilt}deg)`;
+    for(const [i,r,c] of l){const a=((c*360/C+(r%2?-1:1)*(t-t0)*v+r*11+540)%360+360)%360-180,on=Math.abs(a)<104;i.style.display=on?'':'none';if(on)i.style.transform=`rotateY(${a}deg) translate3d(0,${(r-3)*368}px,${-R}px)`}});
+  return w}
+/* confettis déterministes : salves [instant, …] tirées des deux côtés */
+function confettis(cv,salves,fin,graine=7){const g=alea(graine),cf=$(cv).getContext('2d'),P=[],t0=salves[0];
+  salves.forEach(d=>{for(let i=0;i<130;i++){const c=g()<.5;P.push({t0:d+g()*.25,x:c?-20:1100,y:1240+g()*320,vx:(c?1:-1)*(200+g()*760),vy:-(900+g()*1500),c:[J,T,B,W,'#ff7a59'][g()*5|0],w:14+g()*14,h:8+g()*10,r:g()*6,vr:(g()-.5)*16})}});
+  salves.forEach(d=>{vif(d,d+1.3);vif(d+1.3,d+4.6,4)});
+  borne(t0-.4,fin,t=>{cf.clearRect(0,0,1080,1920);for(const p of P){const a=t-p.t0;if(a<0||a>4.6)continue;const k=1.35,e=(1-Math.exp(-k*a))/k,x=p.x+p.vx*e,y=p.y+p.vy*e+330*(a-e)/k*1.4;if(y>1960)continue;cf.save();cf.translate(x+22*Math.sin(a*4+p.r),y);cf.rotate(p.r+p.vr*a);cf.scale(1,Math.cos(a*9+p.r));cf.globalAlpha=lim((4.6-a)/.8);cf.fillStyle=p.c;cf.fillRect(-p.w/2,-p.h/2,p.w,p.h);cf.restore()}})}
+
+/* =====================================================  0 · OUVERTURE  (0–8) */
+{const s=scene('s0',0,8,`
+  <div class="a" id="pt" style="left:510px;top:930px;width:60px;height:60px;border-radius:50%;background:${J}"></div><div class="a" id="pt2" style="left:510px;top:930px;width:60px;height:60px;border-radius:50%;background:${N}"></div>
+  <img class="a" id="lg0" src="../img/logo_blanc.png" style="left:200px;top:400px;width:680px">
+  <div class="a h" id="t0a" style="left:0;width:1080px;top:868px;text-align:center;font-size:190px">Mandat<br><span class="j" style="font-size:1.75em;line-height:.92">2026</span></div>
+  <div class="a p" id="t0b" style="left:0;width:1080px;top:1420px;text-align:center;font-size:56px">Une année au service des étudiants</div>`);
+ const r=anneaux(s,{r0:120,g:104,w:56,n:10,v:16});s.prepend(r);
+ onde(r,.9,{s:.2,d:1.7,e:'power3.out',fin:8.6});
+ // tunnel : les photos du mandat jaillissent du cœur des cercles
+ const tu=el(`<div class="a" style="inset:0;perspective:760px"><div class="a d3" style="left:540px;top:960px;width:0;height:0"></div></div>`,s);s.insertBefore(tu,$('#pt'));
+ const gt=alea(11),ph=Array.from({length:30},(_,i)=>{const a=i*2.399+.4,k=560+gt()*300;return {e:el(`<img src="ph/m_${MUR[i%MUR.length]}.jpg" style="position:absolute;left:-260px;top:-170px;width:520px;height:340px;border-radius:24px">`,tu.firstElementChild),x:Math.cos(a)*k*.86,y:Math.sin(a)*k*1.4,z:-1500-i*300,a:-Math.cos(a)*26,b:Math.sin(a)*18}});
+ borne(0,4.2,t=>{const u=lim((t-.9)/2.7),d=11200*u**2;for(const p of ph){const z=p.z+d,o=lim((z+4600)/1500)*lim((520-z)/140);p.e.style.display=o>0&&t<3.8?'':'none';p.e.style.opacity=o;p.e.style.transform=`translate3d(${p.x}px,${p.y}px,${z}px) rotateY(${p.a}deg) rotateX(${p.b}deg)`}});
+ [0,.22,1,1.22,2,2.22].forEach(t=>tl.fromTo('#pt',{scale:t%1?1.5:2.1},{scale:1,duration:.2,ease:'power2.out',immediateRender:t===0},t));
+ tl.to(r.gs,{scale:3.1,opacity:0,duration:1.15,ease:'power3.in',stagger:-.035},2.75);
+ tl.to('#pt',{scale:60,duration:.8,ease:'power4.in'},2.9);tl.fromTo('#pt2',{scale:0},{scale:60,duration:.75,ease:'power3.in'},3.3);
+ tl.fromTo('#lg0',{scale:.5,autoAlpha:0},{scale:1,autoAlpha:1,duration:1,ease:'back.out(1.6)'},4);
+ entre('#t0a',4.4,{l:1});entre('#t0b',5.05);
+ tl.to(['#lg0','#t0a','#t0b'],{y:-60,duration:3.4,ease:'none'},4.9);
+}
+/* =====================================================  1 · LA JEUNE CHAMBRE INTERNATIONALE  (8–18) */
+{const s=scene('g1',8,18,`<canvas id="gl" width="1080" height="1920"></canvas>
+  <div class="a k te" id="tgk" style="left:82px;top:200px">Jeune Chambre Internationale</div>
+  <div class="a h" id="tga" style="left:76px;top:262px;width:960px;font-size:108px">Un réseau mondial de jeunes <span class="j">leaders.</span></div>
+  <div class="a p" id="tgb" style="left:82px;top:560px;width:960px;font-size:58px">Se former pour créer<br>un changement positif.</div>
+  ${[['1915','les débuts, à<br>Saint-Louis (États-Unis)'],['18–40','ans : l’âge des membres'],['+120','pays et territoires']].map((f,i)=>`<div class="a h j" id="fa${i}" style="left:76px;top:${270+i*160}px;font-size:136px;white-space:nowrap">${f[0]}</div><div class="a" style="left:528px;top:${270+i*160}px;width:530px;height:142px;display:flex;align-items:center"><div class="p" id="fb${i}" style="font-size:44px;line-height:1.2">${f[1]}</div></div>`).join('')}
+  <div class="a h" id="tgc" style="left:0;width:1080px;top:1420px;text-align:center;font-size:132px;filter:drop-shadow(0 0 14px ${N}) drop-shadow(0 0 14px ${N})">Au Mali,<br>sur un campus…</div>`,{x:50,y:66,cols:[J,B]});
+ const r=anneaux(s,{x:540,y:1290,r0:450,g:32,w:17,n:3,v:12});s.prepend(r);onde(r,8.3,{fin:18.6,s:.12});
+ tl.to(r.gs,{scale:3.4,opacity:0,duration:1.1,ease:'power3.in',stagger:-.05},15);
+ entre('#tgk',8.4);entre('#tga',8.5);entre('#tgb',9,{s:.025});['#tga','#tgb'].forEach(q=>sort(q,11.7));
+ [0,1,2].forEach(i=>{entre('#fa'+i,12.25+i*.4,{l:1});entre('#fb'+i,12.4+i*.4,{s:.03})});
+ ['#tgk','#fa0','#fb0','#fa1','#fb1','#fa2','#fb2'].forEach(q=>sort(q,15.1));entre('#tgc',15.85,{s:.07});
+ // globe : il tourne, puis plonge sur le Mali jusqu'à Kabala
+ const c=$('#gl').getContext('2d'),pr=d3.geoOrthographic().precision(.4).clipAngle(90),gp=d3.geoPath(pr,c),gr=d3.geoGraticule10(),mx=(a,b,u)=>a+(b-a)*u,KB=[-7.97,12.55];
+ vif(7.4,9.2);vif(14.7,17.2);
+ borne(7.3,18.8,t=>{const e=eo((t-7.6)/1.4),u=eio((t-14.8)/2.2),q=lim((t-7.6)/7.6),R=mx(430*(.35+.65*e),2500,u**1.6),x=540,y=mx(1290,880,u);
+   pr.scale(R).translate([x,y]).rotate([mx(8+300*(1-(1-(1-q)**1.6))-0,7.97,u),mx(-14,-12.55,u)]);c.clearRect(0,0,1080,1920);
+   const P=(o,f,st,w)=>{c.beginPath();gp(o);if(f){c.fillStyle=f;c.fill()}if(st){c.strokeStyle=st;c.lineWidth=w;c.stroke()}};
+   const g=c.createRadialGradient(x-R*.35,y-R*.4,R*.1,x,y,R);g.addColorStop(0,'#2a5cab');g.addColorStop(1,'#122450');
+   P({type:'Sphere'},g);P(gr,null,'rgba(255,255,255,.10)',1.5);P(MONDE.terre,T);P(MONDE.bords,null,'rgba(11,9,32,.35)',1+2*u);
+   P(MONDE.mali,J,N,1+3*u);
+   if(t>16){const k=pr(KB),a=eo((t-16)/.5),o=((t-16)*.8)%1;[0,.33,.66].forEach((d,i)=>{const z=(o+d)%1;c.beginPath();c.arc(k[0],k[1],20+150*z,0,7);c.strokeStyle=[B,M,N][i];c.globalAlpha=(1-z)*a;c.lineWidth=12;c.stroke()});c.globalAlpha=1;c.beginPath();c.arc(k[0],k[1],24*a,0,7);c.fillStyle=N;c.fill();c.beginPath();c.arc(k[0],k[1],11*a,0,7);c.fillStyle=W;c.fill();c.globalAlpha=a;c.fillStyle=N;c.beginPath();c.roundRect(k[0]+52,k[1]-48,276,96,48);c.fill();c.fillStyle=W;c.font='800 62px PJ';c.fillText('Kabala',k[0]+90,k[1]+22);c.globalAlpha=1}});
+}
+/* =====================================================  1 bis · NAISSANCE DE LA JCI U KABALA  (18–24) */
+{const s=scene('s1',18,24,`
+  <div class="a" style="inset:0;background:linear-gradient(180deg,rgba(0,153,217,0) 30%,${B} 47%)"></div>
+  <div class="a h j" id="t1b" style="left:76px;top:930px;font-size:166px;white-space:nowrap">4 mai 2024</div>
+  <div class="a h" id="t1c" style="left:80px;top:1124px;width:960px;font-size:98px">Naissance de la<br>JCI Universitaire<br>Kabala</div>
+  <div class="a h j" id="t1e" style="left:68px;top:1452px;font-size:240px;white-space:nowrap"><span id="t1n">51</span><span style="font-size:.42em;vertical-align:1.02em;letter-spacing:0">e</span></div>
+  <div class="a h" id="t1f" style="left:410px;top:1500px;width:640px;font-size:78px;line-height:1.12">organisation<br>de la JCI Mali</div>
+  <div class="a p" id="t1d" style="left:82px;top:1744px;font-size:51px;white-space:nowrap">Des étudiants qui choisissent d’agir</div>`,{bg:B,x:50,y:46,cols:[J,T]});
+ const m=mur(s,18,24,{x:-250,cols:3,rz:-8,rx:14});s.prepend(m);
+ tl.fromTo(m,{x:500,opacity:0},{x:0,opacity:1,duration:1.3,ease:'expo.out'},18);
+ entre('#t1b',18.2,{l:1});entre('#t1c',18.7);
+ tl.fromTo('#t1e',{autoAlpha:0,scale:.2,rotation:-14,transformOrigin:'40% 55%'},{autoAlpha:1,scale:1,rotation:0,duration:.9,ease:'back.out(1.9)'},19.6);entre('#t1f',20.35);entre('#t1d',20.8,{s:.04});vif(19.6,20.4);
+ borne(18,25,t=>{$('#t1n').textContent=Math.max(1,Math.round(51*eo((t-19.65)/1)))});
+}
+/* =====================================================  1 ter · LES ANCIENS PRÉSIDENTS  (24–30) */
+{const pz=[['2024','Sita DIARRA','1<span style="font-size:.7em;text-transform:none">re</span> présidente','Kabala brillera !',T,'../img/p_2024.webp'],['2025','Dianégué Bakary DEMBÉLÉ','2<span style="font-size:.7em;text-transform:none">e</span> président','L’excellence est notre objectif !',J,'ph/president_2025.jpg']];
+ const s=scene('anciens',24,30,`<div class="a h ma" id="tpa" style="left:0;width:1080px;top:150px;text-align:center;font-size:106px">Ils ont ouvert la voie</div>
+  ${pz.map((q,i)=>`<div class="a" id="pb${i}" style="left:${i?576:44}px;top:${356+i*750}px;width:450px;height:680px;border-radius:210px 210px 28px 28px;background:${q[4]}"></div>
+   <div class="a" id="pc${i}" style="left:${i?546:76}px;top:${322+i*750}px;width:450px;height:680px;border-radius:210px 210px 28px 28px;overflow:hidden;background:#b5b5b8"><img src="${q[5]}" style="position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 10%"></div>
+   <div class="a h" id="pd${i}" style="left:${i?66:572}px;top:${430+i*730}px;font-size:172px;color:${i?M:B}">${q[0]}</div>
+   <div class="a k ni" id="pe${i}" style="left:${i?74:580}px;top:${640+i*730}px;font-size:32px;white-space:nowrap">${q[2]}</div>
+   <div class="a h ni" id="pf${i}" style="left:${i?72:578}px;top:${700+i*722}px;width:450px;font-size:68px;line-height:${i?1.2:1.08}">${q[1]}</div>
+   <div class="a p ma" id="pg${i}" style="left:${i?74:580}px;top:${i?1694:806}px;width:440px;font-size:44px;font-weight:700">« ${q[3]} »</div>`).join('')}`,{bg:W,tr:'cube'});
+ entre('#tpa',24.3);
+ pz.forEach((q,i)=>{const t=24.3+i*1.05,A='round 210px 210px 28px 28px';tl.fromTo('#pb'+i,{y:900},{y:0,duration:.9,ease:'expo.out'},t);tl.fromTo('#pc'+i,{clipPath:`inset(100% 0% 0% 0% ${A})`},{clipPath:`inset(0% 0% 0% 0% ${A})`,duration:.95,ease:'expo.inOut'},t+.1);tl.fromTo(`#pc${i} img`,{scale:1.3,transformOrigin:'50% 30%'},{scale:1.02,duration:5.5,ease:'power2.out'},t+.1);
+  entre('#pd'+i,t+.5,{l:1});entre('#pe'+i,t+.75);entre('#pf'+i,t+.85);entre('#pg'+i,t+1.2)});
+}
+O=14;
+/* =====================================================  2 · PRÉSIDENT 2026  (16–22) */
+{const s=scene('s2',16,22,`
+  ${img('../g/ag2/010.webp',box(150,230,780,780)+'border-radius:50%','77% 50%','c','p2')}
+  <div class="a k te" id="t2k" style="left:0;width:1080px;text-align:center;top:1160px">Président 2026</div>
+  <div class="a h" id="t2a" style="left:0;top:1220px;width:1080px;text-align:center;font-size:166px">Alassane<br>DIALLO</div>
+  <div class="a" id="l2" style="left:450px;top:1590px;width:180px;height:12px;border-radius:6px;background:${J}"></div>
+  <div class="a p" id="t2b" style="left:90px;top:1632px;width:900px;text-align:center;font-size:54px;font-weight:700">Un cap : faire de U Kabala une <span class="j">référence</span> et un modèle d’efficacité.</div>`,{x:50,y:32,cols:[J,B]});
+ const r=anneaux(s,{x:540,y:620,r0:420,g:38,w:20,n:3,v:14});s.prepend(r);onde(r,16.2,{fin:22.8});
+ tl.fromTo('#p2',{scale:0},{scale:1,duration:1.1,ease:'back.out(1.3)'},16.1);tl.fromTo('#p2 img',{scale:1.42,transformOrigin:'50% 0%'},{scale:1.24,duration:6,ease:'none'},16);
+ entre('#t2k',16.6);entre('#t2a',16.8);tl.fromTo('#l2',{scaleX:0,transformOrigin:'50% 50%'},{scaleX:1,duration:.7,ease:'expo.out'},17.3);entre('#t2b',17.4,{s:.035});
+}
+/* =====================================================  3 · 1 SOURIRE = 1 ESPOIR  (22–40) */
+{const s=scene('s3',22,40,`
+  <div class="a k ma" id="t3k" style="left:0;width:1080px;top:430px;text-align:center">Action solidaire</div>
+  <div class="a h ni" id="t3a" style="left:0;width:1080px;text-align:center;top:620px;font-size:210px;white-space:nowrap">1 sourire</div>
+  <div class="a h ni" id="t3b" style="left:0;width:1080px;text-align:center;top:1070px;font-size:210px;white-space:nowrap">1 espoir</div>
+  <div class="a" id="eg" style="left:470px;top:880px;width:140px;height:140px"><i class="a" style="left:0;top:24px;width:140px;height:32px;border-radius:16px;background:${M}"></i><i class="a" style="left:0;top:84px;width:140px;height:32px;border-radius:16px;background:${M}"></i></div>
+  <svg class="a" style="left:0;top:0" width="1080" height="1920"><path id="sr" d="M220 1030 Q540 1390 860 1030" fill="none" stroke="${M}" stroke-width="46" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/></svg>
+  ${img('aid5','','50% 60%','f','f3a')}${img('aid4','','50% 45%','f','f3b')}${img('aid1','','50% 40%','f','f3c')}${haut('f3d','aid2',1330)}
+  <div class="vo" id="v3"></div>
+  <div class="a k j" id="t3c" style="left:76px;top:1290px;filter:drop-shadow(0 0 7px ${N}) drop-shadow(0 0 7px ${N})">Mars 2026 · Aïd el-Fitr</div>
+  <div class="a h" id="t3d" style="left:72px;top:1356px;width:970px;font-size:98px">Des étudiants restés<br>au campus, loin<br>de leur famille.</div>
+  <div class="a h" id="t3e" style="left:72px;top:1390px;width:970px;font-size:116px">Un repas préparé,<br><span class="j">servi, partagé.</span></div>
+  <div class="a h" id="t3f" style="left:72px;top:1400px;width:980px;font-size:116px">1 sourire <span class="j">=</span> 1 espoir</div>
+  <div class="a p" id="t3g" style="left:80px;top:1548px;width:920px;font-size:50px">Repas de fraternité, avec le CENOU · campus universitaire de Kabala</div>`,{bg:J,x:50,y:52,cols:[M,B]});
+ entre('#t3k',22.3);entre('#t3a',22.4,{l:1});entre('#t3b',22.9,{l:1});
+ tl.fromTo('#eg',{scale:0},{scale:1,duration:.6,ease:'back.out(2)'},22.8);
+ tl.to('#t3a',{x:-1100,duration:.7,ease:'expo.in'},24.6);tl.to('#t3b',{x:1100,duration:.7,ease:'expo.in'},24.6);tl.to('#t3k',{y:-300,duration:.6,ease:'expo.in'},24.6);
+ tl.to('#eg',{rotation:90,scaleX:1.15,scaleY:2.4,y:-130,duration:.75,ease:'back.inOut(1.4)'},24.9);
+ tl.to('#sr',{strokeDashoffset:0,duration:.75,ease:'power2.inOut'},25.1);
+ pano('#f3a',26,3.4,.03,.52,50,55);pano('#f3b',28.6,3.6,.74,.26,30,50);pano('#f3c',31.4,3.9,.3,.74,70,50);pano('#f3d',34.6,6.9,.03,.97,50,36);
+ tl.fromTo('#v3',{opacity:0},{opacity:1,duration:.8},26.4);
+ entre('#t3c',26.7);entre('#t3d',26.9,{s:.05});sort('#t3c',31.2);sort('#t3d',31.2);
+ entre('#t3e',31.9);sort('#t3e',34.4);entre('#t3f',35.3,{l:1});entre('#t3g',35.8,{s:.04});
+}
+/* =====================================================  4 · SAFE PLUS  (40–54) */
+const ic={
+ m:`<svg viewBox="0 0 68 68"><path d="M10 27v14h11l19 13V14L21 27z" fill="${N}"/><path d="M48 24q9 10 0 20M54 16q16 18 0 36" stroke="${N}" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`,
+ c:`<svg viewBox="0 0 68 68"><path d="M26 8h16v18h18v16H42v18H26V42H8V26h18z" fill="${N}"/></svg>`,
+ p:`<svg viewBox="0 0 68 68"><circle cx="13" cy="30" r="8" fill="${N}"/><path d="M24 34h20l12 14M34 34l-4 14M44 34l16-2" stroke="${N}" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+ e:`<svg viewBox="0 0 68 68"><rect x="22" y="22" width="24" height="40" rx="8" fill="${N}"/><path d="M34 22v-9M34 13h18M34 13q-18 0-18 20" stroke="${N}" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`};
+{const act=[['m','Sensibiliser les étudiants',B],['c','Premiers gestes de secours',J],['p','Position latérale de sécurité',T],['e','Usage des extincteurs',W]];
+ const s=scene('s4',40,54,`
+  <svg class="a" id="rt" width="1080" height="1920" style="left:0;top:0"><defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#11102c"/><stop offset="1" stop-color="#2b2a47"/></linearGradient></defs>
+   <polygon points="480,1080 600,1080 1290,1920 -210,1920" fill="url(#gr)"/><polygon points="480,1080 473,1080 -290,1920 -180,1920" fill="${W}"/><polygon points="600,1080 607,1080 1370,1920 1260,1920" fill="${W}"/><g id="tr"></g></svg>
+  <div class="a h" id="t4a" style="left:0;width:1080px;top:210px;text-align:center;font-size:318px;line-height:1;white-space:nowrap">SAFE<br>PLUS</div>
+  <svg class="a" id="cx" viewBox="0 0 100 100" style="left:922px;top:150px;width:120px"><path d="M36 4h28v32h32v28H64v32H36V64H4V36h32z" fill="${J}"/></svg>
+  <div class="a p" id="t4b" style="left:0;width:1080px;top:916px;text-align:center;font-size:62px;font-weight:700">La sécurité routière au campus</div>
+  <div class="a" id="n4" style="inset:0">
+   <div class="a k te" id="t4k" style="left:0;width:1080px;top:180px;text-align:center">Au Mali en 2025,<br>selon le gouvernement</div>
+   <div class="a h" id="c4a" style="left:0;width:1080px;top:296px;text-align:center;font-size:280px">0</div><div class="a p" id="l4a" style="left:0;width:1080px;top:590px;text-align:center;font-size:62px">accidents de la route</div>
+   <div class="a h j" id="c4b" style="left:0;width:1080px;top:690px;text-align:center;font-size:280px">0</div><div class="a p" id="l4b" style="left:0;width:1080px;top:984px;text-align:center;font-size:62px">vies perdues</div></div>
+  <div class="a k j" id="t4c" style="left:0;width:1080px;top:190px;text-align:center">Nous avons choisi d’agir</div>
+  ${act.map((a,i)=>`<div class="pil" id="a4${i}" style="left:80px;top:${290+i*168}px;width:920px;height:138px;border-radius:70px;font-size:54px;padding-left:36px;background:${a[2]};color:${N}">${ic[a[0]]}${a[1]}</div>`).join('')}
+  ${img('f_secours_photo',box(64,130,952,870)+'border:8px solid #fff;','50% 88%','c','p4a')}
+  ${img('f_secours_groupe',box(64,1024,520,350)+'border:8px solid #fff;','50% 42%','c','p4c')}${img('f_secours_ext',box(610,1024,406,350)+'border:8px solid #fff;','50% 0%','c','p4d')}
+  <div class="a k te" id="t4f" style="left:72px;top:1406px;font-size:44px">28 novembre 2026</div>
+  <div class="a h j" id="t4d" style="left:56px;top:1450px;font-size:290px">27</div>
+  <div class="a h" id="t4e" style="left:446px;top:1484px;width:590px;font-size:68px;line-height:1.12">participants formés aux gestes qui sauvent</div>
+  <div class="a" id="p4b" style="${box(64,1762,952,116)}border-radius:28px;background:${M};overflow:hidden"><svg class="a" viewBox="0 0 952 116" style="left:0;top:0;width:952px;height:116px"><path id="ecg" d="M0 62H150l14-16 16 32 22-58 24 78 18-36h92l16-12 16 12H520l14-16 16 32 22-58 24 78 18-36h92l16-12 16 12H952" fill="none" stroke="${J}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/></svg></div>`,{tr:'volets'});
+ // marquage au sol qui défile
+ const tr=$('#tr');const ds=Array.from({length:9},()=>{const p=document.createElementNS(NS,'polygon');p.setAttribute('fill',J);tr.append(p);return p});
+ borne(39,55,t=>{ds.forEach((p,i)=>{const z0=((i-t*2.4)%9+9)%9+1,z1=z0+.5,y=z=>1080+840/z,w=z=>19/z;
+   p.setAttribute('points',`${540-w(z0)},${y(z0)} ${540+w(z0)},${y(z0)} ${540+w(z1)},${y(z1)} ${540-w(z1)},${y(z1)}`)})});
+ entre('#t4a',40.3,{l:1});tl.fromTo('#cx',{scale:0,rotation:-180},{scale:1,rotation:0,duration:.8,ease:'back.out(2)'},41);
+ entre('#t4b',40.8);sort('#t4a',43);sort('#t4b',43);tl.to('#cx',{scale:0,rotation:90,duration:.4,ease:'back.in(2)'},43);
+ entre('#t4k',43.5);entre('#l4a',44);entre('#l4b',44.8);
+ tl.fromTo('#c4a',{autoAlpha:0,scale:.6},{autoAlpha:1,scale:1,duration:.5,ease:'back.out(1.6)'},43.6);tl.fromTo('#c4b',{autoAlpha:0,scale:.6},{autoAlpha:1,scale:1,duration:.5,ease:'back.out(1.6)'},44.4);
+ borne(43,48,t=>{$('#c4a').textContent=esp(7691*eo((t-43.6)/1.6));$('#c4b').textContent=esp(648*eo((t-44.4)/1.6))});
+ tl.to('#n4',{autoAlpha:0,y:-80,duration:.4,ease:'power3.in'},46.6);
+ entre('#t4c',47);act.forEach((a,i)=>tl.fromTo('#a4'+i,{x:i%2?1100:-1100},{x:0,duration:.9,ease:'expo.out'},47.2+i*.25));
+ act.forEach((a,i)=>tl.to('#a4'+i,{x:i%2?1200:-1200,duration:.5,ease:'expo.in'},49.7));sort('#t4c',49.7);
+ tl.to('#rt',{opacity:0,duration:.5},49.8);carte('#p4a',49.95,'bas',4.4,1.08);carte('#p4c',50.05,'droite',4.3,1.06);carte('#p4d',50.2,'haut',4.2,1.06);vif(50.2,51.4);tl.fromTo('#p4b',{clipPath:BORD.gauche},{clipPath:'inset(0% 0% 0% 0% round 28px)',duration:.9,ease:'expo.inOut'},50.3);
+ borne(50,55,t=>{const u=(t-50.7)/1.1;$('#ecg').setAttribute('stroke-dashoffset',u<0?1:1-u%2)});
+ entre('#t4f',50.25);entre('#t4d',50.3,{l:1});entre('#t4e',50.45);
+}
+/* =====================================================  5 · LE SOCLE : 18 FORMATIONS, 18 BLOCS  (68–71) */
+O=0;
+// quatre formations en ligne n'ont pas d'affiche dans les bulletins : une illustration animée par thème
+const ILL={
+ admin:`<svg viewBox="0 0 884 540" preserveAspectRatio="xMidYMid slice"><rect width="884" height="540" fill="${J}"/><circle cx="442" cy="270" r="330" fill="#fff" opacity=".16"/><circle cx="442" cy="270" r="232" fill="#fff" opacity=".2"/>
+  <rect x="286" y="66" width="290" height="392" rx="20" fill="#fff" opacity=".6" transform="rotate(-10 431 262)"/><g transform="rotate(3 442 270)"><rect x="296" y="60" width="292" height="400" rx="20" fill="#fff"/><rect x="334" y="102" width="130" height="30" rx="8" fill="${M}"/>${[0,1,2,3,4].map(i=>`<path class="ia" d="M334 ${176+i*50}h${[214,190,214,160,120][i]}" stroke="#a9b8d8" stroke-width="16" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1.2"/>`).join('')}</g>
+  <circle cx="610" cy="396" r="86" fill="${N}"/><path class="ic" d="M570 398l28 28 54-58" fill="none" stroke="${J}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1.2"/></svg>`,
+ digital:`<svg viewBox="0 0 884 540" preserveAspectRatio="xMidYMid slice"><rect width="884" height="540" fill="${B}"/><circle cx="442" cy="270" r="330" fill="#fff" opacity=".1"/>
+  ${[[150,130],[734,130],[150,410],[734,410]].map(q=>`<path class="id" d="M${q[0]} ${q[1]}L442 262" stroke="#fff" stroke-width="7" stroke-dasharray="4 20" stroke-linecap="round" opacity=".85"/>`).join('')}
+  <rect x="262" y="118" width="360" height="236" rx="22" fill="${N}"/><rect x="280" y="136" width="324" height="200" rx="8" fill="#fff"/>${[[J,362,186],[T,522,186],[M,362,286],['#ff7a59',522,286]].map(q=>`<rect x="${q[1]-74}" y="${q[2]-44}" width="148" height="88" rx="10" fill="${q[0]}" opacity=".28"/><circle cx="${q[1]}" cy="${q[2]-12}" r="17" fill="${q[0]}"/><path d="M${q[1]-32} ${q[2]+40}a32 30 0 0 1 64 0z" fill="${q[0]}"/>`).join('')}<path d="M210 354h464l-34 40H244z" fill="${N}"/>
+  ${[[150,130,J,'<path d="M-30-22h60a10 10 0 0 1 10 10v26a10 10 0 0 1-10 10H-4l-18 16v-16h-8a10 10 0 0 1-10-10v-26a10 10 0 0 1 10-10z"/>'],[734,130,W,'<path d="M-24 22h46a19 19 0 0 0 3-38 28 28 0 0 0-52-6A22 22 0 0 0-24 22z"/>'],[150,410,W,'<rect x="-32" y="-26" width="64" height="58" rx="8"/><path d="M-32-6h64M-16-38v18M16-38v18" stroke-linecap="round"/>'],[734,410,J,'<path d="M-36 26v-52h26l10 12h36v40z"/>']].map(q=>`<g class="ib" data-x="${q[0]}" data-y="${q[1]}" transform="translate(${q[0]} ${q[1]})"><circle r="70" fill="${q[2]}"/><g fill="none" stroke="${N}" stroke-width="8" stroke-linejoin="round">${q[3]}</g></g>`).join('')}</svg>`,
+ emotion:`<svg viewBox="0 0 884 540" preserveAspectRatio="xMidYMid slice"><rect width="884" height="540" fill="${T}"/><circle cx="442" cy="250" r="330" fill="#fff" opacity=".14"/><circle cx="442" cy="250" r="236" fill="#fff" opacity=".18"/>
+  <g transform="translate(44 40) scale(.9)">${Array.from({length:9},(_,i)=>{const a=(-90+(i-4)*31)*Math.PI/180;return `<path class="ir" d="M${442+214*Math.cos(a)} ${240+214*Math.sin(a)}L${442+262*Math.cos(a)} ${240+262*Math.sin(a)}" stroke="${J}" stroke-width="18" stroke-linecap="round"/>`}).join('')}
+  <path d="M366 330h152l-18 62H384z" fill="#fff"/><circle cx="442" cy="236" r="162" fill="#fff"/><rect x="382" y="396" width="120" height="28" rx="14" fill="${N}"/><rect x="392" y="432" width="100" height="26" rx="13" fill="${N}"/><path d="M412 466h60l-14 22h-32z" fill="${N}"/>
+  <g class="ih" transform="translate(442 236)"><path d="M0 84C-112 14-86-78-32-72 -10-70 0-48 0-48S10-70 32-72C86-78 112 14 0 84z" fill="#ff5d73"/></g></g></svg>`,
+ leader:`<svg viewBox="0 0 884 540" preserveAspectRatio="xMidYMid slice"><rect width="884" height="540" fill="${M}"/><circle cx="706" cy="150" r="260" fill="#fff" opacity=".07"/><circle cx="706" cy="150" r="160" fill="#fff" opacity=".09"/>
+  ${[T,B,'#ff7a59',J].map((c,i)=>`<rect x="${110+i*166}" y="${444-i*88}" width="166" height="${110+i*88}" fill="${c}"/>`).join('')}
+  <path class="is" d="M-0-46l14 28 31 4-22 22 5 31-28-15-28 15 5-31-22-22 31-4z" transform="translate(808 110) scale(1.35)" fill="${J}"/>
+  <g class="ip" transform="translate(691 180)"><circle cy="-128" r="31" fill="#fff"/><path d="M-40 0v-46a40 40 0 0 1 80 0V0z" fill="#fff"/></g></svg>`};
+{const bl=[['f_semin'],['f_reseau_a','f_presenter'],['f_business_a','doni_groupe','coach_groupe'],['f_modules_a','f_canva','f_secours','fll_groupe'],['*admin','f_cisse','*digital','f_ba'],['*emotion','f_yattara','*leader','f_diop']],LB=226,HB=145,PB=196;
+ const s=scene('socle',68,71,`
+  <div class="a" style="inset:0;perspective:2300px;perspective-origin:50% 52%"><div class="a d3" id="sop" style="left:540px;top:1770px;width:0;height:0"></div></div>
+  <div class="a h" id="soa" style="left:0;width:1080px;top:140px;text-align:center;font-size:124px">La formation,</div>
+  <div class="a h j" id="sob" style="left:0;width:1080px;top:258px;text-align:center;font-size:186px;white-space:nowrap">notre socle</div>
+  <div class="a p" id="soc" style="left:0;width:1080px;top:506px;text-align:center;font-size:60px;font-weight:700"><span class="j">18 formations :</span><br>10 en présentiel, 8 en ligne</div>`,{bg:`radial-gradient(circle at 50% 66%,#2860b0,${N} 80%)`,x:20,y:88,cols:[J,B]});
+ const r=anneaux(s,{x:540,y:1420,r0:300,g:96,w:34,n:8,v:6,op:.13});s.prepend(r);onde(r,68,{fin:71.8});
+ const p=$('#sop'),L=[];
+ [5,4,3,2,1,0].forEach(l=>bl[l].forEach((n,c)=>{const N0=bl[l].length,en=l>3,q=el(`<div class="a d3" style="left:0;top:0;width:0;height:0">
+   <div class="a" style="left:${-LB/2}px;top:${-HB}px;width:${LB}px;height:${HB}px;border-radius:7px;overflow:hidden;transform:translateZ(${PB/2}px);background:${N};border:4px solid ${en?J:W}">${n[0]==='*'?ILL[n.slice(1)].replace('<svg','<svg style="position:absolute;inset:0;width:100%;height:100%"'):`<img src="ph/k_${n}.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`}</div>
+   <div class="a" style="left:${-LB/2}px;top:${-HB-PB/2}px;width:${LB}px;height:${PB}px;border-radius:7px;transform:rotateX(90deg);background:${en?'#ffe27a':'#7fd0f3'}"></div>
+   ${[-1,1].map(g=>`<div class="a" style="left:${-PB/2}px;top:${-HB}px;width:${PB}px;height:${HB}px;border-radius:7px;transform:translateX(${g*LB/2}px) rotateY(${g*90}deg);background:${en?'#b78d00':'#0a5f94'}"></div>`).join('')}</div>`,p);
+   L.push({e:q,x:(c-(N0-1)/2)*(LB+6),y:-(5-l)*(HB+5),c:Math.abs(c-(N0-1)/2)})}));
+ const od=[1,3,0,2, 5,7,4,6, 9,11,8,10, 13,12,14, 16,15, 17],rg=[];od.forEach((b,k)=>rg[b]=k);
+ vif(67.4,69.35);
+ const vs=vie(67.2);borne(67,72,t=>{p.style.transform=`rotateX(-9deg) rotateY(${-27+27*eo((t-67.2)/4.4)+1.7*lim(vs(),0,9)}deg)`;
+  L.forEach((b,i)=>{const t0=67.3+rg[i]*.045,u=lim((t-t0)/.45),v=(t-t0-.45)/.26,w=(t-68.53-b.c*.03)/.34;let y=-1950*(1-u*u);if(v>0&&v<1)y-=4*18*v*(1-v);if(w>0&&w<1)y-=4*30*w*(1-w);
+   b.e.style.transform=`translate3d(${b.x}px,${b.y+y}px,0) rotateX(${(1-u)*34}deg) rotateZ(${(1-u)*(i%2?-14:14)}deg)`;b.e.style.display=t>t0?'':'none'})});
+ entre('#soa',67.75,{l:1,s:.022});
+ tl.fromTo('#sob',{scale:3,autoAlpha:0},{scale:1,autoAlpha:1,duration:.36,ease:'power3.in'},68.15);tl.fromTo('#sob',{y:0},{y:16,duration:.07,yoyo:true,repeat:1,ease:'power2.out',immediateRender:false},68.52);
+ entre('#soc',68.6,{s:.035,d:.55});
+}
+/* =====================================================  5 bis · SIX FORMATIONS EN PRÉSENTIEL, chacune avec son image  (71–87) */
+{const TF=[71,73.5,76.5,79,81.5,84],fd=[M,'#141236','#0b5f66',M,'#141236','#0b5f66'],cad='border:8px solid #fff;';
+ const date=(i,x,y,d)=>`<div class="a" id="fo${i}d" style="left:${x}px;top:${y}px;height:72px;padding:0 34px;border-radius:36px;background:${J};color:${N};font-weight:800;font-size:43px;line-height:69px;white-space:nowrap">${d}</div>`,
+  titre=(i,x,y,w,f,h)=>`<div class="a h" id="fo${i}t" style="left:${x}px;top:${y}px;width:${w}px;font-size:${f}px">${h}</div>`,
+  par=(i,x,y,n,r='')=>`<div class="a p te" id="fo${i}l" style="left:${x+2}px;top:${y}px;font-size:34px">Animée par</div><div class="a h" id="fo${i}f" style="left:${x}px;top:${y+46}px;font-size:54px;white-space:nowrap">${n}</div>${r?`<div class="a p" id="fo${i}r" style="left:${x+2}px;top:${y+114}px;font-size:38px;font-weight:700;color:#cfe3f8">${r}</div>`:''}`,
+  ico=d=>`<svg viewBox="0 0 68 68" style="width:92px;height:92px;flex:none" fill="none" stroke="${N}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+ const gn=alea(31),tx=q=>q[0]<900&&q[1]>962&&q[1]<1196||q[0]<790&&q[1]>1180||q[0]<430&&q[1]<990,nd=Array.from({length:90},()=>[60+gn()*980,884+gn()*460]).filter(q=>!tx(q)).slice(0,26),ln=[];nd.forEach((a,i)=>nd.forEach((b,j)=>{if(j>i&&Math.hypot(a[0]-b[0],a[1]-b[1])<250&&![.2,.35,.5,.65,.8].some(u=>tx([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u])))ln.push([a,b])}));
+ const st=[
+ // 1er février
+ `<svg class="a" id="fnet" viewBox="0 0 1080 1920" style="inset:0;width:1080px;height:1920px">${ln.map(q=>`<path d="M${q[0].map(Math.round)}L${q[1].map(Math.round)}" stroke="#fff" stroke-width="4" opacity=".2" pathLength="1" stroke-dasharray="1 1"/>`).join('')}${nd.map((q,i)=>`<circle cx="${Math.round(q[0])}" cy="${Math.round(q[1])}" r="13" fill="${[T,J,B][i%3]}" opacity=".75"/>`).join('')}</svg>
+  ${img('f_reseau_a',box(64,130,952,720)+cad,'50% 60%','c','fo0a')}${img('f_reseau_b',box(64,1376,952,440)+cad,'50% 62%','c','fo0b')}
+  ${date(0,68,892,'1<span style="font-size:.62em;vertical-align:.45em">er</span> février')}${titre(0,64,984,980,94,'Développer son réseau relationnel')}${par(0,68,1210,'Ahmedou AG MOHAMED')}`,
+ // 11 avril
+ `${date(1,68,130,'11 avril')}${titre(1,64,226,980,94,'Séminaire de partage d’expérience')}${img('f_semin',box(64,450,952,620)+cad,'50% 55%','c','fo1a')}
+  ${[[J,'Le commissaire<br>aux comptes','Asmaou CAMARA','','<path d="M14 8h28l12 12v40H14z"/><path d="M42 8v12h12M24 32h20M24 43h9"/><path d="M38 46l5 5 10-12"/>'],[T,'Protocole<br>et préséance','Cheick Tidiane COULIBALY','Deputy Président National','<path d="M34 8v52M20 60h28"/><path d="M12 20h44"/><path d="M12 20L4 40h16zM56 20l-8 20h16z"/>']].map((q,i)=>`<div class="a" id="fo1m${i}" style="left:64px;top:${1104+i*350}px;width:952px;height:322px;border-radius:32px;background:${q[0]};color:${N}"><div class="a" style="left:44px;top:46px">${ico(q[4])}</div><div class="a h" style="left:184px;top:36px;font-size:62px;line-height:1.06;white-space:nowrap">${q[1]}</div><div class="a" style="left:186px;top:${q[3]?186:200}px;font-weight:800;font-size:49px;letter-spacing:-.02em;white-space:nowrap">${q[2]}</div><div class="a" style="left:186px;top:248px;font-weight:700;font-size:37px;white-space:nowrap">${q[3]}</div></div>`).join('')}`,
+ // 16 mai
+ `${img('f_presenter',box(64,130,952,750)+cad,'50% 50%','c','fo2a')}
+  ${date(2,68,930,'16 mai')}${titre(2,62,1026,980,144,'JCI Presenter')}<div class="a h te" id="fo2s" style="left:68px;top:1196px;font-size:64px;white-space:nowrap">Oser prendre la parole</div>${par(2,68,1320,'Abdoulaye NIANGALY')}<div class="a" id="feq" style="left:68px;top:1560px;width:960px;height:230px"></div>`,
+ // 23 mai
+ `<svg class="a" viewBox="0 0 1080 1920" style="inset:0;width:1080px;height:1920px">${[0,1,2,3,4,5,6,7].map(i=>`<rect class="fba" x="${10+i*134}" y="${1560-i*190}" width="112" height="${460+i*190}" rx="14" fill="#fff" opacity=".07"/>`).join('')}</svg>
+  ${date(3,68,130,'23 mai')}${titre(3,62,226,980,104,'Transformer une idée en business')}
+  ${img('f_business_a',box(64,470,952,720)+cad,'50% 62%','c','fo3a')}<div class="a h j" id="fo3s" style="left:66px;top:1220px;font-size:57px;white-space:nowrap">Les clés d’un business plan réussi</div>${par(3,68,1318,'Yaya DIARRASSOUBA')}${img('f_business_b',box(64,1468,952,370)+cad,'50% 17%','c','fo3b')}`,
+ // 21 juin
+ `${img('coach_1',box(64,130,952,664)+cad,'50% 0%','c','fo4a')}${img('coach_2',box(64,818,464,300)+cad,'50% 70%','c','fo4b')}${img('coach_groupe',box(552,818,464,300)+cad,'50% 38%','c','fo4c')}
+  ${date(4,68,1160,'21 juin · Coaching')}${titre(4,62,1254,980,102,'Art oratoire, débat, maîtrise de cérémonie')}${par(4,68,1596,'Abdoulaye DIOP','Vice-Président National')}`,
+ // 19 juillet
+ `${date(5,68,130,'19 juillet')}${titre(5,62,224,980,128,'Les 3 modules<br>de base')}
+  ${['Connaissance du mouvement','Procédure parlementaire','Planification et gestion de projet'].map((m,i)=>`<div class="a" id="fo5m${i}" style="left:64px;top:${522+i*124}px;width:952px;height:106px;border-radius:53px;background:${[J,T,B][i]};color:${N};font-weight:800;font-size:47px;letter-spacing:-.02em;line-height:101px;padding-left:132px;white-space:nowrap"><i class="a" style="left:11px;top:11px;width:84px;height:84px;border-radius:50%;background:${N};color:#fff;font-style:normal;text-align:center;line-height:81px;font-size:50px">${i+1}</i>${m}</div>`).join('')}
+  ${par(5,68,916,'Youssouf BONCOUNGOU')}${img('f_modules_a',box(64,1066,952,470)+cad,'50% 74%','c','fo5a')}${img('f_modules_b',box(64,1562,390,280)+cad,'50% 30%','c','fo5b')}${img('form2',box(480,1562,536,280)+cad,'50% 56%','c','fo5c')}`];
+ const s=scene('presentiel',71,87,`<div class="a" id="fbg" style="inset:0"></div><div class="a" style="inset:0;perspective:1700px"><div class="a d3" id="fmo" style="inset:0">${st.map((h,i)=>`<div class="a fst" style="inset:0;transform:translateY(${-1350*i}px) rotateY(${64*i}deg) translateZ(1500px)">${h}</div>`).join('')}</div></div>`,{x:30,y:58,cols:[W,B]});
+ const r=anneaux(s,{x:540,y:960,r0:560,g:104,w:40,n:6,v:7,op:.11});s.insertBefore(r,$('#fbg').nextSibling);onde(r,71,{fin:87.8});
+ // la caméra monte en spirale d'une formation à l'autre
+ const fs=$$('.fst'),mel=gsap.utils.interpolate(fd),pos=t=>{let p=0;for(let i=1;i<6;i++)p+=doux((t-(TF[i]-.37))/.74);return p};
+ TF.slice(1).forEach(t=>vif(t-.4,t+.4));
+ const vf=TF.map(t=>vie(t)),dv=p=>{const i=Math.floor(p),f=p-i,q=j=>j<6?13*lim(vf[j](),0,7):0;return q(i)*(1-f)+q(i+1)*f};
+ borne(70,88,t=>{const p=pos(t),u=Math.sin(Math.PI*(p-Math.floor(p)));
+  $('#fmo').style.transform=`translateZ(${-1500-760*u+dv(p)}px) rotateZ(${2.4*u}deg) rotateX(${-7*u}deg) rotateY(${-64*p}deg) translateY(${1350*p}px)`;$('#fbg').style.background=`radial-gradient(circle at 50% 44%,${mel(p/5)},${N} 130%)`;
+  fs.forEach((e,i)=>{const o=lim((.82-Math.abs(i-p))/.36);e.style.display=o>0?'':'none';e.style.opacity=o})});
+ TF.forEach((t,i)=>{tl.fromTo(`#fo${i}d`,{autoAlpha:0,scale:.2,transformOrigin:'0 50%'},{autoAlpha:1,scale:1,duration:.5,ease:'back.out(1.7)'},t-.02);entre(`#fo${i}t`,t-.12,{s:.04,d:.65});
+  if($(`#fo${i}l`))entre(`#fo${i}l`,t+.14,{d:.6});if($(`#fo${i}f`))entre(`#fo${i}f`,t+.18,{s:.045,d:.6});if($(`#fo${i}r`))entre(`#fo${i}r`,t+.32,{s:.04,d:.55})});
+ const ca=(q,t,b,z=1.16)=>carte(q,t,b,3.6,z);
+ ca('#fo0a',70.7,'bas');ca('#fo0b',71,'droite');ca('#fo1a',72.7,'droite');ca('#fo2a',75.7,'gauche',1.04);ca('#fo3a',78.2,'droite');ca('#fo3b',78.45,'bas');ca('#fo4a',80.7,'haut');ca('#fo4b',80.85,'bas');ca('#fo4c',81,'bas');ca('#fo5a',83.2,'droite');ca('#fo5b',83.4,'bas');ca('#fo5c',83.55,'bas');
+ [0,1].forEach(i=>tl.fromTo('#fo1m'+i,{rotationX:-100,autoAlpha:0,transformOrigin:'50% 0%',transformPerspective:1500},{rotationX:0,autoAlpha:1,duration:.7,ease:'back.out(1.25)'},73.65+i*.2));
+ [0,1,2].forEach(i=>tl.fromTo('#fo5m'+i,{x:-1120},{x:0,duration:.75,ease:'expo.out'},84.1+i*.16));
+ entre('#fo2s',76.55,{s:.045,d:.55});entre('#fo3s',79.1,{s:.035,d:.55});
+ const lg=$$('#fnet path'),nn=$$('#fnet circle');borne(70.5,74,t=>{lg.forEach((e,i)=>e.setAttribute('stroke-dashoffset',1-eo((t-71-i*.02)/.9)));nn.forEach((e,i)=>e.setAttribute('r',13*eo((t-70.9-i*.03)/.6)+3*Math.sin(MT*5+i)*lim(t-71.5)))});
+ const eq=Array.from({length:32},(_,i)=>el(`<i class="a" style="left:${i*30}px;bottom:0;width:18px;border-radius:9px;background:${[T,J,B][i%3]}"></i>`,$('#feq')));borne(76,79.6,t=>eq.forEach((e,i)=>e.style.height=(22+190*Math.abs(Math.sin(MT*5.5+i*.8)*Math.cos(MT*2.3+i*.37)))*lim((t-76.7)*3)+'px'));
+ $$('.fba').forEach((e,i)=>tl.fromTo(e,{scaleY:0,transformOrigin:'50% 100%'},{scaleY:1,duration:.8,ease:'expo.out'},78.8+i*.07));
+}
+O=24;
+/* =====================================================  5 bis · FORMATION CANVA  (63–69) */
+{const ico=['<path d="M9 12V8h34v4M26 8v36M18 44h16"/>','<rect x="6" y="9" width="40" height="34" rx="6"/><circle cx="18" cy="20" r="4"/><path d="M8 38l12-11 8 7 7-8 10 11"/>','<circle cx="17" cy="33" r="11"/><rect x="24" y="6" width="22" height="22" rx="4"/>','<path d="M26 6a20 20 0 1 0 0 40c5 0 4-5 2-8-2-4 1-7 5-7h6c5 0 7-4 7-8C46 13 37 6 26 6z"/><circle cx="17" cy="22" r="2.5"/><circle cx="27" cy="15" r="2.5"/><circle cx="37" cy="21" r="2.5"/>','<path d="M26 34V8M15 18L26 7l11 11M8 34v10h36V34"/>'];
+ const txt=['Au sommet de','l’excellence !'],coeur=c=>`<svg viewBox="0 0 40 36" style="width:100%"><path d="M20 35C-6 17 2 0 12 1c5 0 8 5 8 5s3-5 8-5c10-1 18 16-8 34z" fill="${c}"/></svg>`;
+ const s=scene('canva',63,69,`<div class="a" style="left:-330px;top:1330px;width:760px;height:760px;border-radius:50%;background:${B};opacity:.35"></div>
+  <div class="a k j" id="cvk" style="left:72px;top:170px">26 septembre 2026</div>
+  <div class="a h" id="cva" style="left:64px;top:230px;width:980px;font-size:156px">De l’idée<br>au visuel</div>
+  <div class="a p" id="cvb" style="left:72px;top:574px;width:960px;font-size:53px;font-weight:700">Communiquer efficacement<br>avec Canva</div>
+  <div class="a p" id="cvc" style="left:72px;top:736px;width:960px;font-size:41px;color:#c9d6f5">Formation animée par<br>Koro Soumaïla BERETE</div>
+  <div class="a" style="left:32px;top:900px;width:0;height:0;transform:scale(.977);transform-origin:0 0"><div class="a d3" id="cw" style="left:0;top:0;width:1040px;height:880px">
+   <div class="a" style="inset:0;border-radius:32px;background:#e8ecf4;box-shadow:0 60px 120px rgba(0,0,0,.45)"></div>
+   <div class="a" style="left:0;top:0;width:1040px;height:84px;border-radius:32px 32px 0 0;transform:translateZ(1px);background:linear-gradient(90deg,${T},${B} 50%,#6a4be0)"><i class="a" style="left:34px;top:32px;width:20px;height:20px;border-radius:50%;background:#fff"></i><i class="a" style="left:66px;top:32px;width:20px;height:20px;border-radius:50%;background:#fff;opacity:.6"></i>
+    <div class="a def" style="left:122px;top:23px;font-weight:700;font-size:29px">Affiche JCI U Kabala</div><div class="a def" id="cpg" style="right:28px;top:16px;height:52px;padding:0 30px;border-radius:26px;background:#fff;color:${M};font-weight:700;font-size:27px;line-height:50px">Partager</div></div>
+   <div class="a" style="left:0;top:84px;width:104px;height:796px;border-radius:0 0 0 32px;transform:translateZ(1px);background:#0e1330"><i class="a" id="csa" style="left:12px;top:18px;width:80px;height:80px;border-radius:20px;background:${B}"></i>${ico.map((d,i)=>`<svg class="a" viewBox="0 0 52 52" style="left:26px;top:${32+i*110}px;width:52px" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`).join('')}</div>
+   ${[B,T,J,M,N].map((c,i)=>`<i class="a" style="left:896px;top:${206+i*92}px;width:66px;height:66px;border-radius:50%;background:${c};border:6px solid #fff;transform:translateZ(1px);box-shadow:0 6px 18px rgba(11,9,32,.25)"></i>`).join('')}
+   <i class="a" style="left:452px;top:828px;width:240px;height:8px;border-radius:4px;transform:translateZ(1px);background:#c3cbdc"></i><i class="a" style="left:560px;top:818px;width:28px;height:28px;border-radius:50%;transform:translateZ(2px);background:${M}"></i>
+   <div class="a" id="cp" style="left:312px;top:136px;width:520px;height:650px"><div class="a" id="cps" style="inset:0;border-radius:14px;box-shadow:0 50px 90px rgba(11,9,32,.55);opacity:.25"></div><div class="a" style="inset:0;border-radius:14px;background:#fff"></div>
+    <div class="a" id="cpf" style="inset:0;border-radius:14px;background:linear-gradient(160deg,${M},${N} 75%)"></div>
+    <div class="a" id="cpr" style="right:0;top:0;width:240px;height:240px;overflow:hidden;border-radius:0 14px 0 0"></div>
+    <img class="a" id="cpl" src="../img/logo_blanc.png" style="left:34px;top:28px;width:172px">
+    ${img('f_canva',box(34,152,452,290)+'border-radius:22px','50% 24%','c','cpp')}
+    <div class="a h def" id="cpt" style="left:36px;top:466px;font-size:62px;line-height:1.06">${txt.map((l,i)=>`<div${i?' class="j"':''}>${[...l].map(x=>`<span class="cl">${x===' '?'&nbsp;':x}</span>`).join('')}</div>`).join('')}</div>
+    <div class="a def" id="cpb" style="left:36px;top:602px;font-weight:700;font-size:25px;color:#c9d6f5;letter-spacing:.02em">JCI Universitaire Kabala</div>
+    <div class="a" id="cse" style="left:0;top:0;width:10px;height:10px;border:4px solid #8a6bff;border-radius:4px">${[[0,0],[1,0],[0,1],[1,1]].map(q=>`<i class="a" style="${q[0]?'right':'left'}:-12px;${q[1]?'bottom':'top'}:-12px;width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid #8a6bff"></i>`).join('')}</div></div>
+   ${Array.from({length:8},(_,i)=>`<div class="a co" style="left:${[270,836,312,884,240,846,300,900][i]}px;top:${[640,700,660,690,560,600,570,610][i]}px;width:${[70,56,84,60,54,74,58,66][i]}px">${coeur([J,T,'#ff5d73',B][i%4])}</div>`).join('')}
+   <div class="a" id="ccu" style="left:0;top:0;width:60px;height:60px"><svg viewBox="0 0 44 50" style="width:58px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))"><path d="M3 2l35 25-17 2-9 15z" fill="${N}" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/></svg><div class="a def" style="left:42px;top:50px;padding:6px 18px;border-radius:20px 20px 20px 6px;background:${J};color:${N};font-weight:800;font-size:24px;white-space:nowrap">U Kabala</div></div>
+  </div></div>`,{bg:`linear-gradient(160deg,${M},${N} 85%)`,x:50,y:64,cols:[J,T]});
+ const rc=anneaux($('#cpr'),{x:240,y:0,r0:66,g:34,w:17,n:4,v:22});onde(rc,65.1,{fin:70,d:.9,s:.08});
+ entre('#cvk',63.4);entre('#cva',63.5,{l:1});entre('#cvb',64.3);entre('#cvc',65.3,{s:.05});
+ tl.fromTo('#cw',{rotationY:-62,rotationX:16,x:1000,z:-500,transformPerspective:1900},{rotationY:-12,rotationX:4,x:0,z:0,duration:1.25,ease:'expo.out'},63);tl.to('#cw',{rotationY:3,rotationX:0,duration:3,ease:'sine.inOut'},64.25);tl.to('#cw',{rotationY:13,rotationX:3,duration:1.6,ease:'sine.inOut'},67.3);
+ // le curseur : déplacements et clics
+ const pas=[[63.7,64.15,929,607],[64.25,64.55,52,248],[64.72,65.25,572,431],[65.42,65.72,380,640],[66.62,66.85,470,752],[66.98,67.28,926,44],[67.6,68.1,884,690]];
+ tl.set('#cp',{z:3},62);tl.set('#ccu',{x:1060,y:930,z:70},62);pas.forEach(p=>tl.to('#ccu',{x:p[2],y:p[3],duration:p[1]-p[0],ease:'power2.inOut'},p[0]));
+ [0,1,2,3,4,5].forEach(i=>{const [,t,x,y]=pas[i];tl.to('#ccu',{scale:.78,transformOrigin:'0 0',duration:.07,yoyo:true,repeat:1},t);const c=el(`<i class="a" style="left:${x-50}px;top:${y-50}px;width:100px;height:100px;border-radius:50%;border:8px solid ${J}"></i>`,$('#cw'));tl.fromTo(c,{scale:0,opacity:0,z:40},{scale:1.25,opacity:1,duration:.22,ease:'power2.out'},t);tl.to(c,{opacity:0,scale:1.6,duration:.22},t+.22)});
+ tl.set('#csa',{y:330},63);tl.to('#csa',{y:110,duration:.3,ease:'back.out(1.6)'},64.55);tl.to('#csa',{y:0,duration:.3,ease:'back.out(1.6)'},65.72);
+ tl.fromTo('#cpf',{clipPath:'circle(0px at 100% 72%)'},{clipPath:'circle(900px at 100% 72%)',duration:.7,ease:'power2.out'},64.2);
+ tl.fromTo('#cpp',{autoAlpha:0},{autoAlpha:1,duration:.05},64.62);tl.fromTo('#cpp',{x:-520,y:-183,scale:.17,rotation:-8},{x:0,y:0,scale:.62,rotation:-5,duration:.55,ease:'power2.inOut'},64.7);tl.to('#cpp',{scale:1,rotation:0,duration:.6,ease:'back.out(1.9)'},65.28);
+ tl.fromTo('#cpl',{y:-60,autoAlpha:0},{y:0,autoAlpha:1,duration:.5,ease:'back.out(1.8)'},65.4);
+ const cl=$$('.cl');borne(62,70,t=>{const k=(t-65.8)/.031;cl.forEach((c,i)=>c.style.opacity=i<k?1:0)});
+ tl.fromTo('#cpb',{autoAlpha:0,scale:.3,transformOrigin:'0 50%'},{autoAlpha:1,scale:1,duration:.5,ease:'back.out(2.4)'},66.88);
+ const cs=(t,x,y,w,h)=>tl.to('#cse',{left:x-8,top:y-8,width:w+16,height:h+16,duration:.25,ease:'power3.out'},t);
+ tl.set('#cse',{autoAlpha:0,left:26,top:144,width:468,height:306},63);tl.to('#cse',{autoAlpha:1,duration:.1},65.5);cs(65.75,36,470,430,130);cs(66.88,36,600,330,36);tl.to('#cse',{autoAlpha:0,duration:.12},67.2);
+ tl.to('#cpg',{scale:.86,duration:.08,yoyo:true,repeat:1},67.28);
+ tl.to('#cp',{z:230,y:-26,rotationZ:-3,duration:1.1,ease:'back.out(1.5)'},67.42);tl.to('#cps',{opacity:1,duration:.8},67.42);
+ $$('.co').forEach((c,i)=>{tl.fromTo(c,{autoAlpha:0,scale:0,y:0,z:260},{autoAlpha:1,scale:1,y:-160,duration:.45,ease:'back.out(2)'},67.55+i*.09);tl.to(c,{y:-560,x:(i%2?1:-1)*46,duration:1.3,ease:'power1.in'},68+i*.09)});
+}
+/* =====================================================  5 quater · HUIT FORMATIONS EN LIGNE  (93–106) */
+O=0;
+{const FL=[93.3,96.5,99.5,102.5],se=[
+  [['*admin','27 janvier · 45 participants','Les procédures administratives','Aly Sam TAMBOURA'],['l_cisse','5 mai','Networking stratégique :<br>créer des opportunités à la JCI','Sén. Dr Hariratou Harouna CISSÉ']],
+  [['l_ba','11 mai','Esprit JCI : valeurs, engagement<br>et citoyenneté active','Sén. Modibo BA'],['*digital','21 février','Digital et outils collaboratifs','Sén. Kalilou TIRERA']],
+  [['*emotion','26 février · 44 participants','L’intelligence émotionnelle','Sén. Aba Boubacar DIARRA'],['l_yattara','5 juillet','Partage d’expérience :<br>art oratoire et débat','Bakary YATTARA']],
+  [['l_diop','20 août','Ce que la JCI peut faire<br>de vous en 5 ans','Moctar DIOP, Vice-Président National'],['*leader','15 mars · 50 participants','De membre à leader','Sén. Amadou Abdoulaye TRAORÉ']]];
+ const s=scene('ligne',93,106,`
+  <i class="a" id="ld" style="left:66px;top:92px;width:48px;height:48px;border-radius:50%;background:#ff3b41"></i>
+  <div class="a h" id="la" style="left:138px;top:58px;font-size:96px;white-space:nowrap">Formations en ligne</div>
+  <div class="a" id="lb" style="left:64px;top:174px;height:74px;padding:0 34px;border-radius:37px;background:${J};color:${N};font-weight:800;font-size:41px;line-height:71px;white-space:nowrap">8 sessions en direct</div>
+  <div class="a" style="inset:0;perspective:2100px"><div class="a d3" style="inset:0">${[0,1].map(j=>`<div class="a d3" style="left:129px;top:${264+j*764}px;width:884px;height:800px;transform:scale(.93);transform-origin:0 0"><div class="a d3" id="lt${j}" style="left:0;top:0;width:884px;height:800px">${se.map(p=>{const q=p[j];return `<div class="a lf" style="inset:0;border-radius:34px;overflow:hidden;background:#1a2658;border:6px solid ${q[0][0]==='*'?T:J}"><div class="a lz" style="left:0;top:0;width:872px;height:522px;overflow:hidden">${q[0][0]==='*'?ILL[q[0].slice(1)].replace('<svg','<svg style="position:absolute;inset:0;width:100%;height:100%"'):`<img src="ph/${q[0]}.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0">`}</div>
+    <div class="a" style="left:0;top:522px;width:872px;height:272px;background:#1a2658"><div class="a" style="left:34px;top:18px;width:820px"><div style="font-weight:800;font-size:37px;line-height:1.25;color:${J}">${q[1]}</div><div class="h" style="font-size:52px;line-height:1.1;margin-top:4px">${q[2]}</div><div style="font-weight:700;font-size:41px;line-height:1.25;margin-top:8px;color:#a9dcf5">${q[3]}</div></div></div></div>`}).join('')}</div></div>`).join('')}</div></div>
+  ${[['en_ascofare','La Voix de l’entrepreneur','Sén. Amidou ASCOFARE'],['en_sow','À l’écoute de nos aînés','Sén. Cheickna Shamir SOW']].map((q,i)=>`<div class="a" id="lp${i}" style="left:98px;top:1800px;width:884px;height:80px;border-radius:40px;background:rgba(255,255,255,.13);font-weight:700;font-size:30px;line-height:77px;padding-left:94px;white-space:nowrap"><img src="ph/${q[0]}.jpg" style="position:absolute;left:6px;top:6px;width:68px;height:68px;border-radius:50%;object-fit:cover">${q[1]} <span class="j">· ${q[2]}</span></div>`).join('')}`,{bg:`radial-gradient(circle at 50% 42%,#2358a8,${N} 88%)`,tr:'cube'});
+ const r=anneaux(s,{x:540,y:960,r0:420,g:104,w:40,n:7,v:7,op:.12});s.prepend(r);onde(r,93,{fin:106.8});
+ entre('#la',93.1,{l:1,s:.02});tl.fromTo('#ld',{scale:0},{scale:1,duration:.5,ease:'back.out(2)'},93.15);tl.fromTo('#lb',{x:-800},{x:0,duration:.8,ease:'expo.out'},93.3);
+ tl.fromTo('#lp0',{y:170},{y:0,duration:.8,ease:'expo.out'},94.3);tl.to('#lp0',{y:170,duration:.4,ease:'power3.in'},99.3);tl.fromTo('#lp1',{y:170},{y:0,duration:.8,ease:'expo.out'},99.75);
+ // les deux fenêtres se retournent en 3D d'une session à la suivante
+ const tu=[0,1].map(j=>[$('#lt'+j),$$(`#lt${j} .lf`)]);vif(92.8,94.1);FL.slice(1).forEach(t=>vif(t-.35,t+.5));
+ borne(92.2,107,t=>{$('#ld').style.opacity=.3+.7*Math.abs(Math.sin(MT*3.2));
+  tu.forEach(([e,f],j)=>{let q=0,a=0,u=0;for(let k=1;k<4;k++){const v=doux((t-(FL[k]-.34+j*.14))/.7);if(v>0){u=v;q=v<.5?k-1:k;a=v<.5?-180*v:180-180*v}}
+   const g=j?1:-1,e0=eo((t-92.95-j*.12)/1.05);f.forEach((x,k)=>x.style.display=k===q?'':'none');
+   e.style.transform=`translate3d(${g*1250*(1-e0)}px,${7*Math.sin(MT*1.5+j*2)*e0}px,${-420*Math.sin(Math.PI*u)}px) rotateY(${(j?-1:1)*a+g*-75*(1-e0)}deg)`})});
+ $$('#ligne .lz img').forEach(e=>{const k=[...e.closest('.d3').children].indexOf(e.closest('.lf'));tl.fromTo(e,{scale:1.05,transformOrigin:'50% 50%'},{scale:1,duration:3.4,ease:'power1.out'},FL[k]-.3)});
+ // illustrations : le document s'écrit et se valide, les outils se connectent, le cœur bat dans l'ampoule, le membre monte les marches
+ const l=q=>$$('#ligne '+q),ia=l('.ia'),ic=l('.ic'),id=l('.id'),ib=l('.ib'),ih=l('.ih'),ir=l('.ir'),ip=l('.ip'),is=l('.is');
+ borne(92.2,107,t=>{ia.forEach((e,i)=>e.setAttribute('stroke-dashoffset',1-eo((t-93.75-i*.16)/.6)));ic[0].setAttribute('stroke-dashoffset',1-eo((t-94.75)/.5));
+  id.forEach(e=>e.setAttribute('stroke-dashoffset',-MT*70));ib.forEach((e,i)=>e.setAttribute('transform',`translate(${e.dataset.x} ${e.dataset.y}) scale(${1+.07*Math.sin(MT*5+i*1.6)})`));
+  const b=(MT%.5)/.5;ih[0].setAttribute('transform',`translate(442 236) scale(${1+.13*Math.exp(-5*b)})`);ir.forEach((e,i)=>e.setAttribute('opacity',.45+.55*Math.abs(Math.sin(MT*4+i*.7))));
+  const u=lim((t-102.75)/.42,0,3),n=Math.min(2,Math.floor(u)),v=eio(lim((u-n)*1.25)),h=Math.sin(Math.PI*v);ip[0].setAttribute('transform',`translate(${193+(n+v)*166} ${444-(n+v)*88-70*h})`);is[0].setAttribute('transform',`translate(808 110) rotate(${360*eo((t-104)/1.1)}) scale(${1.35+.25*Math.sin(Math.PI*lim((t-104)/.8))})`)});
+}
+O=38;
+/* =====================================================  6 · ACADÉMIE DONI BLON  (68–82) */
+{const mods='Gouvernance  •  Levée de fonds  •  Réseautage  •  Intelligence artificielle  •  Gestion de crise  •  Simulation d’AG  •  Team building  •  ';
+ const s=scene('s6',68,82,`
+  ${img('doni_fanions',box(130,830,820,960),'42% 30%','c','p6z')}
+  <div class="a k te" id="t6k" style="left:76px;top:180px">11<span style="text-transform:none">e</span> édition · 12 au 14 juin 2026</div>
+  <div class="a h" id="t6a" style="left:70px;top:242px;font-size:156px">Académie</div>
+  <div class="a h j" id="t6b" style="left:64px;top:392px;font-size:224px;white-space:nowrap">Doni Blon</div>
+  <div class="a p" id="t6c" style="left:78px;top:650px;width:940px;font-size:60px;line-height:1.2;font-weight:700">Organisée et accueillie<br>par la JCI U Kabala</div>
+  ${img('doni_groupe',box(64,130,952,660),'50% 40%','c','p6a')}
+  <div class="a" id="st6"><div class="a h j" id="n6a" style="left:54px;top:818px;font-size:256px">+50</div><div class="a p" id="n6b" style="left:560px;top:850px;width:480px;font-size:51px;font-weight:700">jeunes leaders venus de la Zone&nbsp;1 de la JCI Mali</div>
+   ${['Mandé','Moribabougou','Djalakorodji','Kati','Kabala'].map((v,i)=>`<div class="a h z6" style="left:${64+i*92}px;top:${1114+i*118}px;height:98px;padding:0 50px 0 108px;border-radius:50px;background:${i>3?J:W};color:${N};font-size:58px;line-height:92px;white-space:nowrap"><svg class="a" viewBox="0 0 40 50" style="left:34px;top:18px;width:48px"><path d="M20 2a17 17 0 0 1 17 17c0 12-17 29-17 29S3 31 3 19A17 17 0 0 1 20 2z" fill="${B}"/><circle cx="20" cy="19" r="7" fill="#fff"/></svg>${v}</div>`).join('')}</div>
+  ${[['5','organisations universitaires'],['8','modules de formation'],['3','jours d’immersion']].map((v,i)=>`<div class="a h j" id="m6${i}" style="left:66px;top:${986+i*236}px;font-size:226px">${v[0]}</div><div class="a p" id="o6${i}" style="left:240px;top:${1066+i*236}px;width:800px;font-size:54px;font-weight:700">${v[1]}</div>`).join('')}
+  ${img('doni_atelier',box(64,130,952,440),'50% 20%','c','p6b')}${img('doni_ballon',box(64,596,560,350),'50% 40%','c','p6c')}${img('doni_equipe',box(650,596,366,350),'50% 30%','c','p6d')}
+  <div class="a" id="bd6" style="left:-20px;top:1742px;width:1120px;height:104px;background:${J};overflow:hidden"><div class="a h ni" id="bt6" style="left:0;top:22px;font-size:48px;white-space:pre">${mods.repeat(3)}</div></div>`,{bg:M,x:50,y:62,cols:[T,J]});
+ const r=anneaux(s,{x:860,y:1560,r0:300,g:80,w:30,n:8,v:5,op:.16});s.prepend(r);onde(r,68,{fin:82.8});
+ carte('#p6z',68.7,'bas',3.6,1.2);
+ entre('#t6k',68.3);entre('#t6a',68.5,{l:1});entre('#t6b',68.8,{l:1});entre('#t6c',69.2,{s:.04});
+ ['#t6k','#t6a','#t6b','#t6c'].forEach(q=>sort(q,71.7));range('#p6z',71.6,'haut');
+ carte('#p6a',72,'bas',6,1.22);tl.fromTo('#bd6',{y:200},{y:0,duration:.8,ease:'expo.out'},72.4);
+ const vb=vie(71);borne(71,83,t=>{$('#bt6').style.transform=`translateX(${-vb()*150}px)`});
+ entre('#n6a',72.7,{l:1});entre('#n6b',73);tl.fromTo('.z6',{x:1100},{x:0,duration:.8,ease:'expo.out',stagger:.18},73.4);
+ ['#n6a','#n6b'].forEach(q=>sort(q,77));tl.to('.z6',{x:1100,duration:.5,ease:'expo.in',stagger:.05},76.8);range('#p6a',77,'gauche');
+ carte('#p6b',77.3,'haut',5,1.18);carte('#p6c',77.7,'gauche',4.6,1.18);carte('#p6d',78.1,'droite',4.2,1.18);[0,1,2].forEach(i=>{entre('#m6'+i,77.7+i*.4,{l:1});entre('#o6'+i,77.9+i*.4)});
+}
+/* =====================================================  7 · CONCOURS INTERNE  (82–94) */
+{const cl=[['Art oratoire',N,J,W],['Débat',J,M,N],['Maîtrise de cérémonie',B,N,W]];
+ const s=scene('s7',82,94,`
+  <div class="a k ni" id="t7k" style="left:76px;top:190px">Concours interne</div>
+  ${img('conc_table',box(64,1120,952,690),'60% 50%','c','p7c')}
+  ${img('conc1',box(64,500,952,590),'50% 0%','c','p7a')}${img('conc3',box(64,500,952,590),'50% 0%','c','p7b')}
+  <div class="a h ni" id="t7a" style="left:70px;top:252px;width:980px;font-size:99px">Nos membres osent la parole.</div>
+  ${cl.map((c,i)=>`<div class="a" id="k7${i}" style="left:0;top:${i*640}px;width:1080px;height:641px;overflow:hidden;background:${c[1]}">
+    <svg class="a" id="s7${i}" viewBox="0 0 400 320" style="left:76px;top:160px;width:400px"></svg>
+    <div class="a h" id="h7${i}" style="left:530px;width:540px;top:${[204,250,222][i]}px;font-size:${[118,140,96][i]}px;color:${c[3]}">${c[0]}</div></div>`).join('')}
+  <div class="a k" id="t7z" style="left:0;width:1080px;top:110px;text-align:center;color:#fff"></div>`,{bg:T,x:50,y:100,cols:[J,N]});
+ // icônes animées : onde de voix, bulles qui se répondent, micro sous les projecteurs
+ const o=$('#s70'),bs=Array.from({length:11},(_,i)=>{const r=document.createElementNS(NS,'rect');r.setAttribute('width',20);r.setAttribute('rx',10);r.setAttribute('x',6+i*37);r.setAttribute('fill',J);o.append(r);return r});
+ borne(81,88,t=>{bs.forEach((r,i)=>{const h=40+230*Math.abs(Math.sin(t*5.2+i*.9)*Math.cos(t*2.1+i*.5))*(1-Math.abs(i-5)/8);r.setAttribute('height',h);r.setAttribute('y',160-h/2)})});
+ $('#s71').innerHTML=`<g class="bu"><path d="M20 30h210a22 22 0 0 1 22 22v90a22 22 0 0 1-22 22H90l-46 40v-40H20a22 22 0 0 1-22-22V52a22 22 0 0 1 22-22z" fill="${M}"/><circle cx="70" cy="98" r="13" fill="${J}"/><circle cx="125" cy="98" r="13" fill="${J}"/><circle cx="180" cy="98" r="13" fill="${J}"/></g><g class="bu"><path d="M190 150h190a22 22 0 0 1 22 22v80a22 22 0 0 1-22 22h-14v40l-46-40H190a22 22 0 0 1-22-22v-80a22 22 0 0 1 22-22z" fill="${W}"/><path d="M205 195h160M205 230h100" stroke="${M}" stroke-width="14" stroke-linecap="round"/></g>`;
+ $('#s72').innerHTML=`<defs><linearGradient id="fpj" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path class="pj" d="M200 -240L-20 420H420z" fill="url(#fpj)"/><rect x="160" y="30" width="80" height="140" rx="40" fill="${N}"/><path d="M125 120q0 85 75 85t75-85M200 205v70M145 280h110" stroke="${N}" stroke-width="16" fill="none" stroke-linecap="round"/>`;$('#s72').style.overflow='visible';
+ cl.forEach((c,i)=>{tl.fromTo('#k7'+i,{xPercent:i%2?-101:101},{xPercent:0,duration:.8,ease:'expo.out'},81.95+i*.22);entre('#h7'+i,82.7+i*.22);tl.to('#k7'+i,{xPercent:i%2?101:-101,duration:.75,ease:'expo.inOut'},86+i*.12)});
+ tl.fromTo('.bu',{scale:0,transformOrigin:'50% 100%'},{scale:1,duration:.6,ease:'back.out(2)',stagger:.5},82.8);tl.fromTo('.pj',{rotation:-24,svgOrigin:'200 -240'},{rotation:16,duration:3.4,ease:'sine.inOut'},82.6);
+ carte('#p7a',86.2,'bas',4.6,1.2);carte('#p7c',86.7,'haut',6);entre('#t7k',86.9);entre('#t7a',87.1);carte('#p7b',90,'droite',4.6,1.2);tl.to('#p7a',{autoAlpha:0,duration:.3},91);
+}
+/* =====================================================  8 · RETRAITE + LEADERS LOCAUX  (94–104) */
+{const s=scene('s8',94,99.2,`
+  <svg class="a" id="bo" viewBox="-300 -300 600 600" style="left:130px;top:220px;width:820px"><circle r="250" fill="none" stroke="#fff" stroke-width="10" opacity=".9"/><g id="gd"></g><g id="ai"><path d="M0-205L46 0H-46z" fill="${J}"/><path d="M0 205L46 0H-46z" fill="${W}"/></g><circle r="20" fill="${N}"/></svg>
+  <div class="a k" id="t8k" style="left:0;width:1080px;text-align:center;top:1120px;color:${N}">Gouvernance</div>
+  <div class="a h" id="t8a" style="left:0;top:1184px;width:1080px;text-align:center;font-size:162px">Retraite stratégique</div>
+  <div class="a p" id="t8b" style="left:90px;top:1554px;width:900px;text-align:center;font-size:62px;font-weight:700;color:${N}">Prendre du recul, réfléchir ensemble, fixer le cap.</div>`,{bg:B,tr:'cube'});
+ $('#gd').innerHTML=Array.from({length:36},(_,i)=>`<line x1="0" y1="${i%9?-232:-218}" x2="0" y2="-245" stroke="#fff" stroke-width="${i%9?5:12}" transform="rotate(${i*10})"/>`).join('');
+ tl.fromTo('#bo',{scale:0,rotation:-90},{scale:1,rotation:0,duration:1.1,ease:'back.out(1.3)'},94.1);
+ tl.fromTo('#ai',{rotation:-250,svgOrigin:'0 0'},{rotation:28,duration:3.6,ease:'elastic.out(1,.45)'},94.3);
+ entre('#t8k',94.5);entre('#t8a',94.6);entre('#t8b',95.1);
+ const q=scene('s9',99,110,`
+  <div class="a k j" id="t9k" style="left:76px;top:170px">Samedi 19 décembre 2026</div>
+  <div class="a h" id="t9a" style="left:70px;top:232px;width:980px;font-size:126px">Formation des<br>Leaders Locaux</div>
+  <div class="a p" id="t9b" style="left:78px;top:512px;width:940px;font-size:53px;font-weight:700">Vision, mission, valeurs : l’équipe 2027 apprend à diriger.</div>
+  ${img('fll_duo',box(64,694,952,560),'50% 45%','c','p9a')}${img('fll_formateur',box(64,1280,300,540),'48% 30%','c','p9b')}${img('fll_valeurs',box(390,1280,300,540),'70% 60%','c','p9c')}${img('fll_atelier',box(716,1280,300,540),'45% 62%','c','p9d')}
+  ${haut('p9e','fll_groupe',1360)}<div class="a" id="v9"></div>
+  <div class="a k j" id="t9c" style="left:76px;top:1396px">Formation des Leaders Locaux</div>
+  <div class="a h" id="t9d" style="left:70px;top:1462px;width:980px;font-size:128px">Prêts à prendre<br>le relais.</div>`,{bg:M,x:50,y:60,cols:[J,T]});
+ const rq=anneaux(q,{x:160,y:1760,r0:260,g:80,w:30,n:7,v:5,op:.18});q.prepend(rq);onde(rq,99.2,{fin:106});
+ entre('#t9k',99.4);entre('#t9a',99.6);entre('#t9b',100.6);
+ carte('#p9a',99.5,'droite',6);carte('#p9b',99.9,'bas',6);carte('#p9c',100.2,'haut',6);carte('#p9d',100.5,'bas',6);
+ pano('#p9e',104.4,6,.02,.98,72,40);tl.fromTo('#v9',{opacity:0},{opacity:1,duration:.8},104.8);
+ entre('#t9c',105.2);entre('#t9d',105.4,{s:.09});
+}
+/* =====================================================  8 bis · ACTIVITÉS NATIONALES, carrousel 3D  (104–114) */
+O=44;
+{const ex='<span style="font-size:.66em;vertical-align:.42em">e</span>',c=[['resona','50% 60%','Rentrée solennelle nationale','Palais des Pionniers, Bamako',M,J],['nat_zone1','50% 22%','Convention de la Zone&nbsp;1',`2${ex} place en maîtrise de cérémonie`,N,J],['trainer_salle','50% 40%','JCI Trainer','Notre président certifié formateur',B,W],['toguna','50% 50%','Formation Toguna','20 au 22 novembre,<br>à Bamako',M,J],['nat_cona','50% 25%',`31${ex} Convention nationale`,'Notre délégation à Bamako',N,J]];
+ const dv='Rentrée solennelle nationale  •  Conseil national de Koutiala  •  Conventions des Zones 1 et 4  •  JCI Trainer  •  Toguna  •  Sortie universitaire au Musée national  •  Convention nationale  •  ';
+ const s=scene('nat',104,114,`<div class="a k ma" id="tnk" style="left:0;width:1080px;top:160px;text-align:center">JCI Mali</div>
+  <div class="a h ni" id="tna" style="left:0;width:1080px;top:216px;text-align:center;font-size:110px">Présents aux<br>activités nationales</div>
+  <div class="a" style="inset:0;perspective:1700px"><div class="a d3" style="inset:0">${c.map((k,i)=>`<div class="a ncf" style="left:120px;top:510px;width:840px;height:1130px;border-radius:34px;overflow:hidden;background:${k[4]};box-shadow:0 40px 80px rgba(11,9,32,.35)">${img(k[0],'left:0;top:0;width:840px;height:'+(i===3?440:800)+'px;border-radius:0',k[1])}
+   <div class="a" style="left:50px;top:${i===3?440:800}px;width:760px;height:${i===3?690:330}px;display:flex;flex-direction:column;justify-content:center"><div class="h" style="font-size:${i===3?146:76}px">${k[2]}</div><div class="p" style="font-size:${i===3?60:45}px;font-weight:700;color:${k[5]};margin-top:${i===3?30:16}px">${k[3]}</div></div><i class="a no" style="inset:0;background:${N};opacity:0"></i></div>`).join('')}</div></div>
+  <div class="a" id="bdn" style="left:-20px;top:1748px;width:1120px;height:88px;background:${N};overflow:hidden"><div class="a def" id="btn" style="left:0;top:15px;font-weight:700;font-size:43px;white-space:pre">${dv.repeat(3)}</div></div>`,{bg:J,tr:'volets'});
+ const r=anneaux(s,{x:540,y:1080,r0:420,g:120,w:44,n:7,v:5,op:.16,cols:[M,W,B,T]});s.prepend(r);onde(r,104,{fin:114.8});
+ entre('#tnk',104.2);entre('#tna',104.3,{s:.07});tl.fromTo('#bdn',{y:140},{y:0,duration:.8,ease:'expo.out'},104.9);
+ const nc=$$('.ncf');nc.forEach((e,i)=>tl.fromTo($('img',e),{scale:1.18},{scale:1.02,duration:3.2,ease:'power2.out'},104.2+i*1.75));
+ borne(103,115,t=>{$('#btn').style.transform=`translateX(${-(t-103)*120}px)`;const e0=eo((t-104.1)/1.5);let p=-2.2*(1-e0);for(let k=1;k<5;k++)p+=eio((t-(106.1+(k-1)*1.75))/.8);
+   nc.forEach((e,i)=>{const d=((i-p+2.5)%5+5)%5-2.5,g=Math.sign(d),a=Math.abs(d),u=Math.min(a,1),v=Math.max(a-1,0);e.style.zIndex=20-Math.round(a*4);e.style.opacity=lim((2.5-a)*3);
+     e.style.transform=`translate3d(${g*(u*700+v*220)}px,${(1-e0)*1200}px,${-u*520-v*260}px) rotateY(${-g*u*54}deg)`;$('.no',e).style.opacity=u*.5})});
+}
+/* =====================================================  9 · VOYAGES : KOUTIALA, ABIDJAN, NIAMEY  (104–136) */
+O=54;
+{const V=CARTE.villes,K=V.kabala;
+ const s=scene('s10',104,136,`
+  <svg class="a" width="1080" height="1920" style="left:0;top:0"><g id="cam">${Object.entries(CARTE.pays).map(([n,d])=>`<path d="${d}" fill="${n==='Mali'?'#23407c':'#191737'}" stroke="#4b4a78" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join('')}
+    <g id="tj"></g></g></svg>
+  <div class="a" id="om" style="left:0;top:600px;width:1080px;height:1320px;background:linear-gradient(0deg,${N} 80%,rgba(11,9,32,0))"></div><div id="vl"></div>
+  <div class="a" id="v10a" style="inset:0"><div class="a k te" id="t10k" style="left:72px;top:884px">24 au 26 avril · Koutiala</div><div class="a h" id="t10a" style="left:64px;top:942px;width:1000px;font-size:106px">29<span style="font-size:.6em;vertical-align:.45em">e</span> Conseil national</div>
+   ${img('spotlight',box(64,1094,570,460),'50% 50%','c','p10a')}${img('sortie_a',box(660,1094,356,460),'60% 50%','c','p10b')}
+   <div class="a h j" id="t10b" style="left:66px;top:1590px;width:1000px;font-size:84px">2<span style="font-size:.6em;vertical-align:.45em">e</span> prix national Spotlight</div><div class="a p" id="t10c" style="left:72px;top:1700px;width:980px;font-size:42px">Deux de nos membres dans l’équipe de la Zone 1</div></div>
+  <div class="a" id="v10b" style="inset:0"><div class="a k te" id="t11k" style="left:72px;top:868px">17 au 22 mai · Abidjan, Côte d’Ivoire</div><div class="a h" id="t11a" style="left:62px;top:918px;font-size:168px;white-space:nowrap">CAMO <span class="j">2026</span></div>
+   <div class="a p" id="t11b" style="left:72px;top:1112px;width:980px;font-size:43px;font-weight:700">Conférence Afrique et Moyen-Orient de la JCI</div>
+   ${img('camo_deux',box(64,1204,560,600),'40% 0%','c','p11a')}${img('camo_duo',box(650,1204,366,600),'50% 0%','c','p11b')}</div>
+  <div class="a" id="v10c" style="inset:0"><div class="a k te" id="t12k" style="left:72px;top:980px">Niamey, Niger</div><div class="a h" id="t12a" style="left:60px;top:1032px;font-size:222px;white-space:nowrap">RIO <span class="j">2026</span></div><div class="a p" id="t12b" style="left:74px;top:1296px;width:940px;font-size:64px;font-weight:700">Rencontre inter-organisation des universitaires de la JCI</div></div>
+  <div class="a" id="v10d" style="inset:0;background:${N}"></div>
+  ${img('rio_drapeau',box(64,130,952,690),'50% 55%','c','p12a')}${img('rio_deleg',box(64,130,952,690),'50% 60%','c','p12b')}${img('rio_plant2',box(64,846,463,340),'50% 34%','c','p12c')}${img('rio_gala',box(553,846,463,340),'50% 78%','c','p12d')}
+  <div class="a h" id="t12c" style="left:64px;top:1286px;width:980px;font-size:140px">U Kabala,<br>aux couleurs<br>du Mali</div>
+  <div class="a h j" id="c12a" style="left:58px;top:1222px;font-size:200px">0</div><div class="a p" id="c12b" style="left:330px;top:1296px;font-size:66px;font-weight:700">organisations</div>
+  <div class="a h j" id="c12c" style="left:58px;top:1412px;font-size:200px">0</div><div class="a p" id="c12d" style="left:330px;top:1486px;font-size:66px;font-weight:700">pays réunis</div>
+  <div class="a h" id="t12d" style="left:66px;top:1652px;width:990px;font-size:60px;line-height:1.12">Notre président nommé<br><span class="j">Secrétaire Général du CPS-JCI RIO</span></div>`,{x:50,y:26,cols:[T,J]});
+ // caméra : [temps, ville x, y, zoom, écran x, y]
+ const cam=[[103,K[0],K[1],2.4,540,960],[104.5,(K[0]+V.koutiala[0])/2,K[1],3.9,540,880],[105.1,(K[0]+V.koutiala[0])/2,K[1],3.9,540,880],[106,(K[0]+V.koutiala[0])/2,K[1],3.9,540,480],[111.4,(K[0]+V.koutiala[0])/2,K[1],4.15,540,480],[112.4,855,650,1.95,540,900],[113.1,855,675,1.95,540,900],[114.1,850,690,1.4,540,490],[121.4,860,700,1.46,540,490],[122.4,1015,440,1.5,540,920],[123.2,1015,440,1.5,540,920],[124.2,1015,440,1.42,540,500],[136,1015,440,1.47,540,500]];
+ const C=t=>{let i=0;while(i<cam.length-2&&t>cam[i+1][0])i++;const a=cam[i],b=cam[i+1],u=eio((t-a[0])/(b[0]-a[0]));return a.slice(1).map((v,k)=>v+(b[k+1]-v)*u)};
+ const vil=[['kabala','Kabala',103.8,136],['koutiala','Koutiala',105.6,112],['abidjan','Abidjan',114,123],['niamey','Niamey',124.4,136]];
+ const eb=vil.map(v=>el(`<div class="a" style="left:0;top:0"><i class="a on" style="left:-40px;top:-40px;width:80px;height:80px;border-radius:50%;border:5px solid ${J}"></i><i class="a" style="left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;background:${J}"></i><b class="a h" style="left:${{kabala:-70,niamey:-60,koutiala:-88}[v[0]]??30}px;top:${{kabala:-100,niamey:-100,koutiala:46}[v[0]]??-68}px;font-size:46px;text-shadow:0 0 14px ${N},0 0 14px ${N}">${v[1]}</b></div>`,$('#vl')));
+ const rt=[['koutiala',104.9,1.1,112],['abidjan',112.4,1.7,123],['niamey',122.6,1.9,136]].map(([v,t,d,f])=>{const p=document.createElementNS(NS,'path'),q=V[v],mx=(K[0]+q[0])/2+(v==='abidjan'?90:0),my=(K[1]+q[1])/2-(v==='abidjan'?0:v==='niamey'?150:46);
+   p.setAttribute('d',`M${K[0]} ${K[1]}Q${mx} ${my} ${q[0]} ${q[1]}`);p.setAttribute('fill','none');p.setAttribute('stroke',J);p.setAttribute('stroke-width',7);p.setAttribute('vector-effect','non-scaling-stroke');p.setAttribute('stroke-linecap','round');$('#tj').append(p);
+   const c=document.createElementNS(NS,'circle');c.setAttribute('fill','#fff');$('#tj').append(c);const L=p.getTotalLength();return {p,c,t,d,f,L}});
+ borne(103,137,t=>{const [cx,cy,k,sx,sy]=C(t);$('#cam').setAttribute('transform',`translate(${sx-k*cx} ${sy-k*cy}) scale(${k})`);
+   vil.forEach((v,i)=>{const q=V[v[0]],a=lim((t-v[2])/.35)*lim((v[3]-t)/.35),e=eb[i];e.style.transform=`translate(${sx+k*(q[0]-cx)}px,${sy+k*(q[1]-cy)}px)`;e.style.opacity=a;const u=(t*.9+i*.3)%1;$('.on',e).style.transform=`scale(${.4+1.5*u})`;$('.on',e).style.opacity=1-u});
+   rt.forEach(r=>{const u=eio((t-r.t)/r.d),n=r.L*u;r.p.style.strokeDasharray=`${n*k} ${r.L*k*3}`;r.p.style.opacity=t>=r.t&&t<r.f?1:0;const z=r.p.getPointAtLength(n);r.c.setAttribute('cx',z.x);r.c.setAttribute('cy',z.y);r.c.setAttribute('r',13/k);r.c.style.opacity=t>=r.t&&u<1?1:0})});
+ tl.fromTo('#om',{y:1400},{y:0,duration:.85,ease:'power3.inOut'},105.1);[111.55,121.55].forEach(t=>tl.to('#om',{y:1400,duration:.8,ease:'power3.inOut'},t));[113.1,123.15].forEach(t=>tl.to('#om',{y:0,duration:.85,ease:'power3.inOut'},t));
+ entre('#t10k',105.6);entre('#t10a',105.7);carte('#p10a',106,'bas',6);carte('#p10b',106.3,'haut',6);entre('#t10b',106.9);entre('#t10c',107.3);
+ ['#t10k','#t10a','#t10b','#t10c'].forEach(q=>sort(q,111.5));range('#p10a',111.4,'haut');range('#p10b',111.5,'bas');
+ entre('#t11k',113.6);entre('#t11a',113.7,{l:1});entre('#t11b',114.2);carte('#p11a',114.5,'bas',7);carte('#p11b',114.9,'haut',7);
+ ['#t11k','#t11a','#t11b'].forEach(q=>sort(q,121.5));['#p11a','#p11b'].forEach((q,i)=>range(q,121.4+i*.08,i%2?'bas':'haut'));
+ entre('#t12k',123.6);entre('#t12a',123.7,{l:1});entre('#t12b',124.3);
+ tl.fromTo('#v10d',{clipPath:'circle(0px at 50% 26%)'},{clipPath:'circle(2250px at 50% 26%)',duration:.9,ease:'power3.inOut'},126.6);
+ carte('#p12a',127,'centre',5,1.2);entre('#t12c',127.4);carte('#p12c',127.7,'droite',8);carte('#p12d',128.2,'bas',8);
+ sort('#t12c',131);carte('#p12b',131.1,'droite',5,1.2);tl.to('#p12a',{autoAlpha:0,duration:.3},132.1);
+ entre('#c12b',131.8);entre('#c12d',132.2);entre('#t12d',132.1,{s:.05});
+ tl.fromTo('#c12a',{autoAlpha:0},{autoAlpha:1,duration:.2},131.6);tl.fromTo('#c12c',{autoAlpha:0},{autoAlpha:1,duration:.2},132);
+ borne(131,137,t=>{$('#c12a').textContent=Math.round(31*eo((t-131.6)/1.2));$('#c12c').textContent=Math.round(8*eo((t-132)/1.2))});
+}
+/* =====================================================  9 bis · PRESTATION DE SERMENT  (136–140) */
+{const s=scene('serment',136,140,`${haut('f18','serment',1240)}
+  <div class="a k j" id="t18k" style="left:76px;top:1212px;filter:drop-shadow(0 0 7px ${N}) drop-shadow(0 0 7px ${N})">22 août 2026 · Assemblée générale n° 3</div>
+  <div class="a h j" id="t18n" style="left:54px;top:1262px;font-size:340px;line-height:1">14</div>
+  <div class="a h" id="t18a" style="left:70px;top:1596px;width:1000px;font-size:102px;line-height:1.06">nouveaux membres<br>prêtent serment</div>`,{x:50,y:38,cols:[J,T]});
+ glisse('#f18',135.5,5.1,0,1);
+ entre('#t18k',136.6,{s:.04});entre('#t18n',136.7,{l:1,s:.12});entre('#t18a',137);
+}
+/* =====================================================  10 · LA VIE DE L'ORGANISATION  (136–144) */
+O=58;
+{const c=[['convention_053','60% 50%','18–19 sept.','Convention locale'],['delegation','61% 0%','Réseau','Présents chez nos organisations sœurs'],['signature','40% 30%','Partenariat','1<span style="font-size:.62em;vertical-align:.5em">er</span> accord signé avec ADM Rénovation'],['sortie_b','50% 50%','Fraternité','Sorties et Grin Parties']];
+ const s=scene('s11',136,142,c.map((k,i)=>`<div class="a" id="b11${i}" style="left:${(i%2)*540}px;top:${(i>>1)*960}px;width:541px;height:961px;overflow:hidden;background:${[M,B,'#0c6f73',N][i]}">${img(k[0],i===2?'bottom:auto;height:680px;-webkit-mask:linear-gradient(#000 74%,transparent)':'',k[1],'f')}<div class="a" style="inset:0;background:linear-gradient(180deg,rgba(11,9,32,.1) ${i===2?52:35}%,${[M,B,'#0c6f73',N][i]} ${i===2?72:86}%)"></div>
+   <div class="a h j" id="h11${i}" style="left:40px;top:640px;width:490px;font-size:76px;white-space:nowrap">${k[2]}</div><div class="a p" id="l11${i}" style="left:42px;top:740px;width:470px;font-size:47px;font-weight:700">${k[3]}</div></div>`).join(''),{x:50,y:0,cols:[J,B]});
+ c.forEach((k,i)=>{tl.fromTo('#b11'+i,{xPercent:i%2?101:-101},{xPercent:0,duration:.95,ease:'expo.out'},135.8+i*.12);tl.fromTo(`#b11${i} img`,{scale:1.25},{scale:1.04,duration:8.4,ease:'none'},135.8);entre('#h11'+i,136.7+i*.3);entre('#l11'+i,136.9+i*.3)});
+}
+/* =====================================================  10 bis · L'ÉCHO DE U KABALA, et tout le reste de l'année  (142–150) */
+{const g=[['cenou','Audience au CENOU'],['vpn','Visite du<br>Vice-Président National'],['conakry','JCI U Conakry<br>Leaders en visite'],['forum','Open Forum'],['tribune','Tribunes en ligne'],['aines','À l’écoute de nos aînés'],['leader','Leader du jour'],['rupture','Rupture collective'],['visite','Visites d’entreprises'],['grin','Grin Parties'],['ag','4 assemblées générales'],['pins','Boutique JCI']];
+ const de='Rentrée solennelle locale couplée : +138 participants  •  L’Entrepreneur à l’Honneur  •  U Kabala Motivation  •  Partage d’expérience  •  La JCI en 5 ans  •  ';
+ const s=scene('echo',142,150,`<div class="a k te" id="ek" style="left:0;width:1080px;top:110px;text-align:center">Notre magazine trimestriel</div>
+  <div class="a h" id="ea" style="left:0;width:1080px;top:158px;text-align:center;line-height:1.1;font-size:98px">3 numéros<br>de l’<span class="j">Écho de U Kabala</span></div>
+  <div class="a" style="inset:0;perspective:1900px"><div class="a d3" id="lvs" style="inset:0">${[1,2,3].map(i=>`<div class="a d3" id="lv${i}" style="left:${[508,606,508][i-1]}px;top:${476+(i-1)*436}px;width:306px;height:433px">
+    <div class="fc" style="border-radius:6px;background:linear-gradient(160deg,${[B,M,'#0c6f73'][i-1]},${N} 85%);transform:translateZ(-26px) rotateY(180deg)"><img src="../img/logo_blanc.png" style="inset:auto;left:63px;top:150px;width:180px;height:auto"></div>
+    ${[5,4,3,2,1].map(z=>`<div class="a" style="inset:0;border-radius:6px;background:${z%2?'#fff':'#d5dbe8'};transform:translateZ(${-z*5}px)"></div>`).join('')}<div class="a" style="inset:0;border-radius:6px;background:url(ph/pg_${[3,9,11][i-1]}.jpg) center/100% 100%"></div>
+    <div class="a d3" id="cv${i}" style="inset:0;transform-origin:0 50%"><div class="fc" style="border-radius:6px"><img src="ph/cov${i}.jpg"></div><div class="fc" style="border-radius:6px;transform:rotateY(180deg)"><img src="ph/pg_${[2,5,14][i-1]}.jpg"></div></div></div>`).join('')}</div></div>
+  <div class="a h" id="eb" style="left:0;width:1080px;top:96px;text-align:center;font-size:84px">Et toute l’année,<br>une organisation <span class="j">vivante</span></div>
+  <div class="a" style="inset:0;perspective:1700px"><div class="a d3" style="inset:0">${g.map((q,i)=>`<div class="a d3 gt" style="left:${56+(i%2)*490}px;top:${288+(i>>1)*247}px;width:478px;height:237px"><div class="fc">${`<img src="ph/g_${q[0]}.jpg" style="object-position:50% ${/conakry|tribune|aines|leader/.test(q[0])?0:50}%">`}<div class="a" style="inset:0;background:linear-gradient(180deg,rgba(11,9,32,0) 46%,rgba(11,9,32,.94) 82%)"></div><div class="a h def" style="left:20px;right:14px;bottom:14px;font-size:36px;line-height:1.08;letter-spacing:-.02em;white-space:${q[1].length>26?"normal":"nowrap"}">${q[1]}</div></div>
+    <div class="fc" style="transform:rotateY(180deg)"><img src="ph/pg_${i}.jpg" style="object-position:50% 0"></div></div>`).join('')}</div></div>
+  <div class="a" id="bde" style="left:-20px;top:1790px;width:1120px;height:88px;background:${T};overflow:hidden"><div class="a ni def" id="bte" style="left:60px;top:15px;font-weight:700;font-size:43px;white-space:pre">${de.repeat(3)}</div></div>`,{bg:`radial-gradient(circle at 50% 60%,#1c3f7d,${N} 75%)`,tr:'cube'});
+ const r=anneaux(s,{x:540,y:1060,r0:330,g:92,w:34,n:7,v:6,op:.2});s.prepend(r);onde(r,142,{fin:150.8});
+ entre('#ek',142.2);entre('#ea',142.3,{s:.06});sort('#ek',144.8);sort('#ea',144.8);entre('#eb',145.35,{s:.05});tl.fromTo('#bde',{y:140},{y:0,duration:.8,ease:'expo.out'},145.5);
+ const vm=vie(142.9);borne(141,146,t=>{const k=lim(vm()/2.8);$('#lvs').style.transform=`translateX(${-170*(1-doux((vm()-1.95)/1.1))}px) rotateY(${9*Math.sin(2*Math.PI*k)*Math.sin(Math.PI*k)}deg)`});
+ borne(144,151,t=>{$('#bte').style.transform=`translateX(${-Math.max(0,t-146.2)*145}px)`});
+ [1,2,3].forEach((i,k)=>{const e='#lv'+i;tl.fromTo(e,{y:1900,rotationY:-560,rotationX:24,z:-200},{y:0,rotationY:[24,0,-24][k],rotationX:4,z:[0,110,0][k],duration:1.6,ease:'expo.out'},141.9+k*.16);
+   tl.fromTo('#cv'+i,{rotationY:0},{rotationY:-158,duration:.8,ease:'power2.inOut'},143.75+k*.1);tl.to(e,{y:1950,rotationX:-46,z:-300,duration:.9,ease:'power3.in'},144.75+k*.08)});
+ $$('.gt').forEach((e,i)=>{const c=i%2,l=i>>1,d=1.5,t=144.05+i*.1,k=i%3;tl.set(e,{autoAlpha:0},142);tl.set(e,{autoAlpha:1},t);
+   tl.fromTo(e,{x:[661,759,661][k]-(56+c*490)-239,y:692+k*436-(288+l*247)-118,z:320,scale:.55,rotationY:540,rotationX:30,rotationZ:(k-1)*-26},{x:0,y:0,z:0,scale:1,rotationY:0,rotationX:0,rotationZ:0,duration:d,ease:'power2.inOut'},t);
+   const f=e.firstElementChild;reflet(f,t+d-.1,.9)});
+}
+/* =====================================================  11 · DISTINCTIONS  (144–160) */
+O=64;
+{const s=scene('s12',144,160,`
+  ${img('cona_salle','','50% 55%','f','f12')}<div class="a" id="v12" style="inset:0;background:rgba(11,9,32,.62)"></div><div class="a" id="ray" style="left:-510px;top:-370px;width:2100px;height:2100px;border-radius:50%;background:repeating-conic-gradient(rgba(241,197,16,.24) 0 7deg,rgba(241,197,16,0) 7deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 15%,transparent 96%)"></div><canvas id="cf" width="1080" height="1920" style="-webkit-mask:radial-gradient(ellipse 560px 330px at 540px 1410px,rgba(0,0,0,.28) 60%,#000 100%)"></canvas>
+  <div class="a k j" id="t13k" style="left:0;width:1080px;top:600px;text-align:center">JCI Mali</div>
+  <div class="a h" id="t13a" style="left:0;width:1080px;top:664px;text-align:center;font-size:174px;line-height:1.05">31<span style="font-size:.6em;vertical-align:.45em">e</span><br>Convention<br>nationale</div>
+  ${img('trophee',box(180,190,720,820),'50% 40%','c','p12z')}
+  <svg class="a" id="tp" viewBox="0 0 400 460" style="left:700px;top:730px;width:310px;filter:drop-shadow(0 14px 26px rgba(0,0,0,.45))"><path d="M100 30h200v120q0 110-100 120q-100-10-100-120z" fill="${J}"/><path d="M100 60H40q0 110 78 120M300 60h60q0 110-78 120" fill="none" stroke="${J}" stroke-width="22"/><path d="M182 262h36v70h-36z" fill="#c99f00"/><path d="M120 330h160v34H120z" fill="${J}"/><path d="M92 364h216v66H92z" fill="${B}"/><path id="et" d="M200 78l19 40 44 6-32 30 8 43-39-21-39 21 8-43-32-30 44-6z" fill="${N}"/></svg>
+  <div class="a k j" id="t13b" style="left:0;width:1080px;text-align:center;top:1130px">Trophée</div><div class="a h" id="t13c" style="left:20px;top:1192px;width:1040px;text-align:center;font-size:136px">Meilleure nouvelle structure locale</div>
+  <div class="a" id="pd"><i class="a po" style="left:195px;top:740px;width:230px;height:330px;background:${T};border-radius:18px 18px 0 0"></i><i class="a po" style="left:425px;top:600px;width:230px;height:470px;background:${J};border-radius:18px 18px 0 0"></i><i class="a po" style="left:655px;top:820px;width:230px;height:250px;background:${B};border-radius:18px 18px 0 0"></i>
+   <svg class="a" id="sp" viewBox="0 0 100 100" style="left:440px;top:370px;width:200px"><path d="M50 4l14 30 33 4-24 23 6 33-29-16-29 16 6-33L3 38l33-4z" fill="${J}"/></svg></div>
+  <div class="a h j" id="t13d" style="left:0;width:1080px;text-align:center;top:1104px;font-size:290px;white-space:nowrap">Top 3</div><div class="a h" id="t13e" style="left:0;top:1416px;width:1080px;text-align:center;font-size:100px">des meilleures<br>organisations<br>de la JCI Mali</div>
+  ${img('convention_007',box(150,250,780,780)+'border-radius:50%','8% 0%','c','p13')}
+  <div class="a k j" id="t13f" style="left:0;width:1080px;text-align:center;top:1166px">Alassane DIALLO</div><div class="a h" id="t13g" style="left:0;top:1228px;width:1080px;text-align:center;font-size:126px">Parmi les<br><span class="j">3 meilleurs<br>présidents</span><br>de la JCI Mali</div>`,{x:50,y:60,cols:[B,J]});
+ const r=anneaux(s,{x:540,y:640,r0:420,g:38,w:20,n:2,v:14});s.insertBefore(r,$('#p13'));onde(r,155,{fin:161});
+ tl.fromTo('#f12 img',{scale:1.02},{scale:1.22,duration:17,ease:'none'},143.6);tl.to('#v12',{backgroundColor:'rgba(11,9,32,.84)',duration:.8},147);
+ entre('#t13k',144.4);entre('#t13a',144.6,{l:1});sort('#t13k',146.8);sort('#t13a',146.8);
+ carte('#p12z',147,'bas',4.4,1.2);range('#p12z',150.5,'haut');tl.fromTo('#ray',{opacity:0,scale:.3},{opacity:1,scale:1,duration:1.2,ease:'power3.out'},147);tl.fromTo('#ray',{rotation:0},{rotation:150,duration:14,ease:'none'},147);tl.fromTo('#tp',{scale:0,rotationY:-900,y:240,transformPerspective:900},{scale:1,rotationY:0,y:0,duration:1.7,ease:'power4.out'},147.2);tl.fromTo('#et',{rotation:-180,scale:0,transformOrigin:'50% 50%'},{rotation:0,scale:1,duration:.9,ease:'back.out(2)'},147.9);
+ entre('#t13b',147.6);entre('#t13c',147.8);tl.to('#tp',{y:-1500,duration:.6,ease:'expo.in'},150.5);tl.set('#tp',{autoAlpha:0},151.15);sort('#t13b',150.7);sort('#t13c',150.7);
+ tl.fromTo('.po',{scaleY:0,transformOrigin:'50% 100%'},{scaleY:1,duration:.8,ease:'back.out(1.5)',stagger:.16},151.2);tl.fromTo('#sp',{scale:0,rotation:-160},{scale:1,rotation:0,duration:.9,ease:'back.out(2)'},151.9);
+ entre('#t13d',151.4,{l:1});entre('#t13e',151.8);tl.to('#pd',{y:1500,duration:.6,ease:'expo.in'},154.6);tl.set('#pd',{autoAlpha:0},155.25);sort('#t13d',154.6);sort('#t13e',154.6);
+ tl.fromTo('#p13',{scale:0},{scale:1,duration:1.1,ease:'back.out(1.4)'},155);tl.fromTo('#p13 img',{scale:1.5,transformOrigin:'22% 0%'},{scale:1.28,duration:5.6,ease:'none'},155);
+ entre('#t13f',155.5);entre('#t13g',155.7,{s:.07});
+ confettis('#cf',[147.4,151.4,155.2],161);
+}
+/* =====================================================  12 · L'IMPACT EN CHIFFRES  (160–168) */
+{const c=[['18','','formations,<br>en présentiel<br>et en ligne',J,N],['50','+','jeunes réunis<br>à Kabala pour<br>Doni Blon',B,W],['14','','nouveaux<br>membres<br>intronisés<br>en août',T,N],['3','','distinctions<br>à la Convention<br>nationale',M,W]];
+ scene('s13',160,168,`<div class="a h ni" id="t14a" style="left:0;width:1080px;top:140px;text-align:center;font-size:160px">Une année<br>d’impact</div>`+c.map((k,i)=>`<div class="a" id="q${i}" style="left:${64+(i%2)*490}px;top:${520+(i>>1)*660}px;width:462px;height:632px;border-radius:36px;background:${k[3]};color:${k[4]};overflow:hidden"><div class="a" style="right:-130px;bottom:-130px;width:340px;height:340px;border-radius:50%;border:34px solid currentColor;opacity:.14"></div><div class="a h" style="left:36px;top:54px;font-size:236px;white-space:nowrap"><span style="font-size:.5em;vertical-align:.4em">${k[1]}</span><span id="u${i}">0</span></div><div class="a p" id="w${i}" style="left:42px;top:322px;width:410px;font-size:54px;font-weight:700;line-height:1.22">${k[2]}</div></div>`).join(''),{bg:W,tr:'volets'});
+ entre('#t14a',160.3,{l:1});c.forEach((k,i)=>{tl.set('#q'+i,{backfaceVisibility:'hidden'},159);tl.fromTo('#q'+i,{rotationY:-270,z:-700,y:160,transformPerspective:1700},{rotationY:0,z:0,y:0,duration:1.5,ease:'power3.out'},160.4+i*.2);reflet($('#q'+i),161.7+i*.2);entre('#w'+i,161.4+i*.2,{s:.03});tl.to('#q'+i,{y:-14,duration:1.2,ease:'sine.inOut',yoyo:true,repeat:3},162.4+i*.2)});
+ borne(160,169,t=>{c.forEach((k,i)=>$('#u'+i).textContent=Math.round(k[0]*eo((t-161-i*.2)/1.3)))});
+}
+/* =====================================================  13 · PARTENAIRES  (168–176) */
+{const s=scene('s14',168,184,`<div class="a" id="v14" style="inset:0;background:radial-gradient(ellipse at 50% 48%,rgba(11,9,32,.88) 40%,rgba(11,9,32,.62))"></div>
+  <div class="a h" id="t15a" style="left:0;width:1080px;top:560px;text-align:center;font-size:162px">Former.<br>Protéger.<br><span class="j">Rassembler.</span></div>
+  <div class="a h" id="t15b" style="left:0;width:1080px;top:1124px;text-align:center;font-size:92px">Demain, écrivons<br>la suite <span class="te">avec vous.</span></div>
+  <div class="a k j" id="t15k" style="left:0;width:1080px;top:392px;text-align:center;font-size:42px">Merci à nos partenaires</div>
+  ${['CENOU','ADM Rénovation','ASCO DECOR'].map((n,i)=>`<div class="a h ni" id="y${i}" style="left:160px;top:${500+i*284}px;width:760px;height:256px;border-radius:32px;background:#fff;text-align:center;line-height:250px;font-size:${i?88:128}px">${n}</div>`).join('')}
+  <div class="a p" id="t15c" style="left:0;width:1080px;top:1400px;text-align:center;font-size:66px;font-weight:700">Merci de croire<br>en la jeunesse étudiante.</div>
+  <div class="a h j" id="mca" style="left:60px;top:110px;font-size:280px;white-space:nowrap">Merci</div>
+  <div class="a p" id="mcb" style="left:78px;top:410px;font-size:57px;font-weight:700;line-height:1.3;white-space:nowrap">à toutes les personnes<br><span class="j">de bonne volonté,</span><br>présentes dans cette salle ou non.</div>
+  ${[['f','Votre soutien financier',J],['b','Votre appui matériel',T],['i','Votre image à nos côtés',B]].map((q,i)=>`<div class="pil mcp" id="mp${i}" style="left:72px;top:${668+i*114}px;height:100px;width:800px;font-size:46px;background:${q[2]};color:${N}"><svg viewBox="0 0 68 68" fill="none" stroke="${N}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">${{f:'<circle cx="34" cy="34" r="25"/><path d="M28 48V22h15M28 35h12"/>',b:'<path d="M9 21l25-12 25 12v26L34 59 9 47zM9 21l25 12 25-12M34 33v26"/>',i:'<rect x="7" y="20" width="54" height="37" rx="8"/><circle cx="34" cy="38" r="10"/><path d="M23 20l5-9h12l5 9"/>'}[q[0]]}</svg>${q[1]}</div>`).join('')}
+  <div class="a h" id="mcc" style="left:0;width:1080px;text-align:center;top:1776px;font-size:66px;white-space:nowrap">Cette réussite est aussi <span class="j">la vôtre.</span></div>`,{tr:'cube'});
+ const cy=cylindre(s,168,177);s.prepend(cy);
+ entre('#t15a',168.2,{s:.14});entre('#t15b',168.9,{s:.05});sort('#t15a',171.3);sort('#t15b',171.3);
+ entre('#t15k',171.8);[0,1,2].forEach(i=>{tl.set('#y'+i,{backfaceVisibility:'hidden',autoAlpha:0},167);tl.set('#y'+i,{autoAlpha:1},171.9+i*.14);tl.fromTo('#y'+i,{rotationY:200,scale:.5,transformPerspective:1400},{rotationY:0,scale:1,duration:1.1,ease:'back.out(1.3)'},171.9+i*.14);tl.to('#y'+i,{rotationY:-100,scale:.6,duration:.55,ease:'power3.in'},174.95+i*.07);tl.set('#y'+i,{autoAlpha:0},175.52+i*.07)});entre('#t15c',172.2,{s:.03});['#t15k','#t15c'].forEach(q=>sort(q,175));
+ // le mur de photos se défait et se recompose en cœur, qui bat avec la musique
+ tl.to(cy,{opacity:0,duration:.75,ease:'power1.inOut'},174.95);tl.to('#v14',{opacity:0,duration:.6},175.7);
+ const rm=anneaux(s,{x:540,y:1390,r0:430,g:92,w:34,n:6,v:6,op:.16});s.insertBefore(rm,$('#v14'));onde(rm,175.6,{fin:185});
+ const HP=Array.from({length:181},(_,i)=>{const a=i/90*Math.PI;return [16*Math.sin(a)**3,-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))-2.5]}),
+  trace=u=>'M'+HP.map(q=>(q[0]*u).toFixed(1)+' '+(q[1]*u).toFixed(1)).join('L')+'Z',
+  cr=el(`<div class="a" style="inset:0;perspective:1900px"><div class="a" style="left:540px;top:1390px;width:0;height:0">
+   <svg class="rg" id="hl" viewBox="-600 -600 1200 1200" style="left:-600px;top:-600px;width:1200px;height:1200px;filter:blur(46px);opacity:0"><path d="${trace(22.5)}" fill="${J}"/></svg>
+   <div class="a" id="hm" style="width:0;height:0;perspective:1700px"></div>
+   <svg class="rg" viewBox="-600 -600 1200 1200" style="left:-600px;top:-600px;width:1200px;height:1200px"><path id="hc" d="${trace(23.1)}" fill="none" stroke="${J}" stroke-width="9" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/></svg></div></div>`,s).firstElementChild,
+  hm=$('#hm'),gc=alea(5),hc=[],dans=(x,y)=>{let k=false;for(let i=0,j=180;i<181;j=i++){const [a,b]=HP[i],[c,d]=HP[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)k=!k}return k};
+ for(let l=0;l<9;l++)for(let c=0;c<8;c++){const x=(c-3.5+(l%2?.25:-.25))*120,y=(l-4)*80;
+   if(![[0,0],[-57,-37],[57,-37],[-57,37],[57,37],[0,-37],[0,37],[-57,0],[57,0]].some(q=>dans((x+q[0])/21.6,(y+q[1])/21.6)))continue;
+   const a=gc()*6.283,d=1000+gc()*900;hc.push({e:el(`<img src="ph/m_${MUR[(hc.length*7+l)%MUR.length]}.jpg" style="position:absolute;left:-57px;top:-37px;width:114px;height:74px;border-radius:9px;opacity:0">`,hm),x,y,X:Math.cos(a)*d*.7,Y:Math.sin(a)*d-400,Z:-1500+gc()*2200,q:gc()*.55+l*.025,rx:(gc()-.5)*300,ry:(gc()-.5)*420})}
+ const hr=el('<i class="ref" style="left:-620px;top:-520px;width:300px;height:1040px;opacity:0"></i>',hm),bat=u=>{u=((u%1)+1)%1;return u<.07?Math.sin(u/.07*Math.PI/2):Math.exp(-7*(u-.07))};
+ borne(174,185.5,t=>{const p=1+(.045*bat(t-176)+.025*bat(t-176.28))*lim((t-177.8)*3),u=1+9*(1-eio((t-176.3)/1.55));
+   cr.style.transform=`rotateX(${4*Math.sin(t*.9)}deg) rotateY(${-12*Math.sin((t-176.4)*.62)}deg) scale(${p})`;
+   hm.style.clipPath=u>9.9?'none':`polygon(${HP.map(q=>(q[0]*21.6*u).toFixed(1)+'px '+(q[1]*21.6*u).toFixed(1)+'px').join(',')})`;
+   $('#hc').setAttribute('stroke-dashoffset',1-eio((t-177.3)/1.3));$('#hl').style.opacity=.42*lim((t-177.4)/.8)*(.7+4*(p-1));
+   hr.style.transform=`skewX(-16deg) translateX(${-200+1500*eio((t-179.6)/1.3)}px)`;hr.style.opacity=t>179.6&&t<180.9?1:0;
+   for(const h of hc){const w=eio((t-175.05-h.q)/1.7),v=1-w;h.e.style.opacity=lim((t-175.05-h.q)*2.4);h.e.style.transform=`translate3d(${h.x+(h.X-h.x)*v}px,${h.y+(h.Y-h.y)*v}px,${h.Z*v}px) rotateX(${h.rx*v}deg) rotateY(${h.ry*v}deg) scale(${1+2.6*v})`}});
+ entre('#mca',176,{l:1,s:.07});entre('#mcb',176.5,{s:.045});[0,1,2].forEach(i=>tl.fromTo('#mp'+i,{x:-900},{x:0,duration:.9,ease:'expo.out'},177.8+i*.28));entre('#mcc',179.4,{s:.09});
+}
+/* =====================================================  14 · PASSATION  (176–188) */
+O=72;
+{const s=scene('s15',176,188,`<canvas id="or" width="1080" height="1920"></canvas>
+  ${img('passation',box(110,440,860,1290)+'border-radius:300px 300px 36px 36px','50% 12%','c','p15')}
+  <div class="a h" id="n15a" style="left:60px;top:120px;font-size:180px">2026</div><div class="a p" id="n15b" style="left:68px;top:312px;width:440px;font-size:42px;font-weight:700">Alassane DIALLO</div>
+  <div class="a h j" id="n15c" style="right:60px;top:120px;font-size:180px">2027</div><div class="a p" id="n15d" style="right:68px;top:312px;width:480px;font-size:42px;font-weight:700;text-align:right">Abdoulaye Mohamed Assalia MAÏGA</div>
+  <svg class="a" id="fl" viewBox="0 0 300 60" style="left:810px;top:930px;width:300px"></svg>
+  <div class="a" id="v15" style="left:0;top:1200px;width:1080px;height:720px;background:linear-gradient(rgba(11,9,32,0),${N} 42%)"></div>
+  <div class="a h" id="t16a" style="left:0;width:1080px;top:1540px;text-align:center;font-size:140px">Le relais<br>se transmet.</div>
+  <div class="a h" id="t16b" style="left:0;width:1080px;top:1550px;text-align:center;font-size:113px">JCI U Kabala,<br><span class="j">l’étoile montante !</span></div>`,{x:50,y:50,cols:[T,J]});
+ const r=anneaux(s,{x:540,y:960,r0:470,g:74,w:36,n:7,v:7,op:.26});s.prepend(r);onde(r,176.2,{d:2.2,s:.13,fin:188.8});
+ tl.fromTo('#p15',{clipPath:'inset(50% 0% 50% 0% round 300px 300px 36px 36px)'},{clipPath:'inset(0% 0% 0% 0% round 300px 300px 36px 36px)',duration:1.3,ease:'expo.inOut'},176);tl.fromTo('#p15 img',{scale:1.2,transformOrigin:'50% 0%'},{scale:1.01,duration:12.4,ease:'power1.out'},176);
+ const go=alea(21),po=Array.from({length:110},()=>[go()*1080,go()*2080,30+go()*70,3+go()*7,go()*6.28,go()]),co=$('#or').getContext('2d');
+ borne(175,189,t=>{co.clearRect(0,0,1080,1920);const a=lim((t-176.6)/2);for(const p of po){const y=1980-((p[1]+(t-175)*p[2])%2080),x=p[0]+30*Math.sin(t*.8+p[4]);co.globalAlpha=a*(.25+.6*Math.abs(Math.sin(t*1.3+p[4])))*lim((Math.hypot((x-280)/320,(y-270)/180)-1)*4)*lim((Math.hypot((x-800)/320,(y-270)/180)-1)*4);co.fillStyle=p[5]<.75?J:W;co.beginPath();co.arc(x,y,p[3],0,7);co.fill()}co.globalAlpha=1});
+ entre('#n15a',177.2,{l:1});entre('#n15b',177.6);entre('#n15c',179,{l:1});entre('#n15d',179.4);
+ tl.fromTo('#v15',{opacity:0},{opacity:1,duration:.9,ease:'power1.inOut'},179.9);entre('#t16a',180.6);sort('#t16a',183.7);entre('#t16b',184.3,{s:.08});
+}
+/* =====================================================  15 · FINAL  (188–196) */
+{const s=scene('s16',188,196,`<canvas id="cz" width="1080" height="1920" style="mask:radial-gradient(ellipse 620px 300px at 540px 1220px,rgba(0,0,0,.28) 60%,#000 100%),radial-gradient(ellipse 560px 125px at 540px 1570px,rgba(0,0,0,.08) 66%,#000 100%);mask-composite:intersect"></canvas><div class="a" id="d17" style="left:140px;top:290px;width:800px;height:800px;border-radius:50%;background:${N}"></div>
+  <img class="a" id="lg1" src="../img/logo_blanc.png" style="left:240px;top:515px;width:600px">
+  <div class="a h" id="t17a" style="left:0;width:1080px;top:1066px;text-align:center;font-size:138px;filter:drop-shadow(0 0 16px ${N}) drop-shadow(0 0 16px ${N})">Au sommet de<br><span class="j">l’excellence !</span></div>
+  <div class="a k te" id="t17b" style="left:0;width:1080px;top:1392px;text-align:center;letter-spacing:.06em;font-size:62px;text-transform:none">#TeamAD2026</div>
+  <div class="a p" id="t17c" style="left:0;width:1080px;top:1536px;text-align:center;font-size:50px;font-weight:700">Réalisé par : Koro Soumaïla BERETE</div><div class="a" id="nr" style="inset:0;background:#000;opacity:0"></div>`,{x:50,y:35,cols:[B,T]});
+ const r=anneaux(s,{x:540,y:690,r0:400,g:112,w:56,n:9,v:7,op:.32});s.prepend(r);onde(r,188.1,{d:1.8,s:.09});
+ tl.fromTo('#lg1',{scale:.4,autoAlpha:0},{scale:1,autoAlpha:1,duration:1.1,ease:'back.out(1.6)'},188.3);
+ confettis('#cz',[188.6,190.4],196.5,19);
+ entre('#t17a',189,{l:1});entre('#t17b',190);entre('#t17c',190.6,{s:.05});
+ tl.to('#nr',{opacity:1,duration:1.1,ease:'power1.in'},194.8);
+}
+tl.set({},{},FIN);
+window.aller=x=>{MT=x/TEMPO;tl.seek(MT,false);const t=G(MT);for(const f of F)f(t)};
+// combien de sous-images faut-il entre x et x+dx pour un flou de mouvement net ? (1, 2, 4, 8 ou 16 selon le déplacement le plus rapide à l'écran)
+window.sousImages=(x,dx)=>{const t=G(x/TEMPO);let k=1;for(const v of VIF)if(t>=v[0]&&t<=v[1])k=Math.max(k,v[2]);
+  const pos=()=>{const m=new Map();for(const c of film.children)if(c.style.visibility!=='hidden')for(const e of [c,...c.querySelectorAll('*')]){const q=e.getBoundingClientRect();if((q.width||q.height)&&q.right>0&&q.left<1080&&q.bottom>0&&q.top<1920&&e.checkVisibility({opacityProperty:true,visibilityProperty:true}))m.set(e,q)}return m};
+  aller(x);const a=pos();aller(x+dx);const b=pos();let d=0;for(const [e,q] of a){const w=b.get(e);if(w)d=Math.max(d,Math.abs(q.left-w.left),Math.abs(q.right-w.right),Math.abs(q.top-w.top),Math.abs(q.bottom-w.bottom))}
+  return Math.max(k,d>20?8:d>7?4:d>2?2:1)};
+window.pret=Promise.all([document.fonts.load('800 40px PJ'),document.fonts.load('700 40px PJ'),document.fonts.load('600 40px PJ'),...$$('img').map(i=>i.decode().catch(()=>{throw new Error('image absente : '+i.src)}))]).then(()=>{aller(0);return true});
+if(new URLSearchParams(location.search).has('lire'))pret.then(()=>{const d=performance.now()-1000*(+new URLSearchParams(location.search).get('lire')||0);(function b(){aller(Math.min(DUREE,(performance.now()-d)/1000));requestAnimationFrame(b)})()});
+</script>
+</body>
+</html>

@@ -1,9 +1,12 @@
-"""Bande-son originale du film (écrite à 120 BPM, 1 mesure = 2 s, 268 s ; jouée à 134,5 BPM, soit 239,19 s).
+"""Bande-son originale du film (écrite à 120 BPM, 1 mesure = 2 s, 268 s).
+Le tempo et les pauses de lecture sont lus dans la page du film : horizontal = 134,5 BPM, 239 s ; vertical = 126 BPM, 285 s.
 
-Usage : python3 video/musique.py sortie.wav   (demande fluidsynth, FluidR3_GM.sf2, mido, numpy, ffmpeg)
+Usage : python3 video/musique.py sortie.wav [video/film_vertical.html]   (demande fluidsynth, FluidR3_GM.sf2, mido, numpy, ffmpeg)
 """
+import json
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -13,9 +16,12 @@ import mido
 import numpy as np
 
 SR, BPM, TPB = 44100, 120, 480
-TEMPO = 0.8925  # durée réelle / durée écrite, comme dans film.html
-FIN = 268
-MES = 134  # mesures de 2 s
+with open(sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "film.html"), encoding="utf-8") as page:
+    REGLAGE = re.search(r"TEMPO=([\d.]+),(?: INS=(\[\[.*?\]\]),)?", page.read())
+TEMPO = float(REGLAGE[1])  # durée réelle / durée écrite
+PAUSES = json.loads(REGLAGE[2] or "[]")  # [instant du film, durée ajoutée, …]
+FIN = 268 + sum(p[1] for p in PAUSES)
+MES = round(FIN / 2)  # mesures de 2 s
 SF2 = "/usr/share/sounds/sf2/FluidR3_GM.sf2"
 random.seed(4)
 
@@ -27,13 +33,29 @@ INSTR = {0: 12, 1: 46, 2: 33, 3: 48, 4: 24, 5: 61, 6: 89, 7: 14, 8: 11}  # balaf
 notes = []  # (debut s, duree s, canal, note, velocite)
 
 
+def D(t):
+    """Instant du film → instant joué, pauses comprises."""
+    return t + sum(p[1] for p in PAUSES if t > p[0])
+
+
+def film(s):
+    """L'inverse : pendant une pause, le film reste au même instant."""
+    for p in PAUSES:
+        if s <= p[0]:
+            return s
+        if s <= p[0] + p[1]:
+            return p[0]
+        s -= p[1]
+    return s
+
+
 def n(t, d, c, h, v):
     notes.append((t, d, c, h, max(1, min(127, int(v + random.uniform(-5, 5))))))
 
 
 def section(m):
     """Niveau d'énergie par mesure, calé sur les scènes du film."""
-    t = m * 2
+    t = film(m * 2)
     if t < 4: return "souffle"
     if t < 8: return "ouverture"
     if t < 18: return "marche"
@@ -147,23 +169,23 @@ for m in range(MES):
 for t in (0, .22, 1, 1.22, 2, 2.22, 3, 3.22):
     n(t, .2, 9, 41, 84 if t % 1 == 0 else 60)
 for h in (38, 50, 57, 62, 66, 69, 74):
-    n(260, 6.5, 3, h, 84)
-    n(260, 6.5, 6, h, 70)
+    n(D(260), 6.5, 3, h, 84)
+    n(D(260), 6.5, 6, h, 70)
 for k, h in enumerate((62, 66, 69, 74, 78, 81, 86, 90)):
-    n(260 + k * .125, 3, 1, h, 88)
-    n(262 + k * .25, 3, 7, h, 48)
-n(260, 3, 9, 49, 100)
-n(260, .5, 9, 36, 118)
+    n(D(260) + k * .125, 3, 1, h, 88)
+    n(D(262) + k * .25, 3, 7, h, 48)
+n(D(260), 3, 9, 49, 100)
+n(D(260), .5, 9, 36, 118)
 # cloches sur les distinctions
 for t in (211.5, 215.5, 219.5):
     for k, h in enumerate((74, 78, 81, 86)):
-        n(t + k * .125, 2, 7, h, 66)
+        n(D(t) + k * .125, 2, 7, h, 66)
 # le socle : 18 blocs tombent en roulement de tambours, puis un carillon à chaque page de formations en ligne
 for k in range(18):
-    n(67.75 + k * .045, .1, 9, (41, 43, 45, 47, 48, 50)[k // 3], 56 + k * 3)
+    n(D(67.75) + k * .045, .1, 9, (41, 43, 45, 47, 48, 50)[k // 3], 56 + k * 3)
 for t in (93.3, 96.5, 99.5, 102.5):
-    n(t, .5, 8, 81, 84)
-    n(t + .125, .9, 8, 86, 88)
+    n(D(t), .5, 8, 81, 84)
+    n(D(t) + .125, .9, 8, 86, 88)
 
 
 def rendre(tmp):
@@ -252,21 +274,21 @@ def main():
 
         sw, im, cl = souffle(0.9), impact(), clic()
         for t in (8, 15.5, 18, 24, 30, 36, 40, 54, 68, 71, 87, 93, 106, 110, 120, 124, 132, 137, 143, 148, 158, 166, 176, 181, 190, 194, 200, 208, 211.5, 215.5, 219.3, 224, 232, 235.8, 240, 248, 256, 260):
-            ajoute(sw, t * TEMPO - 0.85, 0.30)
+            ajoute(sw, D(t) * TEMPO - 0.85, 0.30)
         for t in (73.5, 76.5, 79, 81.5, 84):  # la caméra vole d'une formation à l'autre
-            ajoute(sw, (t + 0.05) * TEMPO - 0.85, 0.24)
-            ajoute(im, (t + 0.38) * TEMPO, 0.2)
+            ajoute(sw, D(t + 0.05) * TEMPO - 0.85, 0.24)
+            ajoute(im, D(t + 0.38) * TEMPO, 0.2)
         for t in (96.5, 99.5, 102.5, 150.6, 152.35, 154.1, 155.85, 202.6, 203.4, 204.2):  # sessions en ligne, carrousel national, pages du bulletin
-            ajoute(sw, t * TEMPO - 0.85, 0.15)
+            ajoute(sw, D(t) * TEMPO - 0.85, 0.15)
         for t in (4, 8, 18, 36, 40, 54, 68.52, 71, 93, 106, 120, 143, 148, 158, 176, 190, 200, 208, 211.5, 215.5, 219.3, 224, 240, 248, 256, 260):
-            ajoute(im, t * TEMPO, 0.42)
+            ajoute(im, D(t) * TEMPO, 0.42)
         for t in (88.15, 88.55, 89.25, 89.72, 90.85, 91.28):  # clics de souris de la scène Canva
-            ajoute(cl, t * TEMPO, 0.34)
+            ajoute(cl, D(t) * TEMPO, 0.34)
         for k in range(6):  # le cœur de photos bat à l'image
-            ajoute(coeur(), (242 + k) * TEMPO, 0.4)
-            ajoute(coeur(), (242.28 + k) * TEMPO, 0.25)
+            ajoute(coeur(), D(242 + k) * TEMPO, 0.4)
+            ajoute(coeur(), D(242.28 + k) * TEMPO, 0.25)
         for k in range(13):  # frappe au clavier
-            ajoute(cl, (89.82 + k * 0.062) * TEMPO, 0.09)
+            ajoute(cl, D(89.82 + k * 0.062) * TEMPO, 0.09)
         a = np.tanh(a * 1.25) / np.tanh(1.25)
         q = int(2.5 * SR)
         a[-q:] *= np.linspace(1, 0, q)[:, None] ** 1.5
