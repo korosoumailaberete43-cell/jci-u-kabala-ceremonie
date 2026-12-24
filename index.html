@@ -3,140 +3,249 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cérémonie de récompense et passation des charges</title>
-<meta name="claude:search" content="Page mobile au format stories, comme sur Instagram, pour une cérémonie de récompense et de passation des charges d'une organisation universitaire de jeunes leaders, ouverte en scannant un QR code dans la salle. On avance écran par écran en touchant ou en glissant : naissance de l'organisation, chaque mandat avec son président et sa devise, leadership, palmarès, projets, passage de relais, puis une grande galerie photo filtrable par activité. Bleu nuit, accents dorés, grande typographie, photos plein écran.">
+<title>JCI Universitaire Kabala · Mandat 2026</title>
+<meta name="description" content="Le film du mandat 2026 de la JCI Universitaire Kabala, ses 18 formations, ses projets, son palmarès et toutes ses photos. Cérémonie de récompense et passation des charges, 24 décembre 2026.">
 <meta name="theme-color" content="#0B0920">
+<!-- aperçu du lien sur WhatsApp, Facebook, etc. -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="JCI Universitaire Kabala">
+<meta property="og:url" content="https://jci-u-kabala.vercel.app/">
+<meta property="og:title" content="JCI Universitaire Kabala : le film du mandat 2026">
+<meta property="og:description" content="18 formations, des projets solidaires, trois distinctions nationales. Regardez le film et revivez l’année en photos.">
+<meta property="og:image" content="https://jci-u-kabala.vercel.app/img/partage.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Le film du mandat 2026 de la JCI Universitaire Kabala">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="img/icone.png">
+<link rel="apple-touch-icon" href="img/icone.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-:root{color-scheme:dark;--ink:#0B0920;--night:#130F2D;--navy:#1F4789;--blue:#0097D7;--sky:#3DB5EA;--teal:#57BCBC;--gold:#EFC40F;--line:rgba(255,255,255,.16)}
+:root{color-scheme:dark;--ink:#0B0920;--carte:#14122f;--navy:#1F4789;--blue:#0097D7;--sky:#3DB5EA;--teal:#57BCBC;--gold:#EFC40F;--gris:#c9d3e6;--line:rgba(255,255,255,.14)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:#06051a;color:#fff;font:17px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:#06051a;color:#fff;font:17px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;overflow:hidden;overscroll-behavior:none}
 img{display:block;max-width:100%}
-h1,h2{margin:0;font-weight:800;letter-spacing:-.025em;line-height:1.08}
-p,q,blockquote,figure,ol,ul{margin:0}
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.025em;line-height:1.1;text-wrap:balance}
+p,blockquote,figure,ol,ul,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit}
-.app{position:fixed;inset:0;margin:0 auto;max-width:520px;background:var(--ink);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-@media (min-width:600px){.app{inset:16px auto;left:0;right:0;border-radius:26px;box-shadow:0 30px 80px rgba(0,0,0,.6)}}
-/* progression */
-.prog{position:absolute;z-index:20;top:0;left:0;right:0;display:flex;gap:3px;padding:10px 10px 0}
-.prog i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden;position:relative}
-.prog b{position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left}
-.paused-tag{position:absolute;z-index:21;top:58px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(11,9,32,.6);opacity:0;transition:opacity .2s}
-.app.hold .paused-tag{opacity:1}
-.topbar{position:absolute;z-index:20;top:20px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center}
-.topbar img{width:86px;height:auto}
-.pill{min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(11,9,32,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-weight:700;font-size:14px;cursor:pointer}
-/* écrans */
-.stage{position:absolute;inset:0}
-.s{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s .5s;overflow:hidden;background:var(--ink)}
-.s.on{opacity:1;visibility:visible;transition:opacity .5s ease}
-.s .in{position:absolute;inset:0;padding:86px 24px 40px;display:flex;flex-direction:column;justify-content:center;gap:12px;z-index:2}
-.s .in.bottom{justify-content:flex-end;padding-bottom:48px}
-.a{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:0s}
-.s.on .a{opacity:1;transform:none;transition-delay:calc(var(--d,0s) + .15s)}
-.eyebrow{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
-.txt{font-size:17px;line-height:1.55;color:#dfe6f3;max-width:34ch}
-.txt.sm{font-size:15px;color:#c3cde0}
-.src{font-size:12px;color:#97a3bd}
-h2{font-size:26px}
-h2.xl{font-size:clamp(32px,9vw,44px)}
+sup{font-size:.62em;line-height:0}
+a,button{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* une seule vue visible à la fois : l'accueil, une page ou la galerie */
+.vue{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--ink);outline:0}
+.vue[hidden],.attente .vue{display:none}
+.barre{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 16px;padding-left:max(16px,env(safe-area-inset-left));background:rgba(11,9,32,.93);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-weight:700;font-size:15px;color:var(--gris)}
+.barre>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 17px;border-radius:999px;border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.06);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.pill svg{width:18px;height:18px}
+.pill.or{border-color:var(--gold);background:var(--gold);color:var(--ink)}
+.eyebrow{font-size:14px;font-weight:800;letter-spacing:.04em;color:var(--gold)}
 /* accueil */
-.s-hero{background:radial-gradient(80% 50% at 70% 62%,rgba(61,181,234,.35),transparent 70%),linear-gradient(180deg,#0B0920,#13104a 60%,#0B0920)}
-.rings{position:absolute;width:150%;max-width:none;left:-25%;top:30%;opacity:.16;pointer-events:none;animation:spin 90s linear infinite}
-.rings.big{width:190%;left:-45%;top:20%;opacity:.13}
-@keyframes spin{to{transform:rotate(360deg)}}
-.s-hero h1{font-size:clamp(34px,10vw,48px)}
-.s-hero h1 span{color:var(--gold)}
-.duohero{flex:1 1 auto;min-height:0;display:flex;justify-content:center}
-.duohero img{height:100%;max-height:46vh;max-height:46dvh;width:auto;object-fit:contain;filter:drop-shadow(0 20px 40px rgba(0,0,0,.5))}
-.hint{font-size:clamp(12px,3.55vw,14px);font-weight:600;color:#cdd6ea}
-.hint span{display:inline-block;animation:nudge 1.6s ease-in-out infinite}
-@keyframes nudge{50%{transform:translateX(6px)}}
-/* écrans photo */
-.s-photo .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.08);transition:transform 6s ease-out}
-.s-photo.on .bg{transform:scale(1)}
-.s-photo::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(11,9,32,.55) 0%,rgba(11,9,32,.05) 28%,rgba(11,9,32,.35) 48%,rgba(11,9,32,.92) 72%,#0B0920 100%)}
-.date{font-size:clamp(40px,12vw,58px);font-weight:800;letter-spacing:-.03em;line-height:1}
-.date small{display:block;font-size:15px;font-weight:700;letter-spacing:.02em;color:var(--sky);margin-bottom:8px}
-blockquote{font-size:clamp(26px,7.4vw,34px);font-weight:800;line-height:1.18;letter-spacing:-.02em}
-.ok{align-self:flex-start;font-weight:800;font-size:15px;color:var(--ink);background:var(--gold);border-radius:999px;padding:8px 16px}
-.ok::before{content:"✓ "}
-.big{font-size:clamp(64px,20vw,96px);font-weight:800;line-height:.95;letter-spacing:-.04em;color:var(--sky)}
-.big.gold{color:var(--gold);font-size:clamp(54px,16vw,80px)}
-/* mandats */
-.s-mandat{background:radial-gradient(90% 55% at 50% 30%,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%),var(--ink)}
-.s-mandat .in{justify-content:flex-end}
-.portrait{position:relative;flex:1 1 auto;min-height:0;display:flex;justify-content:center;align-items:flex-end}
-.portrait img{height:100%;max-height:44vh;max-height:44dvh;width:auto;aspect-ratio:3/4;object-fit:cover;border-radius:22px;box-shadow:0 0 0 2px var(--c),0 24px 60px rgba(0,0,0,.5)}
-.portrait span{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);background:var(--c);color:var(--ink);font-weight:800;font-size:15px;padding:5px 14px;border-radius:999px;white-space:nowrap}
-.slogan{display:block;margin-top:14px;font-size:clamp(24px,7vw,32px);font-weight:800;line-height:1.15;letter-spacing:-.02em;color:var(--c);quotes:none}
-.role{font-size:14px;font-weight:700;color:#aab6cf;margin-top:-6px}
-/* leadership */
-.s-leader{background:linear-gradient(180deg,#0B0920,#132a5c)}
-.pillars{list-style:none;padding:0;display:grid;gap:12px;counter-reset:p}
-.pillars li{counter-increment:p;font-size:clamp(26px,7.6vw,34px);font-weight:800;line-height:1.1;letter-spacing:-.02em;padding-left:52px;position:relative}
-.pillars li::before{content:counter(p);position:absolute;left:0;top:2px;width:38px;height:38px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-items:center;font-size:18px}
-/* projets */
-.s-proj{background:radial-gradient(90% 60% at 80% 20%,color-mix(in srgb,var(--c) 35%,transparent),transparent 70%),var(--ink)}
-.tags{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.tags li{font-size:14px;font-weight:600;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.1)}
-.fig{font-size:18px;font-weight:600;color:#dfe6f3}
-.fig b{font-size:42px;color:var(--gold);margin-right:6px}
-/* passation */
-.s-pass{background:radial-gradient(70% 45% at 30% 45%,rgba(61,181,234,.28),transparent 70%),radial-gradient(70% 45% at 75% 50%,rgba(239,196,15,.2),transparent 70%),var(--ink)}
-.duo{display:flex;align-items:center;gap:10px;margin:10px 0}
-.duo figure{flex:1;position:relative}
-.duo img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:18px;box-shadow:0 0 0 2px var(--c)}
-.duo figcaption{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);background:var(--c);color:var(--ink);font-weight:800;font-size:14px;padding:4px 12px;border-radius:999px}
-.arrow{font-size:28px;font-weight:800;color:var(--gold)}
-/* intro galerie */
-.s-galintro .mosaic{position:absolute;inset:-4%;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;opacity:.55;transform:rotate(-4deg) scale(1.08)}
-.s-galintro .mosaic img{width:100%;height:100%;object-fit:cover;aspect-ratio:3/4}
-.s-galintro::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(11,9,32,.6),rgba(11,9,32,.3) 30%,rgba(11,9,32,.95) 66%,#0B0920)}
-.cta{align-self:flex-start;min-height:52px;padding:12px 24px;border:0;border-radius:999px;background:var(--gold);color:var(--ink);font-weight:800;font-size:17px;cursor:pointer;margin-top:6px}
-.slogan-end{font-size:14px;font-weight:700;color:var(--sky);margin-top:6px}
-/* navigation invisible */
-.navbtn{position:absolute;z-index:10;top:70px;bottom:0;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.navbtn.prev{left:0;width:30%}
-.navbtn.next{right:0;width:70%}
-.navbtn:focus-visible,.pill:focus-visible,.cta:focus-visible,.chip:focus-visible,.shot:focus-visible,.lb button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
-.s .in{pointer-events:none}
-.s .in button{pointer-events:auto}
-.s-galintro .in{z-index:11}
+.logo{display:block;width:92px;height:auto;margin-right:auto}
+.hero{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:56vh;min-height:56svh;padding:min(210px,25vh) 20px 22px;overflow:hidden;isolation:isolate}
+.hero>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:50% 9%}
+.hero::after{content:"";position:absolute;inset:0 0 -1px;z-index:-1;background:linear-gradient(180deg,rgba(11,9,32,.1) 0,rgba(11,9,32,0) 24%,rgba(11,9,32,.44) 45%,rgba(11,9,32,.8) 66%,var(--ink) 97%)}
+.hero h1{margin-top:6px;font-size:clamp(31px,8.9vw,44px)}
+.hero h1 span{color:var(--gold)}
+.hero p:last-child{margin-top:10px;font-weight:600;color:#e2e9f5;text-wrap:balance}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px 16px 28px}
+.carte{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:178px;padding:14px 14px 15px;border-radius:22px;overflow:hidden;isolation:isolate;background:var(--carte);transition:transform .18s}
+.carte:active{transform:scale(.975)}
+.carte.large{grid-column:1/-1;min-height:212px;padding:18px}
+.carte>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.carte::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,9,32,.08) 12%,rgba(11,9,32,.5) 52%,rgba(11,9,32,.95) 100%)}
+.carte b{font-size:21px;font-weight:800;line-height:1.12;letter-spacing:-.02em}
+.carte span{margin-top:4px;font-size:14.5px;font-weight:600;line-height:1.35;color:#dde6f5}
+.carte.large b{font-size:28px}
+.carte.large span{font-size:16px}
+.carte i{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-items:center}
+.carte i svg{width:20px;height:20px}
+.pied{padding:4px 20px 34px;text-align:center;font-size:14.5px;font-weight:600;color:#aab6cf}
+.pied b{display:block;color:var(--sky);font-weight:800;font-size:16px;margin-bottom:2px}
+.mos{position:absolute;inset:0;z-index:-2;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:0!important}
+.mos img{width:100%;height:100%;object-fit:cover}
+@media (hover:hover){.carte:hover>img{transform:scale(1.05)}.pill:hover{background:rgba(255,255,255,.14)}.pill.or:hover{background:#ffd62e}}
+/* pages */
+.tete{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;min-height:min(46vh,420px);padding:150px 20px 20px;overflow:hidden;isolation:isolate}
+.tete>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
+.tete::after{content:"";position:absolute;inset:0 0 -1px;z-index:-1;background:linear-gradient(180deg,rgba(11,9,32,.1) 0,rgba(11,9,32,.28) 34%,rgba(11,9,32,.84) 76%,var(--ink) 100%)}
+.tete h1{font-size:clamp(35px,10vw,56px)}
+.tete p{max-width:44ch;color:#e6ecf7;font-weight:600}
+.tete .eyebrow{color:var(--gold);font-weight:800}
+.nb{white-space:nowrap}
+.corps{max-width:1120px;margin:0 auto;padding:10px 20px 40px}
+.corps h2{margin:38px 0 14px;font-size:clamp(25px,6.8vw,34px)}
+.corps h2:first-child{margin-top:12px}
+.corps h2 small{display:block;margin-bottom:5px;font-size:14px;font-weight:800;letter-spacing:.02em;color:var(--gold)}
+.txt{max-width:62ch;color:#dfe6f3}
+.txt+.txt{margin-top:12px}
+.chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 4px}
+.chiffres div{padding:14px 8px 13px;border-radius:18px;background:var(--carte);text-align:center}
+.chiffres dt{font-size:clamp(34px,10.5vw,52px);font-weight:800;line-height:1;letter-spacing:-.04em;color:var(--gold)}
+.chiffres div:nth-child(3n+2) dt{color:var(--sky)}
+.chiffres div:nth-child(3n) dt{color:var(--teal)}
+.chiffres dd{margin-top:6px;font-size:13.5px;font-weight:600;line-height:1.3;color:var(--gris)}
+.ph{display:block;width:100%;padding:0;border:0;background:#1b1840;overflow:hidden;cursor:zoom-in}
+.ph img{width:100%;height:100%;object-fit:cover}
+.fiches{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:18px}
+.fiche{display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--carte)}
+.fiche .ph{aspect-ratio:16/10}
+.ph.entier{background:#faf6f3}
+.ph.entier img{object-fit:contain}
+.ph.marine{background:#0a2052}
+.fiche .i{padding:15px 17px 19px}
+.dt{display:inline-block;margin-bottom:9px;padding:4px 13px;border-radius:999px;background:var(--gold);color:var(--ink);font-size:14.5px;font-weight:800;line-height:1.5}
+.fiche h3{font-size:22px}
+.fiche .dt{margin:0 0 9px;color:var(--ink);font-size:14.5px}
+.fiche p{margin-top:7px;color:var(--gris);font-size:16px;line-height:1.5}
+.fiche p b,.ligne p b{color:#fff;font-weight:700}
+.fiche ul{margin-top:9px;display:grid;gap:5px}
+.fiche li{position:relative;padding-left:20px;font-size:16px;line-height:1.45;color:var(--gris)}
+.fiche li::before{content:"";position:absolute;left:2px;top:.52em;width:8px;height:8px;border-radius:50%;background:var(--sky)}
+.fiche li b{color:#fff;font-weight:700}
+.suite{display:inline-flex;align-items:center;gap:7px;margin-top:11px;min-height:40px;font-weight:800;font-size:16px;color:var(--gold)}
+.suite svg{width:18px;height:18px}
+.lignes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:12px}
+.ligne{display:grid;grid-template-columns:38% 1fr;border-radius:20px;overflow:hidden;background:var(--carte)}
+.ligne .ph,.ligne .ill{height:100%;min-height:134px}
+.ligne .ill img{width:100%;height:100%;object-fit:cover}
+.ligne .i{align-self:center;padding:13px 14px}
+.ligne small{display:block;font-size:13.5px;font-weight:800;line-height:1.35;color:var(--gold)}
+.ligne h3{margin-top:3px;font-size:17.5px;line-height:1.2;letter-spacing:-.015em}
+.ligne p{margin-top:5px;font-size:14.5px;line-height:1.4;color:var(--gris)}
+.voix{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.voix li{display:flex;align-items:center;gap:14px;padding:12px;border-radius:20px;background:var(--carte);line-height:1.35}
+.voix img{flex:none;width:68px;height:68px;border-radius:50%}
+.voix b{display:block;font-weight:800;font-size:17px}
+.voix span{font-size:15px;color:var(--gris)}
+.grand{border-radius:22px;aspect-ratio:3/2}
+.bande{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.bande .ph{border-radius:16px;aspect-ratio:4/3}
+.bande .ph.v{aspect-ratio:3/4}
+.bande .ph.l{grid-column:1/-1;aspect-ratio:2/1}
+.bande.trois{grid-template-columns:repeat(3,1fr)}
+.bande.trois .ph{border-radius:12px;aspect-ratio:7/10}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tags li{padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.1);font-size:15px;font-weight:600;line-height:1.4}
+.cite{max-width:24ch;margin:22px 0 4px;font-size:clamp(25px,7vw,36px);font-weight:800;line-height:1.18;letter-spacing:-.02em}
+.alerte{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin:18px 0;padding:18px;border-radius:20px;background:linear-gradient(120deg,#5a1230,#2a0f3a)}
+.alerte p{grid-column:1/-1;font-weight:700;line-height:1.4}
+.alerte div{display:flex;flex-direction:column}
+.alerte b{font-size:clamp(34px,10vw,50px);font-weight:800;line-height:1.1;letter-spacing:-.03em}
+.alerte span{font-size:15px;font-weight:600;color:#f3cfdc}
+.tuiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:18px 12px}
+@media (max-width:699px){.tuile.large{grid-column:1/-1}.tuile.large .ph{aspect-ratio:16/10}}
+@media (min-width:700px){.tuiles{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:24px 18px}}
+.tuile .ph{border-radius:18px;aspect-ratio:4/3}
+.tuile small{display:block;margin-top:9px;font-size:13.5px;font-weight:800;line-height:1.35;color:var(--gold)}
+.tuile h3{margin-top:2px;font-size:17px;line-height:1.2;letter-spacing:-.015em}
+.tuile p{margin-top:4px;font-size:14.5px;line-height:1.4;color:var(--gris)}
+.prix{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:16px}
+.prix li{display:flex;flex-direction:column;border-radius:24px;overflow:hidden;background:var(--carte)}
+.prix .ph{position:relative;aspect-ratio:4/3}
+.prix .ph::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(180deg,rgba(20,18,47,0),var(--carte) 96%)}
+.prix div{position:relative;margin-top:-52px;padding:0 20px 22px;pointer-events:none}
+.prix strong{display:block;font-size:clamp(54px,16vw,72px);font-weight:800;line-height:1;letter-spacing:-.04em;color:var(--gold)}
+.prix h2{margin:6px 0 0!important;font-size:23px;line-height:1.18}
+.prix p{margin-top:7px;color:#e2e9f5;font-size:16px;line-height:1.45}
+.pas{display:grid;gap:14px}
+.pas li{position:relative;padding:18px;border-radius:22px;background:var(--carte)}
+.pas b{display:block;font-size:clamp(28px,8vw,38px);font-weight:800;line-height:1.1;letter-spacing:-.03em;color:var(--sky)}
+.pas h3{margin-top:2px;font-size:20px}
+.pas p{margin-top:8px;color:#dfe6f3}
+.pas strong{color:var(--gold)}
+@media (min-width:760px){.pas{grid-template-columns:1fr 1fr}}
+.pres{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:14px}
+.pres li{display:grid;grid-template-columns:41% 1fr;border-radius:22px;overflow:hidden;background:linear-gradient(110deg,color-mix(in srgb,var(--c) 34%,#14122f),#14122f 78%)}
+.pres img{width:100%;height:100%;min-height:210px;object-fit:cover}
+.pres div{align-self:center;padding:16px}
+.pres small{display:inline-block;padding:3px 13px;border-radius:999px;background:var(--c);color:var(--ink);font-weight:800;font-size:15px}
+.pres q{display:block;margin:9px 0 8px;font-size:clamp(19px,5.4vw,23px);font-weight:800;line-height:1.18;letter-spacing:-.02em;color:var(--c);quotes:none}
+.pres h3{font-size:16.5px;line-height:1.25;letter-spacing:-.01em}
+.pres p{margin-top:5px;font-size:14.5px;line-height:1.42;color:var(--gris)}
+.relais{display:grid;gap:18px;align-items:center}
+.relais .ph{border-radius:24px;aspect-ratio:4/5}
+@media (min-width:760px){.relais{grid-template-columns:minmax(0,420px) 1fr;gap:40px}}
+.merci{position:relative;overflow:hidden;padding:44px 20px 30px;text-align:center;background:radial-gradient(90% 60% at 50% 30%,rgba(31,71,137,.85),transparent 72%),var(--ink)}
+.merci>img{position:absolute;left:50%;top:50%;width:min(150%,900px);max-width:none;transform:translate(-50%,-50%);opacity:.12;pointer-events:none}
+.merci>*{position:relative}
+.merci h1{font-size:clamp(68px,22vw,130px);letter-spacing:-.045em;color:var(--gold)}
+.merci p{margin:8px auto 0;max-width:30ch;font-size:clamp(20px,5.6vw,28px);font-weight:800;line-height:1.25;letter-spacing:-.015em}
+.part{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+.part li{padding:20px 14px;border-radius:20px;background:#fff;color:var(--ink);text-align:center;font-size:23px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.coeur{display:grid;gap:12px;margin-top:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.coeur li{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:var(--carte);font-weight:600;line-height:1.4}
+.coeur svg{flex:none;width:34px;height:34px;color:var(--gold)}
+.apres{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.apres>*{flex:1 1 240px;justify-content:center;min-height:54px;font-size:16.5px;text-align:center}
+.apres .pill svg{width:20px;height:20px}
 /* galerie */
-.gal{position:fixed;inset:0;z-index:50;background:var(--ink);overflow-y:auto;-webkit-overflow-scrolling:touch}
-.gal[hidden]{display:none}
-.galbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(11,9,32,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-weight:700;font-size:14px;color:#cfd7ea}
-.galin{max-width:1100px;margin:0 auto;padding:14px 12px 40px}
-.galin h2{font-size:26px;margin:6px 4px 4px}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px -12px 14px;padding:0 12px 4px}
+.barre.gal{flex-wrap:wrap;row-gap:8px;padding-bottom:0}
+.chips{flex:1 0 100%;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 10px}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;min-height:42px;padding:8px 15px;border-radius:999px;border:1px solid rgba(255,255,255,.24);background:transparent;font-weight:600;font-size:14px;cursor:pointer}
-.chip span{opacity:.6;margin-left:4px}
+.chip{flex:none;min-height:42px;padding:8px 15px;border-radius:999px;border:1px solid rgba(255,255,255,.26);background:transparent;color:#fff;font-weight:600;font-size:14.5px;cursor:pointer}
+.chip span{opacity:.65;margin-left:4px}
 .chip.on{background:var(--gold);border-color:var(--gold);color:var(--ink)}
-.masonry{columns:2;column-gap:6px}
-@media (min-width:700px){.masonry{columns:3}}
-@media (min-width:1000px){.masonry{columns:4}}
-.shot{display:block;width:100%;break-inside:avoid;margin:0 0 6px;border:0;padding:0;border-radius:12px;overflow:hidden;background:#151335;cursor:zoom-in}
+.galin{max-width:1200px;margin:0 auto;padding:4px 12px 48px}
+.galin h2{margin:20px 4px 12px;font-size:23px}
+.masonry{display:flex;gap:6px;align-items:flex-start}
+.masonry>div{flex:1 1 0;display:grid;gap:6px}
+.shot{display:block;width:100%;border:0;padding:0;border-radius:12px;overflow:hidden;background:#1b1840;cursor:zoom-in}
 .shot img{width:100%;height:auto}
-.lb{position:fixed;inset:0;z-index:80;background:rgba(7,6,26,.97);display:none;flex-direction:column}
+/* photo en grand */
+.lb{position:fixed;inset:0;z-index:80;background:#07061a;display:none;flex-direction:column}
 .lb.open{display:flex}
-.lb .track{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.lb .track{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}
 .lb .track::-webkit-scrollbar{display:none}
-.lb figure{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:66px 10px 92px;gap:12px}
-.lb figure img{max-height:calc(100vh - 190px);max-height:calc(100dvh - 190px);max-width:100%;width:auto;height:auto;object-fit:contain;border-radius:10px}
-.lb figcaption{font-size:14px;font-weight:700;color:var(--gold)}
-.lb .bar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:10px 12px}
-.lb .bar span{font-weight:700;font-size:14px;opacity:.8}
-.lb button{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.12);font-size:24px;cursor:pointer;display:grid;place-items:center}
-.lb .nav{position:absolute;bottom:20px;left:0;right:0;display:flex;justify-content:center;gap:16px}
+.lb figure{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:66px 10px 88px;gap:12px}
+.lb figure img{width:min(100%,calc((100vh - 224px)*var(--r)));width:min(100%,calc((100dvh - 224px)*var(--r)));height:auto;aspect-ratio:var(--r);background-size:100% 100%;border-radius:10px}
+.lb figcaption{max-width:46ch;text-align:center;font-size:15px;font-weight:700;line-height:1.35;color:var(--gold)}
+.lb .bar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:10px 12px 10px 18px}
+.lb .bar span{font-weight:700;font-size:15px;opacity:.85}
+.lb button{width:50px;height:50px;border-radius:50%;border:0;background:rgba(255,255,255,.14);display:grid;place-items:center;cursor:pointer}
+.lb button svg{width:24px;height:24px}
+.lb .nav{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;gap:16px;pointer-events:none}
+.lb .nav button{pointer-events:auto}
+@media (max-height:480px){.lb figure{padding:8px 70px}.lb figure img{width:min(100%,calc((100vh - 56px)*var(--r)));width:min(100%,calc((100dvh - 56px)*var(--r)))}.lb .bar{left:auto}.lb .bar span{display:none}.lb .nav{top:50%;bottom:auto;transform:translateY(-50%);justify-content:space-between;padding:0 10px}}
+/* arrivée d'une vue */
+@keyframes monte{from{opacity:0;transform:translateY(26px)}}
+@keyframes recule{from{transform:scale(1.09)}}
+@keyframes parait{from{opacity:0}}
+.vue.entre{animation:parait .28s ease both}
+.vue.entre .hero>img,.vue.entre .tete>img{animation:recule 1.5s cubic-bezier(.2,.7,.2,1) both}
+.vue.entre .hero>:not(img),.vue.entre .tete>:not(img),.vue.entre .carte{animation:monte .6s cubic-bezier(.2,.7,.2,1) both}
+.vue.entre .carte:nth-child(2),.vue.entre .carte:nth-child(3){animation-delay:.07s}
+.vue.entre .carte:nth-child(n+4){animation-delay:.14s}
+/* tablettes et ordinateurs */
+@media (min-width:640px){.corps{padding-left:28px;padding-right:28px}.tete{padding-left:28px;padding-right:28px}.bande{grid-template-columns:repeat(4,1fr)}.bande .ph.l{grid-column:span 2;aspect-ratio:auto}.menu{gap:16px;padding:10px 24px 34px}.carte{min-height:230px;padding:20px}.carte b{font-size:25px}.carte.large{min-height:250px}}
+@media (min-width:640px) and (max-width:899px) and (min-height:501px){.hero{min-height:60vh;padding-top:330px}.hero>img{object-position:50% 14%}}
+@media (min-width:900px),(min-width:700px) and (max-height:500px){
+ .acc{display:grid;grid-template-columns:minmax(360px,40%) 1fr;min-height:100%}
+ .cote{position:sticky;top:0;align-self:start;height:100vh;display:flex;flex-direction:column}
+ .cote .hero{flex:1;min-height:0;padding:24px 34px 40px}
+ .cote .barre{padding:12px 34px}
+ .hero>img{object-position:50% 0}
+ .hero h1{font-size:clamp(34px,3.5vw,54px)}
+ .menu{align-content:start;padding:18px}
+ .carte,.carte.large{min-height:max(136px,calc((100vh - 172px)/5))}
+ .pied{padding-bottom:30px}
+ .tete{min-height:52vh;padding-left:max(28px,calc((100% - 1064px)/2));padding-right:max(28px,calc((100% - 1064px)/2))}
+ .chiffres div{padding:22px 12px 20px}.chiffres dd{font-size:16px}
+}
+@media (min-width:700px) and (max-height:500px){.acc{grid-template-columns:340px 1fr}.cote .hero{padding:16px 24px}.cote .barre{padding:8px 24px}.hero h1{font-size:26px}.hero p:last-child{display:none}.tete{min-height:300px;padding-top:110px}}
+@media (max-width:339px){.chiffres dd{font-size:12px}.carte b{font-size:19px}}
+@media (prefers-reduced-motion:reduce){.vue.entre,.vue.entre *{animation:none!important}.carte,.carte>img{transition:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
 /* film : premier écran */
 .film{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:#09071c;outline:0;touch-action:manipulation;transition:opacity .45s ease;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .film.part{opacity:0;pointer-events:none}
-.attente .app{display:none}
 .film[hidden],.film [hidden]{display:none!important}
 .film video{display:block;flex:1 1 auto;min-height:0;width:100%;height:100%;object-fit:contain;cursor:pointer}
 .fbar{flex:none;display:flex;align-items:center;gap:2px;padding:6px 12px max(8px,env(safe-area-inset-bottom)) 6px}
@@ -167,9 +276,7 @@ blockquote{font-size:clamp(26px,7.4vw,34px);font-weight:800;line-height:1.18;let
 .fload{position:absolute;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));width:56px;height:56px;margin-left:-28px;border-radius:50%;border:5px solid rgba(255,255,255,.22);border-top-color:var(--gold);pointer-events:none;animation:spin .9s linear infinite}
 @media (max-height:480px){.fplay{width:56px;height:56px;margin-left:-28px;bottom:56px}.fplay svg{width:32px;height:32px}.fload{width:44px;height:44px;margin-left:-22px;bottom:60px}.fson{top:12px;bottom:auto;margin-left:max(14px,env(safe-area-inset-left));min-height:48px;font-size:17px}}
 .film button:focus-visible,.fpos:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.btns{display:flex;gap:8px}
-@media (max-height:640px){.s .in{padding-top:74px;gap:9px}.txt{font-size:15px}.portrait img,.duohero img{max-height:36vh;max-height:36dvh}}
-@media (prefers-reduced-motion:reduce){.a,.s,.s.on .a{transition:none;transform:none}.rings,.hint span,.fson,.fb.bat{animation:none}.s-photo .bg{transition:none;transform:none}}
+@media (prefers-reduced-motion:reduce){.fson,.fb.bat{animation:none}}
 </style>
 </head>
 <body>
@@ -287,395 +394,296 @@ const film = (() => {
   });
   document.addEventListener('visibilitychange', () => { if (boite.hidden) return; if (document.hidden) { reprise = !v.paused; v.pause(); } else if (reprise) lire(); });
   addEventListener('resize', () => { if (!boite.hidden) caler(); });
-  if (location.hash !== '#galerie') ouvrir();
-  return { ouvert: () => !boite.hidden, ouvrir, apres: f => { fini = f; } };
+  if (!/^#(formations|projets|doni-blon|temps-forts|palmares|histoire|merci|galerie)(\/|$)/.test(location.hash)) ouvrir();      // un lien direct vers une page ne repasse pas par le film
+  return { ouvert: () => !boite.hidden, ouvrir, fermer, apres: f => { fini = f; } };
 })();
 </script>
-<div class="app" id="app">
-  <div class="prog" id="prog" aria-hidden="true"></div>
-  <div class="paused-tag" aria-hidden="true">En pause</div>
-  <div class="topbar">
-    <img loading="lazy" src="img/logo_blanc.png" alt="JCI Universitaire Kabala" width="520" height="304">
-    <div class="btns">
-      <button class="pill" id="toFilm" type="button"><span aria-hidden="true">▶</span> Film</button>
-      <button class="pill" id="toGal" type="button">Galerie</button>
-    </div>
-  </div>
 
-  <div class="stage" id="stage" aria-live="polite">
-
-    <section class="s s-hero">
-      <img loading="lazy" class="rings" src="img/cercles.webp" alt="" width="700" height="700">
-      <div class="in">
-        <p class="eyebrow a">Bienvenue à toutes et à tous</p>
-        <h1 class="a" style="--d:.1s">Cérémonie de récompense<br><span>&amp; passation des charges</span></h1>
-        <figure class="duohero a" style="--d:.2s"><img loading="lazy" src="img/presidents.webp" alt="Le président 2026, avec le collier JCI, serre la main du président 2027" width="750" height="1050"></figure>
-        <p class="hint a" style="--d:.35s">Touchez l'écran pour découvrir notre histoire <span aria-hidden="true">→</span></p>
-      </div>
-    </section>
-
-    <section class="s s-photo" data-bg="g/shooting/005.webp">
-      <div class="in bottom">
-        <p class="eyebrow a">Notre histoire</p>
-        <p class="date a" style="--d:.08s"><small>La naissance</small>4 mai 2024</p>
-        <p class="txt a" style="--d:.16s">Des étudiants du campus de Kabala veulent donner à la jeunesse universitaire sa place dans le mouvement JCI. Le Conseil national de la JCI Mali valide l'affiliation de l'organisation.</p>
-      </div>
-    </section>
-
-    <section class="s s-photo" data-bg="g/convention/009.webp">
-      <div class="in bottom">
-        <p class="eyebrow a">Notre histoire</p>
-        <p class="date a" style="--d:.08s"><small>L'intronisation</small>12 juillet 2024</p>
-        <p class="txt a" style="--d:.16s">L'organisation est officiellement intronisée au campus universitaire de Kabala. Notre OLM marraine, la JCI Kalaban, nous accompagne depuis nos premiers pas.</p>
-      </div>
-    </section>
-
-    <section class="s s-mandat" style="--c:var(--teal)">
-      <div class="in">
-        <p class="eyebrow a">Mandat 2024</p>
-        <figure class="portrait a" style="--d:.06s"><img loading="lazy" src="img/p_2024.webp" alt="Mme Sita DIARRA" width="720" height="960"><span>2024</span></figure>
-        <q class="slogan a" style="--d:.14s">Kabala brillera !</q>
-        <h2 class="a" style="--d:.2s">Mme Sita DIARRA</h2>
-        <p class="role a" style="--d:.24s">1re présidente</p>
-        <p class="txt sm a" style="--d:.28s">Elle s'est battue, avec d'autres, pour que l'organisation voie le jour.</p>
-      </div>
-    </section>
-
-    <section class="s s-mandat" style="--c:var(--blue)">
-      <div class="in">
-        <p class="eyebrow a">Mandat 2025</p>
-        <figure class="portrait a" style="--d:.06s"><img loading="lazy" src="img/p_2025.webp" alt="M. Dianégué Bakary DEMBÉLÉ" width="720" height="960"><span>2025</span></figure>
-        <q class="slogan a" style="--d:.14s">À Kabala, l'excellence est notre objectif !</q>
-        <h2 class="a" style="--d:.2s">M. Dianégué Bakary DEMBÉLÉ</h2>
-        <p class="role a" style="--d:.24s">2e président</p>
-        <p class="txt sm a" style="--d:.28s">Il a pris le relais en 2025 et accompagne l'organisation comme Immédiat Past-Président.</p>
-      </div>
-    </section>
-
-    <section class="s s-mandat" style="--c:var(--sky)">
-      <div class="in">
-        <p class="eyebrow a">Mandat 2026</p>
-        <figure class="portrait a" style="--d:.06s"><img loading="lazy" src="img/p_2026.webp" alt="M. Alassane DIALLO" width="720" height="960"><span>2026</span></figure>
-        <q class="slogan a" style="--d:.14s">U Kabala au sommet de l'excellence !</q>
-        <h2 class="a" style="--d:.2s">M. Alassane DIALLO</h2>
-        <p class="role a" style="--d:.24s">Président 2026</p>
-        <p class="txt sm a" style="--d:.28s">Il a conduit U Kabala parmi les trois meilleures organisations de la JCI Mali.</p>
-      </div>
-    </section>
-
-    <section class="s s-leader">
-      <img loading="lazy" class="rings big" src="img/cercles.webp" alt="" width="700" height="700">
-      <div class="in">
-        <p class="eyebrow a">Le leadership</p>
-        <ol class="pillars">
-          <li class="a" style="--d:.08s">Apprendre<br>en faisant</li>
-          <li class="a" style="--d:.18s">Grandir<br>en partageant</li>
-          <li class="a" style="--d:.28s">Diriger<br>en agissant</li>
-        </ol>
-        <p class="txt a" style="--d:.38s">C'est ainsi que la JCI forme des leaders. Ses cercles représentent l'impact d'un membre, qui se propage de sa communauté jusqu'à la scène mondiale.</p>
-        <p class="src a" style="--d:.42s">D'après le récit de marque officiel de la JCI.</p>
-      </div>
-    </section>
-
-    <section class="s s-photo" data-bg="g/ag2/004.webp">
-      <div class="in bottom">
-        <p class="eyebrow a">L'engagement du mandat 2026</p>
-        <blockquote class="a" style="--d:.08s">Faire de U Kabala une référence et un modèle d'efficacité au sein de la JCI Mali.</blockquote>
-        <p class="ok a" style="--d:.2s">Engagement tenu</p>
-        <p class="txt a" style="--d:.28s">Il l'a dit. Nous l'avons fait.</p>
-      </div>
-    </section>
-
-    <section class="s s-proj" style="--c:var(--sky)">
-      <div class="in">
-        <p class="eyebrow a">Mandat 2026 · Ensemble</p>
-        <h2 class="xl a" style="--d:.08s">Un plan d'action construit avec les membres</h2>
-        <p class="txt a" style="--d:.16s">Le 17 janvier, le Forum des Membres a finalisé le plan d'action avec les avis de chacun. L'Assemblée générale introductive l'a validé, et le Comité directeur a prêté serment.</p>
-        <ul class="tags a" style="--d:.24s"><li>Tribunes des Membres</li><li>Grin Parties</li><li>Écho de U Kabala</li><li>4 Assemblées générales</li></ul>
-      </div>
-    </section>
-
-    <section class="s s-proj" style="--c:var(--gold)">
-      <div class="in">
-        <p class="eyebrow a">Mandat 2026 · Se former</p>
-        <h2 class="xl a" style="--d:.08s">Kabala, campus hôte de la 11e Académie Doni Blon</h2>
-        <p class="txt a" style="--d:.16s">Du 12 au 14 juin, cinq organisations universitaires de la Zone 1 se sont formées chez nous sur le thème « Éveiller le leader qui sommeille en chacun de nous ». Le Président national, M. Mamadou SIDIBÉ, est venu le 13 juin.</p>
-        <ul class="tags a" style="--d:.24s"><li>Gouvernance</li><li>Finances</li><li>Art oratoire</li><li>Débat</li><li>Intelligence artificielle</li><li>Gestion des crises</li></ul>
-      </div>
-    </section>
-
-    <section class="s s-proj" style="--c:var(--teal)">
-      <div class="in">
-        <p class="eyebrow a">Mandat 2026 · Rayonner</p>
-        <h2 class="xl a" style="--d:.08s">De Koutiala à Abidjan et Niamey</h2>
-        <p class="txt a" style="--d:.16s">Au 29e Conseil national à Koutiala, deux de nos membres ont été vice-champions du concours Spotlight avec l'équipe de la Zone 1. En mai, notre président était à la 28e Académie du Leadership de la JCI Afrique et Moyen-Orient à Abidjan. Notre délégation a aussi pris part à la RIO 2026 à Niamey.</p>
-      </div>
-    </section>
-
-    <section class="s s-proj" style="--c:var(--blue)">
-      <div class="in">
-        <p class="eyebrow a">Mandat 2026 · Entreprendre</p>
-        <h2 class="xl a" style="--d:.08s">Au cœur des entreprises</h2>
-        <p class="txt a" style="--d:.16s">Avec notre marraine, la JCI Kalaban, nous avons visité ADM Rénovation, qui fabrique des sacs, le 31 janvier. Le 18 juin, nous étions chez Farafina Industry, qui fabrique des machines industrielles.</p>
-      </div>
-    </section>
-
-    <section class="s s-proj" style="--c:var(--sky)">
-      <div class="in">
-        <p class="eyebrow a">Mandat 2026 · Coopérer</p>
-        <h2 class="xl a" style="--d:.08s">Partout où le leadership s'écrit, Kabala répond présent !</h2>
-        <p class="txt a" style="--d:.16s">En février, nous avons pris part à neuf événements des organisations sœurs en deux semaines. Le 22 août, notre 3e Assemblée générale a reçu M. Mamadou M. BAH, président de la JCI Universitaire Conakry Leaders, venu de Guinée.</p>
-      </div>
-    </section>
-
-    <section class="s s-photo" data-bg="g/ag4/047.webp">
-      <div class="in bottom">
-        <p class="eyebrow a">Palmarès 2026</p>
-        <p class="big a" style="--d:.08s">Top 3</p>
-        <h2 class="a" style="--d:.14s">des organisations de la JCI Mali</h2>
-        <p class="txt a" style="--d:.22s">Née en 2024, l'organisation n'en est qu'à son troisième mandat. Sa jeunesse est sa force.</p>
-      </div>
-    </section>
-
-    <section class="s s-photo" data-bg="g/ag4/039.webp">
-      <div class="in bottom">
-        <p class="eyebrow a">Palmarès 2026</p>
-        <p class="big gold a" style="--d:.08s">Trophée</p>
-        <h2 class="a" style="--d:.14s">de la meilleure nouvelle structure locale</h2>
-        <p class="txt a" style="--d:.22s">Une distinction remportée par la JCI Universitaire Kabala en 2026.</p>
-      </div>
-    </section>
-
-    <section class="s s-mandat" style="--c:var(--gold)">
-      <div class="in">
-        <p class="eyebrow a">Palmarès 2026</p>
-        <figure class="portrait a" style="--d:.06s"><img loading="lazy" src="img/p_2026.webp" alt="M. Alassane DIALLO" width="720" height="960"><span>Top 3</span></figure>
-        <h2 class="xl a" style="--d:.14s">Top 3 des présidents de la JCI Mali</h2>
-        <p class="txt sm a" style="--d:.22s">M. Alassane DIALLO compte parmi les trois meilleurs présidents du pays.</p>
-      </div>
-    </section>
-
-    <section class="s s-proj" style="--c:var(--teal)">
-      <div class="in">
-        <p class="eyebrow a">Nos projets · Solidarité</p>
-        <h2 class="xl a" style="--d:.08s">Un sourire, un espoir</h2>
-        <p class="txt a" style="--d:.16s">Nous avons lancé un appel aux dons pour les étudiants restés loin de leur famille. Le jour de l'Aïd el-Fitr, nous avons partagé avec eux un petit-déjeuner puis un déjeuner festif à la cantine du campus.</p>
-      </div>
-    </section>
-
-    <section class="s s-proj" style="--c:var(--blue)">
-      <div class="in">
-        <p class="eyebrow a">Nos projets · Sécurité routière</p>
-        <h2 class="xl a" style="--d:.08s">Safe Plus</h2>
-        <p class="txt a" style="--d:.14s">Un projet pour prévenir les accidents et savoir réagir quand ils arrivent.</p>
-        <ul class="tags a" style="--d:.2s"><li>Sensibilisation</li><li>Premiers gestes de secours</li><li>Position latérale de sécurité</li><li>Extincteurs</li><li>Campagne digitale</li></ul>
-        <p class="fig a" style="--d:.26s"><b>≈ 30</b> étudiants formés</p>
-      </div>
-    </section>
-
-    <section class="s s-pass">
-      <div class="in">
-        <p class="eyebrow a">Ce soir</p>
-        <h2 class="xl a" style="--d:.06s">Le passage de relais</h2>
-        <div class="duo">
-          <figure class="a" style="--d:.14s;--c:var(--sky)"><img loading="lazy" src="img/p_2026.webp" alt="M. Alassane DIALLO" width="720" height="960"><figcaption>2026</figcaption></figure>
-          <span class="arrow a" style="--d:.3s" aria-hidden="true">→</span>
-          <figure class="a" style="--d:.4s;--c:var(--gold)"><img loading="lazy" src="img/p_2027.webp" alt="M. Abdoulaye Mohamed Assalia MAÏGA" width="720" height="960"><figcaption>2027</figcaption></figure>
-        </div>
-        <p class="txt a" style="--d:.5s">Le 19 décembre, la Formation des Leaders Locaux a préparé l'équipe 2027. Ce soir, l'étoile montante prend le relais du sommet de l'excellence.</p>
-      </div>
-    </section>
-
-    <section class="s s-mandat" style="--c:var(--gold)">
-      <div class="in">
-        <p class="eyebrow a">Mandat 2027 · Nouveau mandat</p>
-        <figure class="portrait a" style="--d:.06s"><img loading="lazy" src="img/p_2027.webp" alt="M. Abdoulaye Mohamed Assalia MAÏGA" width="720" height="960"><span>2027</span></figure>
-        <q class="slogan a" style="--d:.14s">JCI U Kabala, l'étoile montante !</q>
-        <h2 class="a" style="--d:.2s">M. Abdoulaye Mohamed Assalia MAÏGA</h2>
-        <p class="role a" style="--d:.24s">Président 2027</p>
-        <p class="txt sm a" style="--d:.28s">Il reçoit ce soir les charges du mandat 2027.</p>
-      </div>
-    </section>
-
-    <section class="s s-galintro">
-      <div class="mosaic" id="mosaic" aria-hidden="true"></div>
-      <div class="in bottom">
-        <p class="eyebrow a">En images</p>
-        <h2 class="xl a" style="--d:.06s">Revivez les beaux moments du mandat 2026 de la JCI Universitaire Kabala</h2>
-        <button class="cta a" style="--d:.16s" id="openGal" type="button">Voir les <span id="nbPhotos"></span> photos</button>
-        <p class="slogan-end a" style="--d:.24s">U Kabala au sommet de l'excellence !</p>
-      </div>
-    </section>
-  </div>
-
-  <button class="navbtn prev" id="prev" type="button" aria-label="Écran précédent"></button>
-  <button class="navbtn next" id="next" type="button" aria-label="Écran suivant"></button>
+<main class="vue" id="v-accueil" tabindex="-1">
+<div class="acc">
+<div class="cote">
+<header class="barre"><img class="logo" src="img/logo_blanc.png" alt="JCI Universitaire Kabala" width="520" height="302"><button class="pill or" type="button" data-film><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg>Revoir le film</button></header>
+<section class="hero">
+<img src="img/passation.webp" alt="Le président 2026 et le président 2027 se serrent la main" width="933" height="1400" decoding="async">
+<p class="eyebrow">24 décembre 2026</p>
+<h1>Cérémonie de récompense <span>&amp; passation des charges</span></h1>
+<p>JCI Universitaire Kabala, mandat 2026</p>
+</section>
 </div>
-
-<div class="gal" id="gal" role="dialog" aria-modal="true" aria-label="Galerie photo" hidden>
-  <div class="galbar">
-    <button class="pill" id="closeGal" type="button">← Retour</button>
-    <span>Mandat 2026 en images</span>
-  </div>
-  <div class="galin">
-    <h2>Revivez les beaux moments du mandat 2026.</h2>
-    <div class="chips" id="chips" role="group" aria-label="Filtrer par activité"></div>
-    <div class="masonry" id="grid"></div>
-  </div>
+<div>
+<nav class="menu" aria-label="Découvrir le mandat 2026">
+<a class="carte large" href="#formations"><img src="g/formations/m/002.webp" srcset="g/formations/m/002.webp 640w, g/formations/002.webp 1100w" sizes="(min-width:900px) 34vw, 100vw" alt="" width="1100" height="721" decoding="async" loading="lazy" style="object-position:60% 40%"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i><b>Nos formations</b><span>18 formations, le socle de notre mandat</span></a>
+<a class="carte" href="#projets"><img src="g/sourire/m/002.webp" srcset="g/sourire/m/002.webp 640w, g/sourire/002.webp 1400w" sizes="(min-width:900px) 34vw, 50vw" alt="" width="1400" height="933" decoding="async" loading="lazy" style="object-position:45% 40%"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i><b>Nos projets</b><span>1 sourire = 1 espoir, Safe Plus</span></a>
+<a class="carte" href="#doni-blon"><img src="g/doniblon/m/004.webp" srcset="g/doniblon/m/004.webp 640w, g/doniblon/004.webp 1020w" sizes="(min-width:900px) 34vw, 50vw" alt="" width="1020" height="574" decoding="async" loading="lazy" style="object-position:60% 50%"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i><b>Doni Blon</b><span>+50 jeunes leaders réunis chez nous</span></a>
+<a class="carte" href="#temps-forts"><img src="g/international/m/004.webp" srcset="g/international/m/004.webp 640w, g/international/004.webp 1080w" sizes="(min-width:900px) 34vw, 50vw" alt="" width="1080" height="810" decoding="async" loading="lazy" style="object-position:50% 45%"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i><b>Temps forts</b><span>Au Mali, à Abidjan et à Niamey</span></a>
+<a class="carte" href="#palmares"><img src="g/national/m/001.webp" srcset="g/national/m/001.webp 480w, g/national/001.webp 662w" sizes="(min-width:900px) 34vw, 50vw" alt="" width="662" height="701" decoding="async" loading="lazy" style="object-position:38% 20%"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i><b>Palmarès</b><span>Trois distinctions nationales</span></a>
+<a class="carte" href="#histoire"><img src="g/vie/m/001.webp" srcset="g/vie/m/001.webp 640w, g/vie/001.webp 1064w" sizes="(min-width:900px) 34vw, 50vw" alt="" width="1064" height="596" decoding="async" loading="lazy" style="object-position:50% 60%"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i><b>Notre histoire</b><span>De la naissance à la passation</span></a>
+<a class="carte" href="#merci"><img src="g/sourire/m/001.webp" srcset="g/sourire/m/001.webp 640w, g/sourire/001.webp 1400w" sizes="(min-width:900px) 34vw, 50vw" alt="" width="1400" height="977" decoding="async" loading="lazy" style="object-position:50% 60%"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i><b>Merci</b><span>À nos partenaires et à vous tous</span></a>
+<a class="carte large" href="#galerie"><span class="mos"><img src="g/formations/m/020.webp" srcset="g/formations/m/020.webp 480w, g/formations/020.webp 1050w" sizes="(min-width:900px) 15vw, 26vw" alt="" width="1050" height="1400" decoding="async" loading="lazy" style="object-position:50% 28%"><img src="g/ag3/m/001.webp" srcset="g/ag3/m/001.webp 640w, g/ag3/001.webp 1400w" sizes="(min-width:900px) 15vw, 26vw" alt="" width="1400" height="933" decoding="async" loading="lazy" style="object-position:41% 45%"><img src="g/sourire/m/004.webp" srcset="g/sourire/m/004.webp 640w, g/sourire/004.webp 1400w" sizes="(min-width:900px) 15vw, 26vw" alt="" width="1400" height="933" decoding="async" loading="lazy" style="object-position:30% 40%"><img src="g/formations/m/007.webp" srcset="g/formations/m/007.webp 640w, g/formations/007.webp 1080w" sizes="(min-width:900px) 15vw, 26vw" alt="" width="1080" height="780" decoding="async" loading="lazy" style="object-position:50% 20%"></span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i><b>Toutes les photos</b><span>283 photos du mandat 2026</span></a>
+</nav>
+<footer class="pied"><b><span class="nb">U Kabala</span> au sommet de l’excellence !</b>JCI Universitaire Kabala</footer>
 </div>
+</div>
+</main>
 
-<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photos en grand">
-  <div class="track" id="track"></div>
-  <div class="bar"><span id="lbCount"></span><button id="lbClose" aria-label="Fermer">&times;</button></div>
-  <div class="nav"><button id="lbPrev" aria-label="Photo précédente">&#8249;</button><button id="lbNext" aria-label="Photo suivante">&#8250;</button></div>
+<main class="vue" id="v-formations" data-titre="Nos formations" tabindex="-1" hidden>
+<header class="barre"><a class="pill" href="#accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Accueil</a><span>Nos formations</span></header>
+<section class="tete"><img src="g/formations/m/014.webp" srcset="g/formations/m/014.webp 640w, g/formations/014.webp 1400w" sizes="100vw" alt="" width="1400" height="1050" decoding="async" loading="lazy" style="object-position:50% 55%"><p class="eyebrow">Mandat 2026</p><h1>Nos formations</h1><p>Le socle de notre mandat : apprendre, partager, puis diriger.</p></section>
+<div class="corps">
+<dl class="chiffres"><div><dt>18</dt><dd>formations dans l’année</dd></div><div><dt>10</dt><dd>en présentiel</dd></div><div><dt>8</dt><dd>en ligne</dd></div></dl>
+<h2>En présentiel</h2>
+<div class="fiches"><article class="fiche"><button class="ph" type="button" data-f="g/formations/001.webp" data-m="g/formations/m/001.webp" data-r="1080x810" aria-label="Agrandir : Développer son réseau relationnel, 1er février"><img src="g/formations/m/001.webp" srcset="g/formations/m/001.webp 640w, g/formations/001.webp 1080w" sizes="(min-width:1000px) 360px, (min-width:700px) 48vw, 94vw" alt="Développer son réseau relationnel, 1er février" width="1080" height="810" decoding="async" loading="lazy" style="object-position:50% 60%"></button><div class="i"><p class="dt">1<sup>er</sup> février</p><h3>Développer son réseau relationnel</h3><p>Animée par <b>Ahmedou AG MOHAMED</b></p></div></article><article class="fiche"><button class="ph" type="button" data-f="g/formations/003.webp" data-m="g/formations/m/003.webp" data-r="1400x829" aria-label="Agrandir : Séminaire de partage d’expérience, 11 avril"><img src="g/formations/m/003.webp" srcset="g/formations/m/003.webp 640w, g/formations/003.webp 1400w" sizes="(min-width:1000px) 360px, (min-width:700px) 48vw, 94vw" alt="Séminaire de partage d’expérience, 11 avril" width="1400" height="829" decoding="async" loading="lazy" style="object-position:50% 55%"></button><div class="i"><p class="dt">11 avril</p><h3>Séminaire de partage d’expérience</h3><ul><li>Le commissaire aux comptes, par <b>Asmaou CAMARA</b></li><li>Protocole et préséance, par <b>Cheick Tidiane COULIBALY</b>, Deputy Président National</li></ul></div></article><article class="fiche"><button class="ph entier" type="button" data-f="g/formations/004.webp" data-m="g/formations/m/004.webp" data-r="1400x1099" aria-label="Agrandir : JCI Presenter, 16 mai"><img src="g/formations/m/004.webp" srcset="g/formations/m/004.webp 640w, g/formations/004.webp 1400w" sizes="(min-width:1000px) 360px, (min-width:700px) 48vw, 94vw" alt="JCI Presenter, 16 mai" width="1400" height="1099" decoding="async" loading="lazy"></button><div class="i"><p class="dt">16 mai</p><h3>JCI Presenter : oser prendre la parole</h3><p>Animée par <b>Abdoulaye NIANGALY</b></p></div></article><article class="fiche"><button class="ph" type="button" data-f="g/formations/005.webp" data-m="g/formations/m/005.webp" data-r="1080x810" aria-label="Agrandir : Transformer une idée en business, 23 mai"><img src="g/formations/m/005.webp" srcset="g/formations/m/005.webp 640w, g/formations/005.webp 1080w" sizes="(min-width:1000px) 360px, (min-width:700px) 48vw, 94vw" alt="Transformer une idée en business, 23 mai" width="1080" height="810" decoding="async" loading="lazy" style="object-position:50% 62%"></button><div class="i"><p class="dt">23 mai</p><h3>Transformer une idée en business</h3><p>Les clés d’un business plan réussi.</p><p>Animée par <b>Yaya DIARRASSOUBA</b></p></div></article><article class="fiche"><button class="ph" type="button" data-f="g/doniblon/001.webp" data-m="g/doniblon/m/001.webp" data-r="1400x923" aria-label="Agrandir : 11e Académie Doni Blon, 12–14 juin"><img src="g/doniblon/m/001.webp" srcset="g/doniblon/m/001.webp 640w, g/doniblon/001.webp 1400w" sizes="(min-width:1000px) 360px, (min-width:700px) 48vw, 94vw" alt="11e Académie Doni Blon, 12–14 juin" width="1400" height="923" decoding="async" loading="lazy" style="object-position:50% 50%"></button><div class="i"><p class="dt">12–14 juin</p><h3>11<sup>e</sup> Académie Doni Blon</h3><p>Trois jours et huit modules, chez nous, au campus de Kabala.</p><a class="suite" href="#doni-blon">Voir l’Académie<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></article><article class="fiche"><button class="ph" type="button" data-f="g/formations/007.webp" data-m="g/formations/m/007.webp" data-r="1080x780" aria-label="Agrandir : Coaching : art oratoire, débat, maîtrise de cérémonie, 21 juin"><img src="g/formations/m/007.webp" srcset="g/formations/m/007.webp 640w, g/formations/007.webp 1080w" sizes="(min-width:1000px) 360px, (min-width:700px) 48vw, 94vw" alt="Coaching : art oratoire, débat, maîtrise de cérémonie, 21 juin" width="1080" height="780" decoding="async" loading="lazy" style="object-position:50% 20%"></button><div class="i"><p class="dt">21 juin</p><h3>Coaching : art oratoire, débat, maîtrise de cérémonie</h3><p>Animée par <b>Abdoulaye DIOP</b>, <span class="nb">Vice-Président</span> National</p></div></article><article class="fiche"><button class="ph" type="button" data-f="g/formations/010.webp" data-m="g/formations/m/010.webp" data-r="1080x810" aria-label="Agrandir : Les 3 modules de base, 19 juillet"><img src="g/formations/m/010.webp" srcset="g/formations/m/010.webp 640w, g/formations/010.webp 1080w" sizes="(min-width:1000px) 360px, (min-width:700px) 48vw, 94vw" alt="Les 3 modules de base, 19 juillet" width="1080" height="810" decoding="async" loading="lazy" style="object-position:50% 50%"></button><div class="i"><p class="dt">19 juillet</p><h3>Les 3 modules de base</h3><ul><li>Connaissance du mouvement</li><li>Procédure parlementaire</li><li>Planification et gestion de projet</li></ul><p>Animée par <b>Youssouf BONCOUNGOU</b></p></div></article><article class="fiche"><button class="ph" type="button" data-f="g/formations/013.webp" data-m="g/formations/m/013.webp" data-r="762x1016" aria-label="Agrandir : Communiquer efficacement avec Canva, 26 septembre"><img src="g/formations/m/013.webp" srcset="g/formations/m/013.webp 480w, g/formations/013.webp 762w" sizes="(min-width:1000px) 360px, (min-width:700px) 48vw, 94vw" alt="Communiquer efficacement avec Canva, 26 septembre" width="762" height="1016" decoding="async" loading="lazy" style="object-position:50% 14%"></button><div class="i"><p class="dt">26 septembre</p><h3>De l’idée au visuel : communiquer efficacement avec Canva</h3><p>Animée par <b>Koro Soumaïla BERETE</b></p></div></article><article class="fiche"><button class="ph" type="button" data-f="g/safeplus/002.webp" data-m="g/safeplus/m/002.webp" data-r="1050x1400" aria-label="Agrandir : Formation aux premiers secours, 28 novembre"><img src="g/safeplus/m/002.webp" srcset="g/safeplus/m/002.webp 480w, g/safeplus/002.webp 1050w" sizes="(min-width:1000px) 360px, (min-width:700px) 48vw, 94vw" alt="Formation aux premiers secours, 28 novembre" width="1050" height="1400" decoding="async" loading="lazy" style="object-position:50% 78%"></button><div class="i"><p class="dt">28 novembre</p><h3>Premiers secours : les gestes qui sauvent</h3><p>27 participants formés avec notre projet Safe Plus.</p><a class="suite" href="#projets">Voir le projet<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></article><article class="fiche"><button class="ph" type="button" data-f="g/formations/014.webp" data-m="g/formations/m/014.webp" data-r="1400x1050" aria-label="Agrandir : Formation des Leaders Locaux, 19 décembre"><img src="g/formations/m/014.webp" srcset="g/formations/m/014.webp 640w, g/formations/014.webp 1400w" sizes="(min-width:1000px) 360px, (min-width:700px) 48vw, 94vw" alt="Formation des Leaders Locaux, 19 décembre" width="1400" height="1050" decoding="async" loading="lazy" style="object-position:50% 60%"></button><div class="i"><p class="dt">19 décembre</p><h3>Formation des Leaders Locaux</h3><p>Vision, mission, valeurs : l’équipe 2027 apprend à diriger.</p></div></article></div>
+<h2>En ligne</h2>
+<div class="lignes"><article class="ligne"><div class="ill"><img src="img/ill_admin.webp" alt="" width="1200" height="750" decoding="async" loading="lazy"></div><div class="i"><small>27 janvier · 45 participants</small><h3>Les procédures administratives</h3><p>Aly Sam TAMBOURA</p></div></article><article class="ligne"><div class="ill"><img src="img/ill_digital.webp" alt="" width="1200" height="750" decoding="async" loading="lazy"></div><div class="i"><small>21 février</small><h3>Digital et outils collaboratifs</h3><p>Sén. Kalilou TIRERA</p></div></article><article class="ligne"><div class="ill"><img src="img/ill_emotion.webp" alt="" width="1200" height="750" decoding="async" loading="lazy"></div><div class="i"><small>26 février · 44 participants</small><h3>L’intelligence émotionnelle</h3><p>Sén. Aba Boubacar DIARRA</p></div></article><article class="ligne"><div class="ill"><img src="img/ill_leader.webp" alt="" width="1200" height="750" decoding="async" loading="lazy" style="object-position:92% 50%"></div><div class="i"><small>15 mars · 50 participants</small><h3>De membre à leader</h3><p>Sén. Amadou Abdoulaye TRAORÉ</p></div></article><article class="ligne"><button class="ph" type="button" data-f="g/formations/033.webp" data-m="g/formations/m/033.webp" data-r="1244x1138" aria-label="Agrandir : Networking stratégique, en ligne, 5 mai"><img src="g/formations/m/033.webp" srcset="g/formations/m/033.webp 640w, g/formations/033.webp 1244w" sizes="(min-width:1000px) 220px, 40vw" alt="Networking stratégique, en ligne, 5 mai" width="1244" height="1138" decoding="async" loading="lazy" style="object-position:96% 100%"></button><div class="i"><small>5 mai</small><h3>Networking stratégique : créer des opportunités à la JCI</h3><p>Sén. Dr Hariratou Harouna CISSÉ</p></div></article><article class="ligne"><button class="ph" type="button" data-f="g/formations/034.webp" data-m="g/formations/m/034.webp" data-r="1250x1195" aria-label="Agrandir : Esprit JCI, en ligne, 11 mai"><img src="g/formations/m/034.webp" srcset="g/formations/m/034.webp 640w, g/formations/034.webp 1250w" sizes="(min-width:1000px) 220px, 40vw" alt="Esprit JCI, en ligne, 11 mai" width="1250" height="1195" decoding="async" loading="lazy"></button><div class="i"><small>11 mai</small><h3>Esprit JCI : valeurs, engagement et citoyenneté active</h3><p>Sén. Modibo BA</p></div></article><article class="ligne"><button class="ph" type="button" data-f="g/formations/035.webp" data-m="g/formations/m/035.webp" data-r="1080x1022" aria-label="Agrandir : Art oratoire et débat, en ligne, 5 juillet"><img src="g/formations/m/035.webp" srcset="g/formations/m/035.webp 640w, g/formations/035.webp 1080w" sizes="(min-width:1000px) 220px, 40vw" alt="Art oratoire et débat, en ligne, 5 juillet" width="1080" height="1022" decoding="async" loading="lazy"></button><div class="i"><small>5 juillet</small><h3>Partage d’expérience : art oratoire et débat</h3><p>Bakary YATTARA</p></div></article><article class="ligne"><button class="ph" type="button" data-f="g/formations/036.webp" data-m="g/formations/m/036.webp" data-r="1080x1080" aria-label="Agrandir : La JCI en 5 ans, en ligne, 20 août"><img src="g/formations/m/036.webp" srcset="g/formations/m/036.webp 640w, g/formations/036.webp 1080w" sizes="(min-width:1000px) 220px, 40vw" alt="La JCI en 5 ans, en ligne, 20 août" width="1080" height="1080" decoding="async" loading="lazy"></button><div class="i"><small>20 août</small><h3>Ce que la JCI peut faire de vous en 5 ans</h3><p>Moctar DIOP, <span class="nb">Vice-Président</span> National</p></div></article></div>
+<h2>Nos rendez-vous en ligne</h2>
+<ul class="voix"><li><img src="img/en_ascofare.webp" alt="" width="240" height="240" decoding="async" loading="lazy"><div><b>La Voix de l’entrepreneur</b><span>avec Sén. Amidou ASCOFARE</span></div></li><li><img src="img/en_sow.webp" alt="" width="240" height="240" decoding="async" loading="lazy"><div><b>À l’écoute de nos aînés</b><span>avec Sén. Cheickna Shamir SOW</span></div></li></ul>
+<nav class="apres"><a class="pill" href="#galerie/formations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10.2" r="1.4"/><path d="M4.5 17l5-4.4 3.2 2.6 3-2.8 4.6 4.2"/></svg>Photos des formations</a><a class="pill or" href="#projets">Continuer : nos projets<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></nav>
+</div>
+</main>
+
+<main class="vue" id="v-projets" data-titre="Nos projets" tabindex="-1" hidden>
+<header class="barre"><a class="pill" href="#accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Accueil</a><span>Nos projets</span></header>
+<section class="tete"><img src="g/sourire/m/001.webp" srcset="g/sourire/m/001.webp 640w, g/sourire/001.webp 1400w" sizes="100vw" alt="" width="1400" height="977" decoding="async" loading="lazy" style="object-position:50% 42%"><p class="eyebrow">Mandat 2026</p><h1>Nos projets</h1><p>Partager un repas, sauver une vie : deux projets au service du campus.</p></section>
+<div class="corps">
+<h2><small>Mars 2026 · Aïd el-Fitr</small>1 sourire = 1 espoir</h2>
+<p class="txt">Le jour de la fête, des étudiants étaient restés au campus, loin de leur famille. Nous avons lancé un appel aux dons, puis préparé, servi et partagé un repas avec eux.</p>
+<p class="txt">Un repas de fraternité, avec le CENOU, au campus universitaire de Kabala.</p>
+<div class="bande"><button class="ph l" type="button" data-f="g/sourire/002.webp" data-m="g/sourire/m/002.webp" data-r="1400x933" aria-label="Agrandir : Le service du repas, le jour de l’Aïd el-Fitr"><img src="g/sourire/m/002.webp" srcset="g/sourire/m/002.webp 640w, g/sourire/002.webp 1400w" sizes="(min-width:640px) 540px, 94vw" alt="Le service du repas, le jour de l’Aïd el-Fitr" width="1400" height="933" decoding="async" loading="lazy" style="object-position:50% 40%"></button><button class="ph" type="button" data-f="g/sourire/003.webp" data-m="g/sourire/m/003.webp" data-r="1400x1039" aria-label="Agrandir : Un repas partagé au campus"><img src="g/sourire/m/003.webp" srcset="g/sourire/m/003.webp 640w, g/sourire/003.webp 1400w" sizes="(min-width:640px) 270px, 47vw" alt="Un repas partagé au campus" width="1400" height="1039" decoding="async" loading="lazy" style="object-position:50% 40%"></button><button class="ph" type="button" data-f="g/sourire/004.webp" data-m="g/sourire/m/004.webp" data-r="1400x933" aria-label="Agrandir : La préparation du repas"><img src="g/sourire/m/004.webp" srcset="g/sourire/m/004.webp 640w, g/sourire/004.webp 1400w" sizes="(min-width:640px) 270px, 47vw" alt="La préparation du repas" width="1400" height="933" decoding="async" loading="lazy" style="object-position:50% 45%"></button></div>
+<div class="bande"><button class="ph l" type="button" data-f="g/sourire/005.webp" data-m="g/sourire/m/005.webp" data-r="1400x933" aria-label="Agrandir : La préparation du repas"><img src="g/sourire/m/005.webp" srcset="g/sourire/m/005.webp 640w, g/sourire/005.webp 1400w" sizes="(min-width:640px) 540px, 94vw" alt="La préparation du repas" width="1400" height="933" decoding="async" loading="lazy" style="object-position:50% 50%"></button><button class="ph l" type="button" data-f="g/sourire/001.webp" data-m="g/sourire/m/001.webp" data-r="1400x977" aria-label="Agrandir : L’équipe du projet « 1 sourire = 1 espoir »"><img src="g/sourire/m/001.webp" srcset="g/sourire/m/001.webp 640w, g/sourire/001.webp 1400w" sizes="(min-width:640px) 540px, 94vw" alt="L’équipe du projet « 1 sourire = 1 espoir »" width="1400" height="977" decoding="async" loading="lazy" style="object-position:50% 0"></button></div>
+<h2><small>Sécurité routière au campus</small>Safe Plus</h2>
+<p class="txt">Prévenir les accidents, et savoir réagir quand ils arrivent.</p>
+<div class="alerte"><p>Au Mali, en 2025, selon le gouvernement :</p><div><b>7&#8239;691</b><span>accidents</span></div><div><b>648</b><span>vies perdues</span></div></div>
+<p class="txt">Le 28 novembre 2026, 27 participants ont appris les gestes qui sauvent.</p>
+<ul class="tags"><li>Sensibilisation</li><li>Premiers gestes de secours</li><li>Position latérale de sécurité</li><li>Extincteurs</li><li>Campagne digitale</li></ul>
+<div class="bande" style="margin-top:18px"><button class="ph" type="button" data-f="g/safeplus/001.webp" data-m="g/safeplus/m/001.webp" data-r="1116x1116" aria-label="Agrandir : Formation aux premiers secours, 28 novembre"><img src="g/safeplus/m/001.webp" srcset="g/safeplus/m/001.webp 640w, g/safeplus/001.webp 1116w" sizes="(min-width:640px) 270px, 47vw" alt="Formation aux premiers secours, 28 novembre" width="1116" height="1116" decoding="async" loading="lazy" style="object-position:50% 55%"></button><button class="ph" type="button" data-f="g/safeplus/003.webp" data-m="g/safeplus/m/003.webp" data-r="1080x1086" aria-label="Agrandir : L’utilisation des extincteurs, 28 novembre"><img src="g/safeplus/m/003.webp" srcset="g/safeplus/m/003.webp 480w, g/safeplus/003.webp 1080w" sizes="(min-width:640px) 270px, 47vw" alt="L’utilisation des extincteurs, 28 novembre" width="1080" height="1086" decoding="async" loading="lazy" style="object-position:50% 6%"></button><button class="ph" type="button" data-f="g/safeplus/002.webp" data-m="g/safeplus/m/002.webp" data-r="1050x1400" aria-label="Agrandir : Formation aux premiers secours, 28 novembre"><img src="g/safeplus/m/002.webp" srcset="g/safeplus/m/002.webp 480w, g/safeplus/002.webp 1050w" sizes="(min-width:640px) 270px, 47vw" alt="Formation aux premiers secours, 28 novembre" width="1050" height="1400" decoding="async" loading="lazy" style="object-position:50% 70%"></button><button class="ph" type="button" data-f="g/safeplus/004.webp" data-m="g/safeplus/m/004.webp" data-r="1024x1062" aria-label="Agrandir : L’affiche de la formation, 28 novembre"><img src="g/safeplus/m/004.webp" srcset="g/safeplus/m/004.webp 480w, g/safeplus/004.webp 1024w" sizes="(min-width:640px) 270px, 47vw" alt="L’affiche de la formation, 28 novembre" width="1024" height="1062" decoding="async" loading="lazy" style="object-position:50% 0"></button></div>
+<nav class="apres"><a class="pill" href="#galerie/sourire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10.2" r="1.4"/><path d="M4.5 17l5-4.4 3.2 2.6 3-2.8 4.6 4.2"/></svg>Photos des projets</a><a class="pill or" href="#doni-blon">Continuer : Doni Blon<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></nav>
+</div>
+</main>
+
+<main class="vue" id="v-doni-blon" data-titre="Académie Doni Blon" tabindex="-1" hidden>
+<header class="barre"><a class="pill" href="#accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Accueil</a><span>Académie Doni Blon</span></header>
+<section class="tete"><img src="g/doniblon/m/001.webp" srcset="g/doniblon/m/001.webp 640w, g/doniblon/001.webp 1400w" sizes="100vw" alt="" width="1400" height="923" decoding="async" loading="lazy" style="object-position:50% 60%"><p class="eyebrow">12–14 juin 2026 · 11<sup>e</sup> édition</p><h1>Académie Doni Blon</h1><p>Cinq organisations universitaires réunies chez nous pour apprendre à diriger.</p></section>
+<div class="corps">
+<dl class="chiffres"><div><dt>+50</dt><dd>jeunes leaders de la Zone 1</dd></div><div><dt>8</dt><dd>modules</dd></div><div><dt>3</dt><dd>jours</dd></div></dl>
+<blockquote class="cite">« Éveiller le leader qui sommeille en chacun de nous »</blockquote>
+<p class="txt">Organisée et accueillie par la JCI Universitaire Kabala, au campus de Kabala. Le Président national de la <span class="nb">JCI Mali</span>, M. Mamadou SIDIBÉ, est venu le 13 juin.</p>
+<h2>5 organisations universitaires</h2>
+<ul class="tags"><li>Mandé</li><li>Moribabougou</li><li>Djalakorodji</li><li>Kati</li><li>Kabala</li></ul>
+<h2>Au programme, entre autres</h2>
+<ul class="tags"><li>Gouvernance</li><li>Levée de fonds</li><li>Réseautage</li><li>Intelligence artificielle</li><li>Gestion de crise</li><li>Simulation d’AG</li><li>Team building</li></ul>
+<h2>En images</h2>
+<div class="bande"><button class="ph l" type="button" data-f="g/doniblon/002.webp" data-m="g/doniblon/m/002.webp" data-r="1400x588" aria-label="Agrandir : 11e Académie Doni Blon, 12–14 juin"><img src="g/doniblon/m/002.webp" srcset="g/doniblon/m/002.webp 640w, g/doniblon/002.webp 1400w" sizes="(min-width:640px) 540px, 94vw" alt="11e Académie Doni Blon, 12–14 juin" width="1400" height="588" decoding="async" loading="lazy" style="object-position:50% 50%"></button><button class="ph" type="button" data-f="g/doniblon/009.webp" data-m="g/doniblon/m/009.webp" data-r="1008x756" aria-label="Agrandir : 11e Académie Doni Blon, 12–14 juin"><img src="g/doniblon/m/009.webp" srcset="g/doniblon/m/009.webp 640w, g/doniblon/009.webp 1008w" sizes="(min-width:640px) 270px, 47vw" alt="11e Académie Doni Blon, 12–14 juin" width="1008" height="756" decoding="async" loading="lazy" style="object-position:40% 60%"></button><button class="ph" type="button" data-f="g/doniblon/008.webp" data-m="g/doniblon/m/008.webp" data-r="1008x756" aria-label="Agrandir : 11e Académie Doni Blon, 12–14 juin"><img src="g/doniblon/m/008.webp" srcset="g/doniblon/m/008.webp 640w, g/doniblon/008.webp 1008w" sizes="(min-width:640px) 270px, 47vw" alt="11e Académie Doni Blon, 12–14 juin" width="1008" height="756" decoding="async" loading="lazy" style="object-position:50% 60%"></button></div>
+<div class="bande"><button class="ph l" type="button" data-f="g/doniblon/004.webp" data-m="g/doniblon/m/004.webp" data-r="1020x574" aria-label="Agrandir : 11e Académie Doni Blon, 12–14 juin"><img src="g/doniblon/m/004.webp" srcset="g/doniblon/m/004.webp 640w, g/doniblon/004.webp 1020w" sizes="(min-width:640px) 540px, 94vw" alt="11e Académie Doni Blon, 12–14 juin" width="1020" height="574" decoding="async" loading="lazy" style="object-position:50% 50%"></button><button class="ph" type="button" data-f="g/doniblon/015.webp" data-m="g/doniblon/m/015.webp" data-r="1050x1400" aria-label="Agrandir : 11e Académie Doni Blon, 12–14 juin"><img src="g/doniblon/m/015.webp" srcset="g/doniblon/m/015.webp 480w, g/doniblon/015.webp 1050w" sizes="(min-width:640px) 270px, 47vw" alt="11e Académie Doni Blon, 12–14 juin" width="1050" height="1400" decoding="async" loading="lazy" style="object-position:50% 40%"></button><button class="ph" type="button" data-f="g/doniblon/016.webp" data-m="g/doniblon/m/016.webp" data-r="1050x1400" aria-label="Agrandir : 11e Académie Doni Blon, 12–14 juin"><img src="g/doniblon/m/016.webp" srcset="g/doniblon/m/016.webp 480w, g/doniblon/016.webp 1050w" sizes="(min-width:640px) 270px, 47vw" alt="11e Académie Doni Blon, 12–14 juin" width="1050" height="1400" decoding="async" loading="lazy" style="object-position:50% 30%"></button></div>
+<div class="bande"><button class="ph l" type="button" data-f="g/doniblon/006.webp" data-m="g/doniblon/m/006.webp" data-r="1400x647" aria-label="Agrandir : 11e Académie Doni Blon, 12–14 juin"><img src="g/doniblon/m/006.webp" srcset="g/doniblon/m/006.webp 640w, g/doniblon/006.webp 1400w" sizes="(min-width:640px) 540px, 94vw" alt="11e Académie Doni Blon, 12–14 juin" width="1400" height="647" decoding="async" loading="lazy" style="object-position:40% 50%"></button><button class="ph" type="button" data-f="g/doniblon/012.webp" data-m="g/doniblon/m/012.webp" data-r="1008x756" aria-label="Agrandir : 11e Académie Doni Blon, 12–14 juin"><img src="g/doniblon/m/012.webp" srcset="g/doniblon/m/012.webp 640w, g/doniblon/012.webp 1008w" sizes="(min-width:640px) 270px, 47vw" alt="11e Académie Doni Blon, 12–14 juin" width="1008" height="756" decoding="async" loading="lazy" style="object-position:30% 50%"></button><button class="ph" type="button" data-f="g/doniblon/013.webp" data-m="g/doniblon/m/013.webp" data-r="1050x1400" aria-label="Agrandir : 11e Académie Doni Blon, 12–14 juin"><img src="g/doniblon/m/013.webp" srcset="g/doniblon/m/013.webp 480w, g/doniblon/013.webp 1050w" sizes="(min-width:640px) 270px, 47vw" alt="11e Académie Doni Blon, 12–14 juin" width="1050" height="1400" decoding="async" loading="lazy" style="object-position:50% 20%"></button></div>
+<div class="bande"><button class="ph l" type="button" data-f="g/doniblon/003.webp" data-m="g/doniblon/m/003.webp" data-r="1020x471" aria-label="Agrandir : 11e Académie Doni Blon, 12–14 juin"><img src="g/doniblon/m/003.webp" srcset="g/doniblon/m/003.webp 640w, g/doniblon/003.webp 1020w" sizes="(min-width:640px) 540px, 94vw" alt="11e Académie Doni Blon, 12–14 juin" width="1020" height="471" decoding="async" loading="lazy" style="object-position:40% 50%"></button><button class="ph l" type="button" data-f="g/doniblon/007.webp" data-m="g/doniblon/m/007.webp" data-r="902x548" aria-label="Agrandir : 11e Académie Doni Blon, 12–14 juin"><img src="g/doniblon/m/007.webp" srcset="g/doniblon/m/007.webp 640w, g/doniblon/007.webp 902w" sizes="(min-width:640px) 540px, 94vw" alt="11e Académie Doni Blon, 12–14 juin" width="902" height="548" decoding="async" loading="lazy" style="object-position:50% 50%"></button></div>
+<nav class="apres"><a class="pill" href="#galerie/doniblon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10.2" r="1.4"/><path d="M4.5 17l5-4.4 3.2 2.6 3-2.8 4.6 4.2"/></svg>Photos de l’Académie</a><a class="pill or" href="#temps-forts">Continuer : temps forts<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></nav>
+</div>
+</main>
+
+<main class="vue" id="v-temps-forts" data-titre="Temps forts" tabindex="-1" hidden>
+<header class="barre"><a class="pill" href="#accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Accueil</a><span>Temps forts</span></header>
+<section class="tete"><img src="g/national/m/003.webp" srcset="g/national/m/003.webp 640w, g/national/003.webp 1400w" sizes="100vw" alt="" width="1400" height="933" decoding="async" loading="lazy" style="object-position:50% 45%"><p class="eyebrow">Mandat 2026</p><h1>Temps forts</h1><p><span class="nb">U Kabala</span> au campus, partout au Mali et jusqu’à Niamey et Abidjan.</p></section>
+<div class="corps">
+<h2>Au-delà des frontières</h2>
+<div class="fiches"><article class="fiche"><button class="ph" type="button" data-f="g/international/005.webp" data-m="g/international/m/005.webp" data-r="1080x608" aria-label="Agrandir : RIO 2026, Niamey"><img src="g/international/m/005.webp" srcset="g/international/m/005.webp 640w, g/international/005.webp 1080w" sizes="(min-width:1000px) 360px, (min-width:700px) 48vw, 94vw" alt="RIO 2026, Niamey" width="1080" height="608" decoding="async" loading="lazy" style="object-position:50% 60%"></button><div class="i"><p class="dt">Niamey, Niger</p><h3>RIO 2026</h3><p>Rencontre inter-organisation des universitaires de la JCI : <b>31 organisations et 8 pays réunis</b>.</p><p>Notre président y a été nommé <b>Secrétaire Général du <span class="nb">CPS-JCI RIO</span></b>.</p></div></article><article class="fiche"><button class="ph" type="button" data-f="g/international/002.webp" data-m="g/international/m/002.webp" data-r="1064x1088" aria-label="Agrandir : CAMO 2026, Abidjan"><img src="g/international/m/002.webp" srcset="g/international/m/002.webp 480w, g/international/002.webp 1064w" sizes="(min-width:1000px) 360px, (min-width:700px) 48vw, 94vw" alt="CAMO 2026, Abidjan" width="1064" height="1088" decoding="async" loading="lazy" style="object-position:50% 12%"></button><div class="i"><p class="dt">17–22 mai · Abidjan, Côte d’Ivoire</p><h3>CAMO 2026</h3><p>Conférence Afrique et Moyen-Orient de la JCI. Notre président y a pris part à la 28<sup>e</sup> Académie du Leadership.</p></div></article></div>
+<h2>Partout au Mali</h2>
+<div class="tuiles"><article class="tuile"><button class="ph" type="button" data-f="g/national/007.webp" data-m="g/national/m/007.webp" data-r="1068x588" aria-label="Agrandir : 29e Conseil national à Koutiala, 24–26 avril"><img src="g/national/m/007.webp" srcset="g/national/m/007.webp 640w, g/national/007.webp 1068w" sizes="(min-width:700px) 270px, 48vw" alt="29e Conseil national à Koutiala, 24–26 avril" width="1068" height="588" decoding="async" loading="lazy" style="object-position:50% 50%"></button><small>24–26 avril · Koutiala</small><h3>29<sup>e</sup> Conseil national</h3><p>2<sup>e</sup> prix national Spotlight, avec deux de nos membres dans l’équipe de la Zone 1.</p></article><article class="tuile"><button class="ph" type="button" data-f="g/national/002.webp" data-m="g/national/m/002.webp" data-r="1028x730" aria-label="Agrandir : 31e Convention nationale"><img src="g/national/m/002.webp" srcset="g/national/m/002.webp 640w, g/national/002.webp 1028w" sizes="(min-width:700px) 270px, 48vw" alt="31e Convention nationale" width="1028" height="730" decoding="async" loading="lazy" style="object-position:50% 25%"></button><small>Bamako</small><h3>31<sup>e</sup> Convention nationale</h3><p>Trois distinctions pour <span class="nb">U Kabala</span>.</p></article><article class="tuile"><button class="ph" type="button" data-f="g/national/008.webp" data-m="g/national/m/008.webp" data-r="1130x560" aria-label="Agrandir : Rentrée solennelle nationale, Palais des Pionniers"><img src="g/national/m/008.webp" srcset="g/national/m/008.webp 640w, g/national/008.webp 1130w" sizes="(min-width:700px) 270px, 48vw" alt="Rentrée solennelle nationale, Palais des Pionniers" width="1130" height="560" decoding="async" loading="lazy" style="object-position:50% 60%"></button><small>Palais des Pionniers</small><h3>Rentrée solennelle nationale</h3><p>Notre délégation à Bamako.</p></article><article class="tuile"><button class="ph" type="button" data-f="g/national/009.webp" data-m="g/national/m/009.webp" data-r="1080x776" aria-label="Agrandir : Convention de la Zone 1"><img src="g/national/m/009.webp" srcset="g/national/m/009.webp 640w, g/national/009.webp 1080w" sizes="(min-width:700px) 270px, 48vw" alt="Convention de la Zone 1" width="1080" height="776" decoding="async" loading="lazy" style="object-position:50% 30%"></button><small>Zone 1</small><h3>Convention de zone</h3><p>2<sup>e</sup> place en maîtrise de cérémonie.</p></article><article class="tuile"><button class="ph" type="button" data-f="g/national/011.webp" data-m="g/national/m/011.webp" data-r="1080x810" aria-label="Agrandir : JCI Trainer"><img src="g/national/m/011.webp" srcset="g/national/m/011.webp 640w, g/national/011.webp 1080w" sizes="(min-width:700px) 270px, 48vw" alt="JCI Trainer" width="1080" height="810" decoding="async" loading="lazy" style="object-position:50% 40%"></button><small>JCI Trainer</small><h3>Un président formateur</h3><p>Notre président est certifié formateur.</p></article><article class="tuile"><button class="ph entier marine" type="button" data-f="g/national/012.webp" data-m="g/national/m/012.webp" data-r="1140x597" aria-label="Agrandir : Formation Toguna, 20–22 novembre"><img src="g/national/m/012.webp" srcset="g/national/m/012.webp 640w, g/national/012.webp 1140w" sizes="(min-width:700px) 270px, 48vw" alt="Formation Toguna, 20–22 novembre" width="1140" height="597" decoding="async" loading="lazy"></button><small>20–22 novembre · Bamako</small><h3>Formation Toguna</h3><p>L’émergence des organisations à travers la formation.</p></article></div>
+<h2>Chez nous, à Kabala</h2>
+<div class="tuiles"><article class="tuile"><button class="ph" type="button" data-f="g/ag3/001.webp" data-m="g/ag3/m/001.webp" data-r="1400x933" aria-label="Agrandir : Le serment des nouveaux membres, 22 août"><img src="g/ag3/m/001.webp" srcset="g/ag3/m/001.webp 640w, g/ag3/001.webp 1400w" sizes="(min-width:700px) 270px, 48vw" alt="Le serment des nouveaux membres, 22 août" width="1400" height="933" decoding="async" loading="lazy" style="object-position:40% 50%"></button><small>22 août</small><h3>14 nouveaux membres</h3><p>Ils prêtent serment à la 3<sup>e</sup> Assemblée générale.</p></article><article class="tuile"><button class="ph" type="button" data-f="g/concours/001.webp" data-m="g/concours/m/001.webp" data-r="1400x788" aria-label="Agrandir : Concours interne : art oratoire, débat, maîtrise de cérémonie"><img src="g/concours/m/001.webp" srcset="g/concours/m/001.webp 640w, g/concours/001.webp 1400w" sizes="(min-width:700px) 270px, 48vw" alt="Concours interne : art oratoire, débat, maîtrise de cérémonie" width="1400" height="788" decoding="async" loading="lazy" style="object-position:50% 30%"></button><small>Concours interne</small><h3>Nos membres osent la parole</h3><p>Art oratoire, débat, maîtrise de cérémonie.</p></article><article class="tuile"><button class="ph" type="button" data-f="g/vie/002.webp" data-m="g/vie/m/002.webp" data-r="1400x528" aria-label="Agrandir : Retraite stratégique"><img src="g/vie/m/002.webp" srcset="g/vie/m/002.webp 640w, g/vie/002.webp 1400w" sizes="(min-width:700px) 270px, 48vw" alt="Retraite stratégique" width="1400" height="528" decoding="async" loading="lazy" style="object-position:50% 50%"></button><small>Gouvernance</small><h3>Retraite stratégique</h3><p>Prendre du recul, réfléchir ensemble, fixer le cap.</p></article><article class="tuile"><button class="ph" type="button" data-f="g/convention/007.webp" data-m="g/convention/m/007.webp" data-r="1080x720" aria-label="Agrandir : Convention locale couplée, 18–19 septembre"><img src="g/convention/m/007.webp" srcset="g/convention/m/007.webp 560w, g/convention/007.webp 1080w" sizes="(min-width:700px) 270px, 48vw" alt="Convention locale couplée, 18–19 septembre" width="1080" height="720" decoding="async" loading="lazy" style="object-position:30% 30%"></button><small>18–19 septembre</small><h3>Convention locale couplée</h3><p>Avec notre marraine, la JCI Kalaban.</p></article><article class="tuile"><button class="ph" type="button" data-f="g/vie/004.webp" data-m="g/vie/m/004.webp" data-r="900x719" aria-label="Agrandir : Accord signé avec ADM Rénovation"><img src="g/vie/m/004.webp" srcset="g/vie/m/004.webp 640w, g/vie/004.webp 900w" sizes="(min-width:700px) 270px, 48vw" alt="Accord signé avec ADM Rénovation" width="900" height="719" decoding="async" loading="lazy" style="object-position:50% 40%"></button><small>Partenariat</small><h3>Premier accord signé</h3><p>Avec ADM Rénovation.</p></article><article class="tuile"><button class="ph" type="button" data-f="g/vie/005.webp" data-m="g/vie/m/005.webp" data-r="1060x684" aria-label="Agrandir : Visite d’entreprise"><img src="g/vie/m/005.webp" srcset="g/vie/m/005.webp 640w, g/vie/005.webp 1060w" sizes="(min-width:700px) 270px, 48vw" alt="Visite d’entreprise" width="1060" height="684" decoding="async" loading="lazy" style="object-position:50% 50%"></button><small>31 janvier et 18 juin</small><h3>Visites d’entreprises</h3><p>ADM Rénovation, puis Farafina Industry.</p></article><article class="tuile"><button class="ph" type="button" data-f="g/vie/006.webp" data-m="g/vie/m/006.webp" data-r="1080x810" aria-label="Agrandir : Visite du Vice-Président National"><img src="g/vie/m/006.webp" srcset="g/vie/m/006.webp 640w, g/vie/006.webp 1080w" sizes="(min-width:700px) 270px, 48vw" alt="Visite du Vice-Président National" width="1080" height="810" decoding="async" loading="lazy" style="object-position:50% 60%"></button><small>Réseau</small><h3>Visite du <span class="nb">Vice-Président</span> National</h3></article><article class="tuile"><button class="ph" type="button" data-f="g/vie/007.webp" data-m="g/vie/m/007.webp" data-r="1400x840" aria-label="Agrandir : Chez nos organisations sœurs"><img src="g/vie/m/007.webp" srcset="g/vie/m/007.webp 640w, g/vie/007.webp 1400w" sizes="(min-width:700px) 270px, 48vw" alt="Chez nos organisations sœurs" width="1400" height="840" decoding="async" loading="lazy" style="object-position:50% 40%"></button><small>Réseau</small><h3>Chez nos organisations sœurs</h3><p>Neuf événements en deux semaines, en février.</p></article><article class="tuile"><button class="ph" type="button" data-f="g/vie/001.webp" data-m="g/vie/m/001.webp" data-r="1064x596" aria-label="Agrandir : Sortie entre membres"><img src="g/vie/m/001.webp" srcset="g/vie/m/001.webp 640w, g/vie/001.webp 1064w" sizes="(min-width:700px) 270px, 48vw" alt="Sortie entre membres" width="1064" height="596" decoding="async" loading="lazy" style="object-position:50% 60%"></button><small>Fraternité</small><h3>Sorties et Grin Parties</h3></article><article class="tuile"><button class="ph" type="button" data-f="g/ag4/047.webp" data-m="g/ag4/m/047.webp" data-r="1400x933" aria-label="Agrandir : 4e Assemblée générale"><img src="g/ag4/m/047.webp" srcset="g/ag4/m/047.webp 560w, g/ag4/047.webp 1400w" sizes="(min-width:700px) 270px, 48vw" alt="4e Assemblée générale" width="1400" height="933" decoding="async" loading="lazy" style="object-position:50% 60%"></button><small>Toute l’année</small><h3>4 Assemblées générales</h3></article></div>
+<p class="txt" style="margin-top:24px">Et aussi : le Forum des Membres du 17 janvier, la rentrée solennelle locale couplée (+138 participants), l’audience au CENOU, l’Open Forum, les tribunes en ligne, la Convention de la Zone 4, la sortie au Musée national et la visite de la JCI Universitaire Conakry Leaders, venue de Guinée.</p>
+<h2><small>Notre bulletin trimestriel</small>L’Écho de <span class="nb">U Kabala</span>, 3 numéros</h2>
+<div class="bande trois"><button class="ph v" type="button" data-f="g/vie/011.webp" data-m="g/vie/m/011.webp" data-r="900x1275" aria-label="Agrandir : L’Écho de U Kabala, n° 1"><img src="g/vie/m/011.webp" srcset="g/vie/m/011.webp 480w, g/vie/011.webp 900w" sizes="(min-width:640px) 270px, 31vw" alt="L’Écho de U Kabala, n° 1" width="900" height="1275" decoding="async" loading="lazy" style="object-position:50% 0"></button><button class="ph v" type="button" data-f="g/vie/012.webp" data-m="g/vie/m/012.webp" data-r="900x1272" aria-label="Agrandir : L’Écho de U Kabala, n° 2"><img src="g/vie/m/012.webp" srcset="g/vie/m/012.webp 480w, g/vie/012.webp 900w" sizes="(min-width:640px) 270px, 31vw" alt="L’Écho de U Kabala, n° 2" width="900" height="1272" decoding="async" loading="lazy" style="object-position:50% 0"></button><button class="ph v" type="button" data-f="g/vie/013.webp" data-m="g/vie/m/013.webp" data-r="900x1273" aria-label="Agrandir : L’Écho de U Kabala, n° 3"><img src="g/vie/m/013.webp" srcset="g/vie/m/013.webp 480w, g/vie/013.webp 900w" sizes="(min-width:640px) 270px, 31vw" alt="L’Écho de U Kabala, n° 3" width="900" height="1273" decoding="async" loading="lazy" style="object-position:50% 0"></button></div>
+<nav class="apres"><a class="pill" href="#galerie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10.2" r="1.4"/><path d="M4.5 17l5-4.4 3.2 2.6 3-2.8 4.6 4.2"/></svg>Toutes les photos</a><a class="pill or" href="#palmares">Continuer : palmarès<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></nav>
+</div>
+</main>
+
+<main class="vue" id="v-palmares" data-titre="Palmarès 2026" tabindex="-1" hidden>
+<header class="barre"><a class="pill" href="#accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Accueil</a><span>Palmarès 2026</span></header>
+<section class="tete"><img src="g/national/m/005.webp" srcset="g/national/m/005.webp 640w, g/national/005.webp 1400w" sizes="100vw" alt="" width="1400" height="933" decoding="async" loading="lazy" style="object-position:50% 60%"><p class="eyebrow">31<sup>e</sup> Convention nationale de la <span class="nb">JCI Mali</span></p><h1>Palmarès 2026</h1><p>Une organisation née en 2024, trois distinctions en 2026.</p></section>
+<div class="corps">
+<ul class="prix">
+<li><button class="ph" type="button" data-f="g/national/001.webp" data-m="g/national/m/001.webp" data-r="662x701" aria-label="Agrandir : Trophée de la meilleure nouvelle structure locale"><img src="g/national/m/001.webp" srcset="g/national/m/001.webp 480w, g/national/001.webp 662w" sizes="(min-width:1000px) 360px, 94vw" alt="Trophée de la meilleure nouvelle structure locale" width="662" height="701" decoding="async" loading="lazy" style="object-position:40% 12%"></button><div><strong>Trophée</strong><h2>Meilleure nouvelle structure locale</h2><p>Remporté à la 31<sup>e</sup> Convention nationale de la <span class="nb">JCI Mali</span>.</p></div></li>
+<li><button class="ph" type="button" data-f="g/national/002.webp" data-m="g/national/m/002.webp" data-r="1028x730" aria-label="Agrandir : 31e Convention nationale"><img src="g/national/m/002.webp" srcset="g/national/m/002.webp 640w, g/national/002.webp 1028w" sizes="(min-width:1000px) 360px, 94vw" alt="31e Convention nationale" width="1028" height="730" decoding="async" loading="lazy" style="object-position:50% 40%"></button><div><strong>Top 3</strong><h2>Parmi les meilleures organisations de la <span class="nb">JCI Mali</span></h2><p>Dès notre troisième mandat.</p></div></li>
+<li><button class="ph" type="button" data-f="img/p_2026.webp" data-m="img/p_2026.webp" data-r="720x960" aria-label="Agrandir : M. Alassane DIALLO, président 2026"><img src="img/p_2026.webp" alt="M. Alassane DIALLO, président 2026" width="720" height="960" decoding="async" loading="lazy" style="object-position:50% 8%"></button><div><strong>Top 3</strong><h2>Parmi les meilleurs présidents de la <span class="nb">JCI Mali</span></h2><p>M. Alassane DIALLO, président 2026.</p></div></li>
+</ul>
+<h2>Et tout au long de l’année</h2>
+<div class="tuiles"><article class="tuile large"><button class="ph" type="button" data-f="g/national/006.webp" data-m="g/national/m/006.webp" data-r="1080x784" aria-label="Agrandir : 29e Conseil national à Koutiala, 2e prix Spotlight"><img src="g/national/m/006.webp" srcset="g/national/m/006.webp 640w, g/national/006.webp 1080w" sizes="(min-width:700px) 270px, 94vw" alt="29e Conseil national à Koutiala, 2e prix Spotlight" width="1080" height="784" decoding="async" loading="lazy" style="object-position:50% 50%"></button><small>24–26 avril · Koutiala</small><h3>2<sup>e</sup> prix national Spotlight</h3><p>Deux de nos membres dans l’équipe de la Zone 1.</p></article><article class="tuile"><button class="ph" type="button" data-f="g/national/009.webp" data-m="g/national/m/009.webp" data-r="1080x776" aria-label="Agrandir : Convention de la Zone 1"><img src="g/national/m/009.webp" srcset="g/national/m/009.webp 640w, g/national/009.webp 1080w" sizes="(min-width:700px) 270px, 48vw" alt="Convention de la Zone 1" width="1080" height="776" decoding="async" loading="lazy" style="object-position:50% 30%"></button><small>Convention de la Zone 1</small><h3>2<sup>e</sup> place en maîtrise de cérémonie</h3></article><article class="tuile"><button class="ph" type="button" data-f="g/international/004.webp" data-m="g/international/m/004.webp" data-r="1080x810" aria-label="Agrandir : RIO 2026, Niamey"><img src="g/international/m/004.webp" srcset="g/international/m/004.webp 640w, g/international/004.webp 1080w" sizes="(min-width:700px) 270px, 48vw" alt="RIO 2026, Niamey" width="1080" height="810" decoding="async" loading="lazy" style="object-position:50% 45%"></button><small>Niamey, Niger</small><h3>Secrétaire Général du <span class="nb">CPS-JCI RIO</span></h3><p>Notre président, nommé à la RIO 2026.</p></article></div>
+<h2>L’impact du mandat</h2>
+<dl class="chiffres"><div><dt>18</dt><dd>formations dans l’année</dd></div><div><dt>+50</dt><dd>jeunes leaders à Doni Blon</dd></div><div><dt>14</dt><dd>nouveaux membres en août</dd></div><div><dt>27</dt><dd>participants aux premiers secours</dd></div><div><dt>3</dt><dd>distinctions nationales</dd></div><div><dt>3</dt><dd>numéros de l’Écho</dd></div></dl>
+<blockquote class="cite" style="max-width:30ch;margin-top:34px">« Faire de <span class="nb">U Kabala</span> une référence et un modèle d’efficacité au sein de la <span class="nb">JCI Mali</span>. »</blockquote>
+<p class="txt">C’était l’engagement du mandat 2026. <b>Engagement tenu.</b></p>
+<nav class="apres"><a class="pill" href="#galerie/national"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10.2" r="1.4"/><path d="M4.5 17l5-4.4 3.2 2.6 3-2.8 4.6 4.2"/></svg>Photos nationales</a><a class="pill or" href="#histoire">Continuer : notre histoire<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></nav>
+</div>
+</main>
+
+<main class="vue" id="v-histoire" data-titre="Notre histoire" tabindex="-1" hidden>
+<header class="barre"><a class="pill" href="#accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Accueil</a><span>Notre histoire</span></header>
+<section class="tete"><img src="g/ag3/m/001.webp" srcset="g/ag3/m/001.webp 640w, g/ag3/001.webp 1400w" sizes="100vw" alt="" width="1400" height="933" decoding="async" loading="lazy" style="object-position:45% 45%"><p class="eyebrow">Depuis 2024</p><h1>Notre histoire</h1><p>Des étudiants, un campus, et l’envie de servir.</p></section>
+<div class="corps">
+<h2>La Jeune Chambre Internationale</h2>
+<p class="txt">Un réseau mondial de jeunes leaders, né en 1915 à Saint-Louis, aux États-Unis. Des femmes et des hommes de 18 à 40 ans, dans plus de 120 pays et territoires.</p>
+<ul class="tags"><li>Apprendre en faisant</li><li>Grandir en partageant</li><li>Diriger en agissant</li></ul>
+<h2>La naissance de <span class="nb">U Kabala</span></h2>
+<ol class="pas">
+<li><b>4 mai 2024</b><h3>L’affiliation</h3><p>Des étudiants du campus de Kabala veulent donner à la jeunesse universitaire sa place dans le mouvement. Le Conseil national valide l’affiliation : nous devenons la <strong>51<sup>e</sup> organisation</strong> de la <span class="nb">JCI Mali</span>.</p></li>
+<li><b>12 juillet 2024</b><h3>L’intronisation</h3><p>L’organisation est officiellement intronisée au campus universitaire de Kabala. Notre marraine, la JCI Kalaban, nous accompagne depuis nos premiers pas.</p></li>
+</ol>
+<h2>Quatre mandats, quatre devises</h2>
+<ol class="pres"><li style="--c:var(--teal)"><img src="img/p_2024.webp" alt="Mme Sita DIARRA" width="720" height="960" decoding="async" loading="lazy" style="object-position:50% 20%"><div><small>2024</small><q>Kabala brillera !</q><h3>Mme Sita DIARRA</h3><p>1<sup>re</sup> présidente. Elle s’est battue, avec d’autres, pour que l’organisation voie le jour.</p></div></li><li style="--c:var(--sky)"><img src="img/p_2025.webp" alt="M. Dianégué Bakary DEMBÉLÉ" width="720" height="960" decoding="async" loading="lazy" style="object-position:50% 20%"><div><small>2025</small><q>À Kabala, l’excellence est notre objectif !</q><h3>M. Dianégué Bakary DEMBÉLÉ</h3><p>2<sup>e</sup> président. Il accompagne l’organisation comme Immédiat <span class="nb">Past-Président</span>.</p></div></li><li style="--c:var(--gold)"><img src="img/p_2026.webp" alt="M. Alassane DIALLO" width="720" height="960" decoding="async" loading="lazy" style="object-position:50% 20%"><div><small>2026</small><q><span class="nb">U Kabala</span> au sommet de l’excellence !</q><h3>M. Alassane DIALLO</h3><p>Il a conduit <span class="nb">U Kabala</span> parmi les trois meilleures organisations de la <span class="nb">JCI Mali</span>.</p></div></li><li style="--c:var(--teal)"><img src="img/p_2027.webp" alt="M. Abdoulaye Mohamed Assalia MAÏGA" width="720" height="960" decoding="async" loading="lazy" style="object-position:50% 20%"><div><small>2027</small><q>JCI <span class="nb">U Kabala</span>, l’étoile montante !</q><h3>M. Abdoulaye Mohamed Assalia MAÏGA</h3><p>Il reçoit les charges du mandat 2027 le 24 décembre 2026.</p></div></li></ol>
+<h2>Le passage de relais</h2>
+<div class="relais"><button class="ph" type="button" data-f="img/passation.webp" data-m="img/passation.webp" data-r="933x1400" aria-label="Agrandir : Le président 2026 et le président 2027 se serrent la main"><img src="img/passation.webp" alt="Le président 2026 et le président 2027 se serrent la main" width="933" height="1400" decoding="async" loading="lazy" style="object-position:50% 12%"></button><div><p class="eyebrow">24 décembre 2026</p><p class="cite">L’étoile montante prend le relais du sommet de l’excellence.</p><p class="txt">Le 19 décembre, la Formation des Leaders Locaux a préparé l’équipe 2027 à ses nouvelles charges.</p></div></div>
+<nav class="apres"><a class="pill or" href="#merci">Continuer : merci<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></nav>
+</div>
+</main>
+
+<main class="vue" id="v-merci" data-titre="Merci" tabindex="-1" hidden>
+<header class="barre"><a class="pill" href="#accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Accueil</a><span>Merci</span></header>
+
+<section class="merci"><img src="img/cercles.webp" alt="" width="700" height="700" decoding="async" loading="lazy"><h1>Merci</h1><p>Cette réussite est aussi la vôtre.</p></section>
+<div class="corps">
+<h2>À nos partenaires</h2>
+<ul class="part"><li>CENOU</li><li>ADM Rénovation</li><li>ASCO DECOR</li></ul>
+<h2>À toutes les personnes de bonne volonté</h2>
+<p class="txt">Présentes à la cérémonie ou non, vous avez cru en nous. Merci pour :</p>
+<ul class="coeur"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="18" height="11" rx="2.4"/><circle cx="12" cy="12" r="2.4"/><path d="M6.4 12h.01M17.6 12h.01"/></svg>Votre soutien financier</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.2L12 4l8 4.2v7.6L12 20l-8-4.2z"/><path d="M4.4 8.4L12 12.4l7.6-4M12 12.4V20"/></svg>Votre appui matériel</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10C19.5 15.4 12 20 12 20z"/></svg>Votre image, associée à nos activités</li></ul>
+<h2>Ensemble</h2>
+<button class="ph grand" type="button" data-f="g/vie/001.webp" data-m="g/vie/m/001.webp" data-r="1064x596" aria-label="Agrandir : Sortie entre membres"><img src="g/vie/m/001.webp" srcset="g/vie/m/001.webp 640w, g/vie/001.webp 1064w" sizes="(min-width:1000px) 1060px, 94vw" alt="Sortie entre membres" width="1064" height="596" decoding="async" loading="lazy" style="object-position:50% 50%"></button>
+<nav class="apres"><button class="pill" type="button" data-film><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg>Revoir le film</button><a class="pill or" href="#galerie">Toutes les photos<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></nav>
+</div>
+</main>
+
+<main class="vue" id="v-galerie" data-titre="Toutes les photos" tabindex="-1" hidden>
+<header class="barre gal"><a class="pill" href="#accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Accueil</a><span>Le mandat 2026 en images</span><div class="chips" id="chips" role="group" aria-label="Choisir une activité"></div></header>
+<div class="galin" id="grid"></div>
+</main>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo en grand">
+<div class="track" id="track"></div>
+<div class="bar"><span id="lbCount"></span><button id="lbClose" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="nav"><button id="lbPrev" type="button" aria-label="Photo précédente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button id="lbNext" type="button" aria-label="Photo suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
 </div>
 
 <script>
-/* [n, largeur, hauteur] des grandes photos, par activité */
-const GALERIE = {"shooting":[[1,933,1400],[2,933,1400],[3,933,1400],[4,933,1400],[5,1400,933],[6,1400,933],[7,933,1400],[9,933,1400],[12,933,1400],[13,933,1400],[14,933,1400],[15,933,1400],[16,933,1400],[17,933,1400],[18,933,1400],[19,933,1400],[20,933,1400],[21,933,1400],[22,933,1400],[23,933,1400],[24,933,1400],[25,933,1400],[26,933,1400],[27,1400,1082],[28,1400,933],[29,933,1400],[30,933,1400],[31,933,1400],[32,933,1400],[33,933,1400],[34,933,1400],[35,933,1400],[36,933,1400],[37,933,1400],[38,1400,1400],[39,933,1400],[40,1400,1082],[41,933,1400],[42,933,1400],[43,1400,1082],[44,933,1400],[45,933,1400],[46,933,1400]],"ag4":[[1,1175,1400],[2,1230,1400],[3,1175,1400],[4,1400,933],[5,1400,933],[6,1400,933],[7,1018,1400],[8,1085,1400],[9,1112,1224],[10,1400,933],[11,1155,1314],[12,953,1400],[13,1400,933],[14,933,1400],[15,1400,933],[16,933,1400],[17,1400,933],[18,1400,933],[19,1263,1400],[20,933,1400],[23,1400,933],[24,1400,933],[25,1038,1400],[26,1400,933],[27,933,1400],[28,1400,933],[31,933,1400],[34,1400,933],[38,1400,1161],[39,1141,1172],[40,1400,933],[41,1400,965],[42,1400,933],[43,1400,933],[44,1400,933],[45,1400,933],[46,1400,933],[47,1400,933],[48,1107,1125],[49,1400,851],[50,1088,1400]],"convention":[[1,1080,720],[2,720,1080],[3,1080,720],[4,1080,720],[5,1080,720],[6,720,1080],[7,1080,720],[8,720,1080],[9,1080,720],[10,720,1080],[11,720,1080],[12,1080,720],[13,720,1080],[14,1080,720],[15,1080,720],[16,720,1080],[17,720,1080],[18,720,1080],[19,720,1080],[20,1080,720],[21,720,1080],[22,719,1080],[23,720,1080],[24,1080,720],[25,720,1080],[26,1080,720],[27,1080,720],[28,1080,720],[29,1080,720],[30,1080,720],[31,1080,720],[32,1080,720],[33,1080,720],[34,1080,720],[35,1080,720],[36,1080,720],[37,1080,720],[38,1080,720],[39,720,1080],[40,1080,720],[41,1080,720],[42,720,1080],[43,720,1080],[44,1080,720],[45,720,1080],[46,1080,720],[47,1080,720],[48,720,1080],[49,1080,720],[50,1080,720],[51,720,1080],[52,720,1080],[53,1080,720],[54,720,1080]],"ag2":[[1,1400,933],[2,1400,933],[3,1400,933],[4,1400,933],[5,1400,933],[6,1400,933],[7,1400,933],[8,1400,933],[9,1400,933],[10,1400,933],[11,1400,933],[12,1400,933],[13,1400,933],[14,1400,933],[15,1400,933],[16,1400,933],[17,1400,933],[18,1400,933],[19,1400,933],[20,1400,933],[21,1400,933],[22,1400,933],[23,1400,933],[24,1400,933],[25,1400,933],[26,1400,933],[27,1400,933],[28,1400,933],[29,1400,933],[30,1400,933],[31,1400,933],[32,1400,933],[33,1400,933],[34,1400,933],[35,1400,933],[36,1400,933],[37,1400,933],[38,1400,933],[39,1400,933]]};
-const ACTIVITES = [
-  { id: 'shooting', nom: 'Shooting officiel 2026' },
-  { id: 'ag4', nom: '4e Assemblée générale' },
-  { id: 'convention', nom: 'Convention locale couplée' },
-  { id: 'ag2', nom: '2e Assemblée générale' }
-];
-const PHOTOS = ACTIVITES.flatMap(a => (GALERIE[a.id] || []).map(([n, w, h], k) => {
+/* Photos : [n, largeur, hauteur, légende] par activité. Fichiers : g/<activité>/NNN.webp, et g/<activité>/m/NNN.webp en petit. */
+const ACTIVITES = [{"id": "sourire", "nom": "1 sourire = 1 espoir"}, {"id": "safeplus", "nom": "Safe Plus"}, {"id": "doniblon", "nom": "Académie Doni Blon"}, {"id": "formations", "nom": "Formations"}, {"id": "concours", "nom": "Concours interne"}, {"id": "national", "nom": "Au niveau national"}, {"id": "international", "nom": "Niamey et Abidjan"}, {"id": "ag3", "nom": "3e Assemblée générale"}, {"id": "vie", "nom": "Vie de l’organisation"}, {"id": "ag4", "nom": "4e Assemblée générale"}, {"id": "convention", "nom": "Convention locale couplée"}, {"id": "ag2", "nom": "2e Assemblée générale"}, {"id": "shooting", "nom": "Shooting officiel"}];
+const GALERIE = {"sourire":[[1,1400,977,"L’équipe du projet « 1 sourire = 1 espoir »"],[2,1400,933,"Le service du repas, le jour de l’Aïd el-Fitr"],[3,1400,1039,"Un repas partagé au campus"],[4,1400,933,"La préparation du repas"],[5,1400,933,"La préparation du repas"]],"safeplus":[[1,1116,1116,"Formation aux premiers secours, 28 novembre"],[2,1050,1400,"Formation aux premiers secours, 28 novembre"],[3,1080,1086,"L’utilisation des extincteurs, 28 novembre"],[4,1024,1062,"L’affiche de la formation, 28 novembre"]],"doniblon":[[1,1400,923,"11e Académie Doni Blon, 12–14 juin"],[2,1400,588,"11e Académie Doni Blon, 12–14 juin"],[3,1020,471,"11e Académie Doni Blon, 12–14 juin"],[4,1020,574,"11e Académie Doni Blon, 12–14 juin"],[5,1020,574,"11e Académie Doni Blon, 12–14 juin"],[6,1400,647,"11e Académie Doni Blon, 12–14 juin"],[7,902,548,"11e Académie Doni Blon, 12–14 juin"],[8,1008,756,"11e Académie Doni Blon, 12–14 juin"],[9,1008,756,"11e Académie Doni Blon, 12–14 juin"],[10,1400,1050,"11e Académie Doni Blon, 12–14 juin"],[11,1008,756,"11e Académie Doni Blon, 12–14 juin"],[12,1008,756,"11e Académie Doni Blon, 12–14 juin"],[13,1050,1400,"11e Académie Doni Blon, 12–14 juin"],[14,1050,1400,"11e Académie Doni Blon, 12–14 juin"],[15,1050,1400,"11e Académie Doni Blon, 12–14 juin"],[16,1050,1400,"11e Académie Doni Blon, 12–14 juin"],[17,1050,1400,"11e Académie Doni Blon, 12–14 juin"],[18,482,754,"11e Académie Doni Blon, 12–14 juin"]],"formations":[[1,1080,810,"Développer son réseau relationnel, 1er février"],[2,1100,721,"Développer son réseau relationnel, 1er février"],[3,1400,829,"Séminaire de partage d’expérience, 11 avril"],[4,1400,1099,"JCI Presenter, 16 mai"],[5,1080,810,"Transformer une idée en business, 23 mai"],[6,1080,1096,"Transformer une idée en business, 23 mai"],[7,1080,780,"Coaching : art oratoire, débat, maîtrise de cérémonie, 21 juin"],[8,1080,780,"Coaching : art oratoire, débat, maîtrise de cérémonie, 21 juin"],[9,1076,788,"Coaching : art oratoire, débat, maîtrise de cérémonie, 21 juin"],[10,1080,810,"Les 3 modules de base, 19 juillet"],[11,762,1016,"Les 3 modules de base, 19 juillet"],[12,1016,534,"Les 3 modules de base, 19 juillet"],[13,762,1016,"Communiquer efficacement avec Canva, 26 septembre"],[14,1400,1050,"Formation des Leaders Locaux, 19 décembre"],[15,1050,1400,"Formation des Leaders Locaux, 19 décembre"],[16,1050,1400,"Formation des Leaders Locaux, 19 décembre"],[17,1400,1050,"Formation des Leaders Locaux, 19 décembre"],[18,1050,1400,"Formation des Leaders Locaux, 19 décembre"],[19,1050,1400,"Formation des Leaders Locaux, 19 décembre"],[20,1050,1400,"Formation des Leaders Locaux, 19 décembre"],[21,1050,1400,"Formation des Leaders Locaux, 19 décembre"],[22,1050,1400,"Formation des Leaders Locaux, 19 décembre"],[23,1050,1400,"Formation des Leaders Locaux, 19 décembre"],[24,1050,1400,"Formation des Leaders Locaux, 19 décembre"],[25,1050,1400,"Formation des Leaders Locaux, 19 décembre"],[26,1050,1400,"Formation des Leaders Locaux, 19 décembre"],[27,1050,1400,"Formation des Leaders Locaux, 19 décembre"],[28,1050,1400,"Formation des Leaders Locaux, 19 décembre"],[29,1050,1400,"Formation des Leaders Locaux, 19 décembre"],[30,1050,1400,"Formation des Leaders Locaux, 19 décembre"],[31,1050,1400,"Formation des Leaders Locaux, 19 décembre"],[32,1050,1400,"Formation des Leaders Locaux, 19 décembre"],[33,1244,1138,"Networking stratégique, en ligne, 5 mai"],[34,1250,1195,"Esprit JCI, en ligne, 11 mai"],[35,1080,1022,"Art oratoire et débat, en ligne, 5 juillet"],[36,1080,1080,"La JCI en 5 ans, en ligne, 20 août"]],"concours":[[1,1400,788,"Concours interne : art oratoire, débat, maîtrise de cérémonie"],[2,1400,788,"Concours interne : art oratoire, débat, maîtrise de cérémonie"],[3,960,540,"Concours interne : art oratoire, débat, maîtrise de cérémonie"],[4,1400,788,"Concours interne : art oratoire, débat, maîtrise de cérémonie"],[5,1152,984,"Concours interne : art oratoire, débat, maîtrise de cérémonie"]],"national":[[1,662,701,"Trophée de la meilleure nouvelle structure locale"],[2,1028,730,"31e Convention nationale"],[3,1400,933,"31e Convention nationale"],[4,1400,933,"31e Convention nationale"],[5,1400,933,"31e Convention nationale"],[6,1080,784,"29e Conseil national à Koutiala, 2e prix Spotlight"],[7,1068,588,"29e Conseil national à Koutiala, 24–26 avril"],[8,1130,560,"Rentrée solennelle nationale, Palais des Pionniers"],[9,1080,776,"Convention de la Zone 1"],[10,1400,933,"JCI Trainer"],[11,1080,810,"JCI Trainer"],[12,1140,597,"Formation Toguna, 20–22 novembre"]],"international":[[1,578,794,"CAMO 2026, Abidjan"],[2,1064,1088,"CAMO 2026, Abidjan"],[3,622,744,"CAMO 2026, Abidjan"],[4,1080,810,"RIO 2026, Niamey"],[5,1080,608,"RIO 2026, Niamey"],[6,1080,810,"RIO 2026, Niamey"],[7,810,1080,"RIO 2026, Niamey"],[8,812,1080,"RIO 2026, Niamey"]],"ag3":[[1,1400,933,"Le serment des nouveaux membres, 22 août"],[2,1080,720,"3e Assemblée générale, 22 août"],[3,1080,720,"3e Assemblée générale, 22 août"],[4,1080,709,"3e Assemblée générale, 22 août"],[5,1400,933,"3e Assemblée générale, 22 août"],[6,1080,720,"3e Assemblée générale, 22 août"],[7,1080,720,"3e Assemblée générale, 22 août"],[8,1080,720,"3e Assemblée générale, 22 août"],[9,1080,720,"3e Assemblée générale, 22 août"],[10,1080,720,"3e Assemblée générale, 22 août"]],"vie":[[1,1064,596,"Sortie entre membres"],[2,1400,528,"Retraite stratégique"],[3,908,654,"Retraite stratégique"],[4,900,719,"Accord signé avec ADM Rénovation"],[5,1060,684,"Visite d’entreprise"],[6,1080,810,"Visite du Vice-Président National"],[7,1400,840,"Chez nos organisations sœurs"],[8,780,500,"Vie de l’organisation"],[9,1080,720,"Vie de l’organisation"],[10,1080,720,"Vie de l’organisation"],[11,900,1275,"L’Écho de U Kabala, n° 1"],[12,900,1272,"L’Écho de U Kabala, n° 2"],[13,900,1273,"L’Écho de U Kabala, n° 3"]],"ag4":[[1,1175,1400],[2,1230,1400],[3,1175,1400],[4,1400,933],[5,1400,933],[6,1400,933],[7,1018,1400],[8,1085,1400],[9,1112,1224],[10,1400,933],[11,1155,1314],[12,953,1400],[13,1400,933],[14,933,1400],[15,1400,933],[16,933,1400],[17,1400,933],[18,1400,933],[19,1263,1400],[20,933,1400],[23,1400,933],[24,1400,933],[25,1038,1400],[26,1400,933],[27,933,1400],[28,1400,933],[31,933,1400],[34,1400,933],[38,1400,1161],[39,1141,1172],[40,1400,933],[41,1400,965],[42,1400,933],[43,1400,933],[44,1400,933],[45,1400,933],[46,1400,933],[47,1400,933],[48,1107,1125],[49,1400,851],[50,1088,1400]],"convention":[[1,1080,720],[2,720,1080],[3,1080,720],[4,1080,720],[5,1080,720],[7,1080,720],[8,720,1080],[10,720,1080],[11,720,1080],[14,1080,720],[16,720,1080],[17,720,1080],[18,720,1080],[19,720,1080],[20,1080,720],[21,720,1080],[22,719,1080],[23,720,1080],[24,1080,720],[25,720,1080],[26,1080,720],[27,1080,720],[28,1080,720],[29,1080,720],[30,1080,720],[31,1080,720],[32,1080,720],[33,1080,720],[34,1080,720],[35,1080,720],[36,1080,720],[37,1080,720],[38,1080,720],[39,720,1080],[40,1080,720],[41,1080,720],[42,720,1080],[43,720,1080],[44,1080,720],[45,720,1080],[46,1080,720],[47,1080,720],[48,720,1080],[49,1080,720],[50,1080,720],[51,720,1080],[52,720,1080],[53,1080,720],[54,720,1080]],"ag2":[[1,1400,933],[2,1400,933],[3,1400,933],[4,1400,933],[5,1400,933],[6,1400,933],[7,1400,933],[8,1400,933],[9,1400,933],[10,1400,933],[11,1400,933],[12,1400,933],[13,1400,933],[14,1400,933],[15,1400,933],[16,1400,933],[17,1400,933],[18,1400,933],[19,1400,933],[20,1400,933],[21,1400,933],[22,1400,933],[23,1400,933],[24,1400,933],[25,1400,933],[26,1400,933],[27,1400,933],[28,1400,933],[29,1400,933],[30,1400,933],[31,1400,933],[32,1400,933],[33,1400,933],[34,1400,933],[35,1400,933],[36,1400,933],[37,1400,933],[38,1400,933],[39,1400,933]],"shooting":[[1,933,1400],[2,933,1400],[3,933,1400],[4,933,1400],[5,1400,933],[6,1400,933],[7,933,1400],[9,933,1400],[12,933,1400],[13,933,1400],[14,933,1400],[15,933,1400],[16,933,1400],[17,933,1400],[18,933,1400],[19,933,1400],[20,933,1400],[21,933,1400],[22,933,1400],[23,933,1400],[24,933,1400],[25,933,1400],[26,933,1400],[27,1400,1082],[28,1400,933],[29,933,1400],[30,933,1400],[31,933,1400],[32,933,1400],[33,933,1400],[34,933,1400],[35,933,1400],[36,933,1400],[37,933,1400],[38,1400,1400],[39,933,1400],[40,1400,1082],[41,933,1400],[42,933,1400],[43,1400,1082],[44,933,1400],[45,933,1400],[46,933,1400]]};
+const PHOTOS = ACTIVITES.flatMap(a => GALERIE[a.id].map(([n, w, h, legende]) => {
   const f = String(n).padStart(3, '0');
-  return { act: a.id, w, h, full: `g/${a.id}/${f}.webp`, mini: `g/${a.id}/m/${f}.webp`, legende: `${a.nom}, photo ${k + 1}` };
+  return { act: a.id, w, h, grande: `g/${a.id}/${f}.webp`, petite: `g/${a.id}/m/${f}.webp`, legende: legende || a.nom };
 }));
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* Stories */
-const screens = [...document.querySelectorAll('.s')];
-const prog = $('prog');
-prog.innerHTML = screens.map(() => '<i><b></b></i>').join('');
-const bars = [...prog.children];
-let cur = 0;
-function loadBg(i) {
-  const s = screens[i];
-  if (!s || !s.dataset.bg || s.querySelector('.bg')) return;
-  const img = new Image();
-  img.className = 'bg'; img.alt = ''; img.decoding = 'async'; img.src = s.dataset.bg;
-  s.prepend(img);
+/* Navigation : l'accueil est l'adresse simple du site, chaque page a la sienne (#formations, #projets, #galerie/doniblon…).
+   history.state.prof compte les pas faits depuis l'accueil : « Accueil » y revient d'un coup, et le bouton Retour du téléphone
+   recule page par page sans jamais sortir du site par surprise. */
+const vues = [...document.querySelectorAll('.vue')], nomSite = document.title, positions = {};
+let ici = null;
+const prof = () => history.state?.prof || 0;
+const garder = () => { if (ici) positions[ici.id] = ici.scrollTop; };
+const entrer = v => { v.classList.remove('entre'); void v.offsetWidth; v.classList.add('entre'); };
+function montrer(neuf) {
+  const [id, choix] = location.hash.slice(1).split('/');
+  const v = vues.find(x => x.id === 'v-' + id) || vues[0], change = v !== ici;
+  if (v.id === 'v-galerie') { const f = ACTIVITES.some(a => a.id === choix) ? choix : 'tout'; if (f !== filtre) { filtrer(f); neuf = true; } }
+  vues.forEach(x => { x.hidden = x !== v; });
+  document.title = v.dataset.titre ? `${v.dataset.titre} · JCI Universitaire Kabala` : nomSite;
+  ici = v;
+  v.scrollTop = neuf ? 0 : positions[v.id] || 0;
+  if (!change) return;
+  if (neuf) entrer(v); else v.classList.remove('entre');
+  if (!film.ouvert()) v.focus({ preventScroll: true });
 }
-function show(i) {
-  i = Math.max(0, Math.min(screens.length - 1, i));
-  screens[cur].classList.remove('on');
-  cur = i;
-  screens[cur].classList.add('on');
-  bars.forEach((b, k) => { b.firstChild.style.transform = `scaleX(${k < cur ? 1 : 0})`; });
-  elapsed = 0;
-  [cur, cur + 1, cur + 2, cur - 1].forEach(loadBg);
-  $('prev').hidden = cur === 0;
-  $('next').hidden = cur === screens.length - 1;
+function aller(dest) {
+  garder();
+  if (dest === 'accueil') {
+    if (prof()) { history.go(-prof()); return; }
+    history.replaceState({ prof: 0 }, '', location.pathname + location.search);
+  } else history.pushState({ prof: prof() + 1 }, '', '#' + dest);
+  montrer(true);
 }
-let swallow = false;
-$('next').addEventListener('click', () => { if (swallow) { swallow = false; return; } show(cur + 1); });
-$('prev').addEventListener('click', () => { if (swallow) { swallow = false; return; } show(cur - 1); });
-let sx = 0, sy = 0, st = 0;
-$('app').addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; st = Date.now(); });
-$('app').addEventListener('pointerup', e => {
-  const dx = e.clientX - sx, dy = e.clientY - sy;
-  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) && Date.now() - st < 800) {
-    swallow = true; setTimeout(() => { swallow = false; }, 400);
-    show(cur + (dx < 0 ? 1 : -1));
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-film]')) { revoir(); return; }
+  const p = e.target.closest('.ph');
+  if (p) {
+    const l = [...ici.querySelectorAll('.ph')];
+    ouvrirPhoto(l.map(b => { const [w, h] = b.dataset.r.split('x'); return { w: +w, h: +h, grande: b.dataset.f, petite: b.dataset.m, legende: b.firstElementChild.alt }; }), l.indexOf(p), p);
+    return;
   }
+  const a = e.target.closest('a[href^="#"]');
+  if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); aller(a.getAttribute('href').slice(1)); }
 });
-document.addEventListener('keydown', e => {
-  if (film.ouvert() || lb.classList.contains('open') || !$('gal').hidden) return;
-  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); show(cur + 1); }
-  if (e.key === 'ArrowLeft') show(cur - 1);
+addEventListener('popstate', () => {
+  const s = history.state || {};
+  if (!s.photo && lb.classList.contains('open')) fermerPhoto();
+  if (!s.film && film.ouvert()) film.fermer();
+  garder(); montrer(false);
 });
 
+/* Revoir le film : le bouton Retour du téléphone le ferme, sans quitter le site */
+function revoir() { history.pushState({ prof: prof() + 1, film: 1 }, ''); film.ouvrir(); }
+film.apres(() => { if (history.state?.film) history.back(); else if (ici) entrer(ici); });
 
-/* Défilement automatique : durée selon la quantité de texte, pause quand on garde le doigt appuyé */
-const DUREES = screens.map(s => s.classList.contains('s-galintro') ? 0 : Math.min(12000, Math.max(6500, 4500 + s.textContent.replace(/\s+/g, ' ').length * 28)));
-let elapsed = 0, last = performance.now(), holding = false;
-function frame(t) {
-  const dt = Math.min(100, t - last); last = t;
-  const d = DUREES[cur];
-  const stop = holding || document.hidden || film.ouvert() || !$('gal').hidden || $('lb').classList.contains('open') || !d;
-  if (!stop) {
-    elapsed += dt;
-    if (elapsed >= d) { if (cur < screens.length - 1) show(cur + 1); }
-  }
-  const b = bars[cur] && bars[cur].firstChild;
-  if (b) b.style.transform = `scaleX(${d ? Math.min(1, elapsed / d) : 1})`;
-  requestAnimationFrame(frame);
+/* Galerie : colonnes équilibrées, dans l'ordre des photos */
+let filtre = '', choisies = [], colonnes = 0;
+const combien = () => innerWidth >= 1000 ? 4 : innerWidth >= 700 ? 3 : 2;
+function mosaique(liste) {
+  const h = Array(colonnes).fill(0), c = h.map(() => '');
+  liste.forEach(([p, i]) => {
+    const k = h.indexOf(Math.min(...h)); h[k] += p.h / p.w + .03;
+    c[k] += `<button class="shot" type="button" data-i="${i}" aria-label="Agrandir : ${esc(p.legende)}"><img src="${p.petite}" alt="${esc(p.legende)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async"></button>`;
+  });
+  return `<div class="masonry">${c.map(x => `<div>${x}</div>`).join('')}</div>`;
 }
-let holdTimer = 0;
-$('app').addEventListener('pointerdown', () => { holdTimer = setTimeout(() => { holding = true; $('app').classList.add('hold'); }, 220); });
-const release = () => { clearTimeout(holdTimer); if (holding) { holding = false; $('app').classList.remove('hold'); swallow = true; setTimeout(() => { swallow = false; }, 300); } };
-$('app').addEventListener('pointerup', release);
-$('app').addEventListener('pointercancel', release);
-$('app').addEventListener('pointerleave', release);
+function filtrer(f) {
+  filtre = f; colonnes = combien(); choisies = f === 'tout' ? PHOTOS : PHOTOS.filter(p => p.act === f);
+  const nb = id => id === 'tout' ? PHOTOS.length : GALERIE[id].length;
+  $('chips').innerHTML = [{ id: 'tout', nom: 'Tout' }, ...ACTIVITES].map(c => `<button class="chip${c.id === f ? ' on' : ''}" type="button" data-f="${c.id}" aria-pressed="${c.id === f}">${esc(c.nom)} <span>${nb(c.id)}</span></button>`).join('');
+  $('grid').innerHTML = ACTIVITES.filter(a => f === 'tout' || a.id === f).map(a => `<h2>${esc(a.nom)}</h2>` + mosaique(choisies.map((p, i) => [p, i]).filter(([p]) => p.act === a.id))).join('');
+}
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b || b.dataset.f === filtre) return;
+  const x = $('chips').scrollLeft;
+  history.replaceState(history.state, '', b.dataset.f === 'tout' ? '#galerie' : '#galerie/' + b.dataset.f);
+  montrer(true);
+  $('chips').scrollLeft = x; $('chips').querySelector('.on').scrollIntoView({ inline: 'center', block: 'nearest', behavior: reduit ? 'auto' : 'smooth' });
+});
+$('grid').addEventListener('click', e => { const b = e.target.closest('.shot'); if (b) ouvrirPhoto(choisies, +b.dataset.i, b); });
+addEventListener('resize', () => { if (filtre && combien() !== colonnes) filtrer(filtre); });
 
-/* Mosaïque de l'écran galerie : 3 photos verticales par activité */
-const verticales = ACTIVITES.flatMap(a => PHOTOS.filter(p => p.act === a.id).slice(2, 5));
-$('mosaic').innerHTML = verticales.slice(0, 12).map(p => `<img src="${esc(p.mini)}" alt="" loading="lazy" decoding="async">`).join('');
-$('nbPhotos').textContent = PHOTOS.length;
-
-/* Galerie */
-const gal = $('gal');
-let lastFocus = null;
-function openGal() {
-  lastFocus = document.activeElement;
-  gal.hidden = false; gal.scrollTop = 0;
-  if (location.hash !== '#galerie') history.pushState({ gal: 1 }, '', '#galerie');
-  $('closeGal').focus();
+/* Photo en grand : on glisse du doigt, ou avec les flèches */
+const lb = $('lb'), piste = $('track');
+let depart = null, nombre = 0, rang = 0;
+const place = () => Math.round(piste.scrollLeft / Math.max(1, piste.clientWidth));
+const compter = () => { rang = place(); $('lbCount').textContent = `${rang + 1} / ${nombre}`; };
+const glisser = i => { piste.scrollTo({ left: (i + nombre) % nombre * piste.clientWidth, behavior: reduit ? 'auto' : 'smooth' }); };
+function ouvrirPhoto(liste, i, bouton) {
+  depart = bouton; nombre = liste.length;
+  piste.innerHTML = liste.map(p => `<figure><img src="${p.grande}" alt="${esc(p.legende)}" loading="lazy" decoding="async" style="--r:${(p.w / p.h).toFixed(4)};max-width:min(100%,${Math.max(p.w, 700)}px);background-image:url(${p.petite})"><figcaption>${esc(p.legende)}</figcaption></figure>`).join('');
+  lb.classList.add('open'); piste.scrollLeft = i * piste.clientWidth; compter();
+  history.pushState({ prof: prof() + 1, photo: 1 }, '');
+  $('lbClose').focus({ preventScroll: true });
 }
-function closeGal(fromHistory) {
-  gal.hidden = true;
-  // arrivé directement par un lien vers la galerie : « Retour » ouvre le site au lieu d'en sortir
-  if (!fromHistory && location.hash === '#galerie') { if (history.state?.gal) history.back(); else history.replaceState(null, '', location.pathname); }
-  lastFocus?.focus?.();
-}
-$('toGal').addEventListener('click', openGal);
-$('openGal').addEventListener('click', e => { e.stopPropagation(); openGal(); });
-$('closeGal').addEventListener('click', () => closeGal(false));
-addEventListener('popstate', () => { if (location.hash !== '#galerie' && !gal.hidden) closeGal(true); });
-
-let filtre = 'tout', vues = PHOTOS;
-const nomAct = id => ACTIVITES.find(a => a.id === id)?.nom || '';
-function drawChips() {
-  const chips = [{ id: 'tout', nom: 'Tout', n: PHOTOS.length }, ...ACTIVITES.map(a => ({ ...a, n: PHOTOS.filter(p => p.act === a.id).length }))].filter(c => c.n);
-  $('chips').innerHTML = chips.map(c => `<button class="chip${c.id === filtre ? ' on' : ''}" data-f="${esc(c.id)}" aria-pressed="${c.id === filtre}">${esc(c.nom)} <span>${c.n}</span></button>`).join('');
-}
-function drawGrid() {
-  vues = filtre === 'tout' ? PHOTOS : PHOTOS.filter(p => p.act === filtre);
-  $('grid').innerHTML = vues.map((p, i) => `<button class="shot" data-i="${i}" aria-label="Agrandir : ${esc(p.legende)}"><img src="${esc(p.mini)}" alt="${esc(p.legende)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async"></button>`).join('');
-  $('track').innerHTML = vues.map(p => `<figure><img src="${esc(p.full)}" alt="${esc(p.legende)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async"><figcaption>${esc(nomAct(p.act))}</figcaption></figure>`).join('');
-}
-$('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; filtre = b.dataset.f; drawChips(); drawGrid(); });
-drawChips(); drawGrid();
-
-const lb = $('lb'), track = $('track');
-let lbFocus = null;
-const idx = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
-const count = () => { $('lbCount').textContent = `${idx() + 1} / ${vues.length}`; };
-const go = i => { i = (i + vues.length) % vues.length; track.scrollTo({ left: i * track.clientWidth, behavior: reduce ? 'auto' : 'smooth' }); };
-function openLb(i) { lbFocus = document.activeElement; lb.classList.add('open'); track.scrollLeft = i * track.clientWidth; count(); $('lbClose').focus(); }
-function closeLb() { lb.classList.remove('open'); lbFocus?.focus(); }
-$('grid').addEventListener('click', e => { const b = e.target.closest('.shot'); if (b) openLb(+b.dataset.i); });
-$('lbClose').addEventListener('click', closeLb);
-$('lbPrev').addEventListener('click', () => go(idx() - 1));
-$('lbNext').addEventListener('click', () => go(idx() + 1));
-track.addEventListener('scroll', count, { passive: true });
+function fermerPhoto() { lb.classList.remove('open'); piste.innerHTML = ''; depart?.focus({ preventScroll: true }); }
+const quitterPhoto = () => { if (history.state?.photo) history.back(); else fermerPhoto(); };
+$('lbClose').addEventListener('click', quitterPhoto);
+$('lbPrev').addEventListener('click', () => glisser(place() - 1));
+$('lbNext').addEventListener('click', () => glisser(place() + 1));
+piste.addEventListener('scroll', () => { if (nombre) compter(); }, { passive: true });
+new ResizeObserver(() => { if (lb.classList.contains('open') && place() !== rang) piste.scrollLeft = rang * piste.clientWidth; }).observe(piste);
 document.addEventListener('keydown', e => {
+  if (film.ouvert()) return;
   if (lb.classList.contains('open')) {
-    if (e.key === 'Escape') closeLb();
-    if (e.key === 'ArrowRight') go(idx() + 1);
-    if (e.key === 'ArrowLeft') go(idx() - 1);
-  } else if (!gal.hidden && e.key === 'Escape') closeGal(false);
+    if (e.key === 'Escape') quitterPhoto();
+    if (e.key === 'ArrowRight') glisser(place() + 1);
+    if (e.key === 'ArrowLeft') glisser(place() - 1);
+  } else if (e.key === 'Escape' && ici !== vues[0]) aller('accueil');
 });
 
-film.apres(() => show(cur));
-$('toFilm').addEventListener('click', () => { screens[cur].classList.remove('on'); film.ouvrir(); });
-if (!film.ouvert()) show(0);
-requestAnimationFrame(frame);
-if (location.hash === '#galerie') { gal.hidden = false; }
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+if (!history.state) history.replaceState({ prof: 0 }, '');
+montrer(true);
 </script>
 </body>
 </html>
